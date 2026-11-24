@@ -29,7 +29,8 @@
 .po-key{display:inline-block;width:14px;height:14px;background:var(--red);border-radius:2px;margin-right:8px;vertical-align:-1px}
 @media (max-width:860px){.ex{grid-template-columns:1fr}}
 </style></head><body>
-<title>Кампус Слэм</title>
+<title>Студенческая лига по теннису</title>
+<link rel="icon" type="image/svg+xml" href="img/liga-star.svg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,900;1,900&family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500&family=Rubik+Spray+Paint&display=swap">
 <style>
@@ -124,8 +125,8 @@ button,input,select{font:inherit;color:inherit}
 .promo span{color:var(--or)}
 .top{background:var(--paper)}
 .top .wrap{display:flex;align-items:center;gap:22px;min-height:64px}
-.mark{display:flex;align-items:center;gap:10px;font:italic 900 22px/1 var(--f-display);text-transform:uppercase;text-decoration:none;margin-right:auto}
-.mark i{width:22px;height:22px;border-radius:50%;background:var(--red);flex:none}
+.mark{display:flex;align-items:center;gap:10px;font:900 clamp(14px,1.45vw,19px)/1.15 var(--f-display);text-decoration:none;margin-right:auto}
+.mark i{width:22px;height:22px;background:url("img/liga-star.svg") center/contain no-repeat;flex:none}
 .top nav{display:flex;gap:24px}
 .top nav a{font:700 16px/1 var(--f-cap);text-transform:uppercase;letter-spacing:.05em;text-decoration:none;padding:8px 0}
 .top nav a:hover{color:var(--or-text)}
@@ -149,12 +150,20 @@ html{overflow-x:hidden}
 /* ---------- первый экран ---------- */
 .hero{position:relative;padding-block:clamp(24px,3vw,44px) clamp(52px,6vw,88px)}
 .hero>.wrap{position:relative;z-index:1}
-.hero-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(20px,3vw,44px)}
-.hero h1{font-size:clamp(34px,4vw,54px)}
-.hero-side{color:var(--or-text);text-align:center;max-width:24ch;justify-self:center}
-.h1-liga{font-size:clamp(28px,3.1vw,46px)!important}
-.collab-cap--top{margin:0 0 10px}
-.collab-logo{width:clamp(180px,17vw,250px);height:auto}
+.hero-grid{display:grid;justify-items:center;gap:clamp(18px,2.6vw,32px);text-align:center}
+.hero-brand{min-width:0;color:var(--red)}
+.hero-star{width:clamp(54px,7.4vw,96px);margin:0 auto clamp(12px,1.8vw,24px)}
+.hero h1{font:900 clamp(28px,6.6vw,84px)/1.04 var(--f-display);text-transform:uppercase;letter-spacing:-.025em}
+.hero h1 span{display:block}
+.hero h1 span+span{margin-top:.08em}
+.hero-support{width:min(100%,460px);margin:clamp(14px,2vw,24px) auto 0;color:var(--ink);font:500 clamp(15px,1.65vw,21px)/1.4 var(--f-body);text-wrap:balance}
+.hero-support p{color:var(--muted)}
+.hero-support-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.hero-support-list li{display:grid;grid-template-rows:clamp(49px,6.4vw,80px) auto;align-items:center;justify-items:center;gap:6px;font:700 clamp(12px,1.2vw,15px)/1.2 var(--f-cap)}
+.hero-support-logo{width:auto;max-width:100%;height:clamp(38px,5.2vw,66px);object-fit:contain}
+.hero-support-logo--ftm{height:clamp(49px,6.4vw,80px)}
+.hero-side{max-width:42ch;color:var(--or-text)}
+.hero-side .spray-tag{white-space:nowrap}
 .pt.pt--sp{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;border:0;background:var(--white);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
 .pt--sp img{width:100%;max-width:300px;height:auto}
 .pt--sp small{font:500 14px/1.3 var(--f-body)}
@@ -169,11 +178,6 @@ html{overflow-x:hidden}
 .steps b{display:block;font:900 22px/1.1 var(--f-display);text-transform:uppercase;margin-bottom:6px}
 @media (max-width:760px){.steps{grid-template-columns:1fr}}
 .support{display:block;margin-top:14px;padding-top:12px;border-top:2px solid var(--red);color:var(--ink);font-size:.9em}
-.logo-zone{position:relative;padding:clamp(64px,8vw,104px) clamp(10px,3vw,40px)}
-.logo-zone .ball{display:none} /* красные мячи сливались с красным логотипом */
-.sticker{position:relative;z-index:1;display:block;width:clamp(280px,36vw,500px);max-width:100%;height:auto;overflow:visible}
-.sticker text{font:italic 900 132px var(--f-display);text-anchor:middle;fill:var(--ink)}
-.sticker .bg text{fill:var(--white);stroke:var(--white);stroke-width:34;stroke-linejoin:round}
 .eyebrow{display:block;margin-bottom:14px;font:700 14px/1.15 var(--f-cap);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin-top:clamp(20px,3vw,36px)}
 .hero-btns .btn{flex:1 1 280px;max-width:360px}
@@ -243,13 +247,6 @@ html{overflow-x:hidden}
 .vid-cap{max-width:min(820px,70%);margin:12px auto 0;text-align:center;font-size:14px;color:var(--muted,#6b6a65)}
 @media (max-width:700px){.vid,.vid-cap{max-width:100%}}
 .vid video{width:100%;height:100%;object-fit:cover;border-radius:var(--r)}
-
-/* ---------- коллаборация с амбассадором: под логотипом ---------- */
-.collab{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 16px;margin-top:clamp(14px,2vw,26px);text-decoration:none;text-align:center}
-.collab-x{font-size:clamp(48px,5vw,72px);line-height:.8;color:var(--red);transform:rotate(-8deg)}
-.collab-b{font:900 clamp(26px,3vw,42px)/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
-.collab-cap{flex-basis:100%;margin-top:10px;color:var(--muted);font-size:clamp(13px,1.2vw,16px)}
-.logo-zone{padding-bottom:clamp(30px,4vw,56px)}
 
 /* ---------- амбассадор ---------- */
 .hero-amb{margin-top:22px;text-align:center;font:700 17px/1.2 var(--f-cap);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -321,6 +318,10 @@ html{overflow-x:hidden}
 .pt--on .cap{color:#B3AEA4}
 .pt--on b{font:900 clamp(20px,2vw,28px)/1 var(--f-display);text-transform:uppercase;color:#fff}
 .pt--on small{font:500 14px/1.3 var(--f-body);color:var(--paper)}
+.pt--support{justify-content:flex-start;gap:10px;min-width:0}
+.pt--support b{margin-top:auto;font-size:clamp(16px,1.8vw,25px);overflow-wrap:anywhere}
+.pt-logo{width:auto;max-width:100%;height:clamp(58px,6.5vw,80px);object-fit:contain}
+.pt-logo--utr{padding:9px;border-radius:var(--r);background:var(--paper)}
 .join--one{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}
 .pitch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-top:26px}
 .pitch p{font:900 clamp(20px,2.4vw,28px)/1.05 var(--f-display);text-transform:uppercase;max-width:26ch}
@@ -367,11 +368,12 @@ html{overflow-x:hidden}
 
 /* ---------- подвал ---------- */
 .foot{padding-block:clamp(44px,6vw,72px) 26px}
-.foot-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px}
-.foot-top .cap{max-width:22ch;font-size:15px}
-.sticker--foot{width:clamp(220px,30vw,380px);filter:none}
-.sticker--foot text{fill:var(--on-dark)}
-.sticker--foot text+text{fill:var(--or)}
+.foot-top{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px}
+.foot-top .cap{font-size:15px}
+.foot-brand{display:inline-flex;align-items:center;gap:12px;color:var(--paper);text-decoration:none}
+.foot-brand-mark{width:46px;height:46px;display:grid;place-items:center;flex:none;background:var(--paper);border-radius:var(--r)}
+.foot-brand-mark img{width:33px;height:33px}
+.foot-brand-date{display:block;margin-top:4px;color:var(--on-dark-muted);font:500 14px/1.2 var(--f-body)}
 .foot-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 20px}
 .foot-links a{font:700 15px/1 var(--f-cap);text-transform:uppercase;letter-spacing:.05em;text-decoration:none}
 .foot-links a:hover{color:var(--or)}
@@ -382,6 +384,7 @@ html{overflow-x:hidden}
 .mb:nth-of-type(2n){animation-duration:9s;animation-delay:-3s}
 @keyframes mbf{50%{transform:translateY(-7px) rotate(10deg)}}
 @media (max-width:700px){.mb{display:block}}
+@media (max-width:700px){.hero>.mb{display:none}}
 @media (prefers-reduced-motion:reduce){.mb{animation:none}}
 /* ---------- адаптив ---------- */
 @media (max-width:980px){
@@ -391,13 +394,8 @@ html{overflow-x:hidden}
   .top nav.open{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:100%;background:var(--paper);padding:8px 16px 16px;box-shadow:0 16px 24px rgba(29,29,27,.14)}
   .top nav.open{overflow:hidden}
   .top nav.open a:last-of-type{border-bottom:0}
-  .nav-peek{position:absolute;pointer-events:none;margin:0}
   .top nav.open a{padding:11px 0;font-size:18px;border-bottom:1px solid rgba(29,29,27,.12)}
-  .hero-grid{grid-template-columns:1fr;justify-items:center;text-align:center}
   .hero>.balls{display:none}
-  .sticker{width:min(84vw,520px)}
-  .logo-zone .ball:first-of-type{--y:12px!important}
-  .sticker--foot{width:min(64vw,320px)}
   .glass-grid,.season{grid-template-columns:1fr 1fr}
   .rounds{grid-template-columns:repeat(3,1fr)}
   .join,.apply-grid{grid-template-columns:1fr}
@@ -418,17 +416,16 @@ html{overflow-x:hidden}
   .cmp-row{grid-template-columns:1fr;gap:6px}
   .form{grid-template-columns:1fr}
   .ball{--s:calc(var(--s0) * .6)!important}
-  .logo-zone{padding-block:56px}
 }
 </style>
 
 
-<div class="promo dark"><div class="wrap"><a href="#apply">Старт 25 января 2027 · при поддержке «Спартака» · набор вузов открыт <span>Заявить вуз →</span></a></div></div>
+<div class="promo dark"><div class="wrap"><a href="#apply">Старт 30 января 2027 · набор вузов открыт <span>Заявить вуз →</span></a></div></div>
 
 <header class="top" id="top">
   <div class="wrap">
-    <a class="mark" href="#top"><i aria-hidden="true"></i><span data-brand>Кампус Слэм</span></a>
-    <nav id="topnav" aria-label="Разделы"><a href="#format">Основная лига</a><a href="#probny">Пробный формат</a><a href="#unis">Вузы</a><a href="#join">Набор</a><a href="#partners">Партнёрам</a></nav>
+    <a class="mark" href="#top"><i aria-hidden="true"></i><span data-brand>Студенческая лига по теннису</span></a>
+    <nav id="topnav" aria-label="Разделы"><a href="#format">Формат</a><a href="#unis">Вузы</a><a href="#join">Набор</a><a href="#partners">Партнёрам</a></nav>
     <a class="btn btn--small" href="#apply">Играть</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="topnav"><span></span><span></span><span></span></button>
   </div>
@@ -445,20 +442,19 @@ html{overflow-x:hidden}
   </div>
   <div class="wrap">
     <div class="hero-grid">
-      <div><span class="eyebrow">Москва · первый сезон</span><h1 class="h h1-liga"><span>Межвузовская</span><span>теннисная</span><span class="c blur-in">лига</span></h1></div>
-      <div class="logo-zone">
-        <img class="ball" data-k=".5" src="img/myach-2.webp" alt="" style="--s0:200px;--s:var(--s0);--x:44%;--y:-30px">
-        <img class="ball" data-k=".7" src="img/myach-3.webp" alt="" style="--s0:150px;--s:var(--s0);--x:-6%;--y:56%">
-        <img class="ball" data-k=".4" src="img/myach-1.webp" alt="" style="--s0:180px;--s:var(--s0);--x:68%;--y:58%">
-        <svg class="sticker" role="img" aria-label="Кампус Слэм" viewBox="0 -50 520 336">
-<path d="M260.0,-44.0 L265.2,-29.1 L280.9,-28.8 L268.4,-19.3 L272.9,-4.2 L260.0,-13.2 L247.1,-4.2 L251.6,-19.3 L239.1,-28.8 L254.8,-29.1Z" fill="#AC1F27"/>
-<path d="M88.90535917901938 82.536 82.86202964652223 78.168 91.64196123147093 81.6V92.0H55.38198403648803V81.6L62.451539338654506 78.168L62.109464082098064 81.70400000000001L46.259977194982895 57.784L52.07525655644242 61.84H39.53249714937286L42.953249714937286 57.784V82.12L40.21664766248575 77.752L49.22462941847206 81.6V92.0H12.73660205245154V81.6L21.85860889395667 78.272L19.578107183580386 82.12V28.456000000000003L21.74458380843786 32.2L12.73660205245154 29.080000000000005V18.680000000000007L49.22462941847206 18.159999999999997V28.352000000000004L40.33067274800456 32.304L42.953249714937286 27.936000000000007V49.984L39.53249714937286 46.760000000000005H54.01368301026226L48.31242873432155 49.984L61.653363740022805 28.664L63.36374002280502 31.68L55.03990877993159 29.080000000000005V18.680000000000007L88.90535917901938 18.159999999999997V28.560000000000002L79.55530216647662 32.304L84.23033067274801 28.872L65.75826681870012 56.016V50.92ZM171.345496009122 82.744 165.53021664766248 77.96000000000001 174.42417331813 81.6V92.0H138.73432155074116V81.6L146.4880273660205 78.376L144.43557582668186 81.184L141.35689851767387 70.68L144.6636259977195 73.28H119.12200684150513L121.51653363740022 70.992L118.20980615735462 80.768L117.75370581527936 78.792L124.5952109464082 81.6V92.0H92.89623717217788V81.6L101.56214367160774 78.168L96.43101482326111 82.224L122.42873432155073 18.36800000000001L146.4880273660205 17.848ZM124.70923603192702 61.42400000000001 123.34093500570125 58.72H141.01482326111744L138.84834663625998 61.944L130.0684150513113 29.080000000000005L135.54161915621435 29.184000000000005ZM269.4070695553022 28.560000000000002 259.60091220068415 32.824000000000005 262.5655644241733 27.519999999999996V82.12L259.60091220068415 78.064L269.4070695553022 81.6V92.0H234.2873432155074V81.6L244.7776510832383 77.96000000000001L241.1288483466363 82.12V40.416000000000004L244.66362599771952 40.52L228.81413911060434 72.968L214.56100342075257 73.488L199.5096921322691 40.416000000000004H202.81641961231472V82.12L200.53591790193843 78.376L209.7719498289624 81.6V92.0H177.38882554161916V81.6L187.19498289623718 78.064L184.230330672748 82.12V27.519999999999996L187.19498289623718 32.616L177.38882554161916 29.080000000000005V18.680000000000007L212.85062713797038 18.159999999999997L225.73546180159636 52.168H223.11288483466365L237.02394526795896 18.680000000000007L269.4070695553022 18.159999999999997ZM274.8802736602052 92.0V81.6L284.5724059293044 78.064L281.7217787913341 82.12V28.560000000000002L285.3705815279361 32.824000000000005L274.8802736602052 29.080000000000005V18.680000000000007L305.09692132269095 18.159999999999997H357.0923603192702V28.560000000000002L347.2862029646522 32.720000000000006L350.2508551881414 28.456000000000003V82.12L347.2862029646522 78.064L357.0923603192702 81.6V92.0H320.03420752565563V81.6L329.612314709236 78.064L326.87571265678446 82.12V28.560000000000002L330.2964652223489 33.24H301.79019384264535L305.09692132269095 28.456000000000003V82.12L302.3603192702394 78.064L311.93842645381983 81.6V92.0ZM368.1527936145952 92.416 372.2576966932725 75.88Q376.59064994298745 76.712 379.66932725199547 77.232Q382.7480045610034 77.752 384.9144811858609 77.752Q388.563283922463 77.752 390.5017103762828 76.14Q392.44013683010263 74.528 394.83466362599773 70.888L392.44013683010263 79.416L363.9338654503991 29.080000000000005L369.17901938426456 32.616L359.9429874572406 29.080000000000005V18.680000000000007L396.6590649942988 18.159999999999997V28.560000000000002L386.96693272519957 32.2L389.7035347776511 27.104L403.842645381984 58.72L400.6499429874573 59.968L414.1049030786773 28.456000000000003L415.92930444697834 32.512L407.26339794754847 29.080000000000005V18.680000000000007L439.30444697833525 18.159999999999997V28.560000000000002L430.1824401368301 32.096000000000004L435.31356898517674 28.560000000000002L413.76282782212087 73.904Q410.3420752565564 80.976 405.89509692132265 85.708Q401.4481185860889 90.44 395.91790193842644 92.72800000000001Q390.38768529076395 95.016 383.6602052451539 95.016Q380.1254275940707 95.016 376.248574686431 94.34Q372.37172177879137 93.664 368.1527936145952 92.416ZM477.27480045610037 93.56Q467.69669327251995 93.56 459.6579247434436 89.348Q451.61915621436714 85.136 446.7730900798175 76.66Q441.92702394526793 68.184 441.92702394526793 55.496Q441.92702394526793 43.328 446.6020524515393 34.592000000000006Q451.2770809578107 25.85600000000001 459.8289623717218 21.22800000000001Q468.3808437856328 16.60000000000001 480.1254275940707 16.60000000000001Q486.5108323831243 16.60000000000001 492.89623717217785 18.004000000000005Q499.28164196123146 19.408 506.8072976054732 22.216000000000008L505.5530216647662 43.328H491.87001140250857L488.33523375142533 31.784000000000006L492.212086659065 34.904Q488.9053591790194 33.760000000000005 486.2257696693273 33.24000000000001Q483.5461801596351 32.720000000000006 481.15165336374 32.720000000000006Q476.0205245153934 32.720000000000006 472.94184720638543 35.11200000000001Q469.8631698973774 37.504000000000005 468.43785632839223 42.028000000000006Q467.01254275940704 46.552 467.01254275940704 53.0Q467.01254275940704 61.216 469.0079817559863 66.468Q471.00342075256555 71.72 474.65222348916757 74.164Q478.30102622576965 76.608 483.09007981755985 76.608Q486.73888255416193 76.608 490.957810718358 75.20400000000001Q495.17673888255416 73.8 499.73774230330673 70.992L508.06157354618017 83.056Q500.53591790193843 88.36 492.66818700114027 90.96000000000001Q484.80045610034205 93.56 477.27480045610037 93.56Z" fill="#AC1F27"/><rect x="70" y="104" width="270" height="3" fill="#AC1F27"/><rect x="100" y="114" width="270" height="3" fill="#AC1F27"/><rect x="140" y="124" width="245" height="3" fill="#AC1F27"/><rect x="180" y="134" width="215" height="3" fill="#AC1F27"/><rect x="20" y="144" width="385" height="3" fill="#AC1F27"/><rect x="160" y="154" width="240" height="3" fill="#AC1F27"/><rect x="210" y="164" width="180" height="3" fill="#AC1F27"/><rect x="130" y="174" width="245" height="3" fill="#AC1F27"/><rect x="90" y="184" width="260" height="3" fill="#AC1F27"/>
-<defs><mask id="seam-h" maskUnits="userSpaceOnUse" x="380" y="80" width="140" height="140"><rect x="380" y="80" width="140" height="140" fill="#fff"/><path d="M424 100 C452 124 456 166 432 192" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/></mask></defs>
-<circle cx="452" cy="144" r="52" fill="#AC1F27" mask="url(#seam-h)"/>
-<path d="M67.75922059846903 277.56Q53.145441892832295 277.56 40.880306193458594 273.348Q28.6151704940849 269.136 21.221294363256785 260.66Q13.827418232428672 252.184 13.827418232428672 239.496Q13.827418232428672 227.328 20.960334029227557 218.59199999999998Q28.093249826026444 209.856 41.14126652748782 205.228Q54.1892832289492 200.60000000000002 72.10855949895617 200.60000000000002Q81.85107863604733 200.60000000000002 91.5935977731385 202.00400000000002Q101.33611691022965 203.40800000000002 112.81837160751567 206.216L110.90466249130134 227.328H90.02783576896313L84.63465553235909 215.784L90.54975643702159 218.904Q85.50452331245651 217.76 81.41614474599862 217.24Q77.32776617954072 216.72 73.67432150313152 216.72Q65.8455114822547 216.72 61.1482254697286 219.11200000000002Q56.45093945720251 221.50400000000002 54.276270006958946 226.02800000000002Q52.10160055671538 230.552 52.10160055671538 237.0Q52.10160055671538 245.216 55.146137787056375 250.46800000000002Q58.19067501739736 255.72 63.75782881002088 258.164Q69.32498260264441 260.608 76.63187195546277 260.608Q82.1990257480863 260.608 88.63604732080725 259.204Q95.07306889352819 257.8 102.0320111343076 254.992L114.73208072373001 267.056Q103.24982602644398 272.36 91.24565066109952 274.96000000000004Q79.24147529575505 277.56 67.75922059846903 277.56ZM138.044537230341 277.872Q129.6938065414057 277.872 118.2115518441197 275.792L123.43075852470425 256.552Q127.08420320111344 257.176 129.8677800974252 257.176Q135.08698677800976 257.176 138.82741823242867 255.356Q142.5678496868476 253.536 145.09046624913015 250.312Q147.61308281141268 247.088 149.17884481558804 242.87599999999998Q150.7446068197634 238.664 151.61447459986084 233.776Q152.48434237995826 228.888 152.91927627000697 223.74Q153.3542101600557 218.592 153.52818371607515 213.6L158.05149617258178 216.824L143.08977035490605 213.08V202.68L179.62421711899793 202.16H245.56019485038274V212.56L230.59846903270704 216.72L235.12178148921365 212.45600000000002V266.12L230.59846903270704 262.064L245.56019485038274 265.6V276.0H187.27905358385527V265.6L203.63256784968684 262.064L199.45720250521921 266.12V212.56L204.67640918580378 217.24H174.75295755045232L181.1899791231733 213.496Q180.14613778705638 222.232 179.10229645093946 230.344Q178.05845511482255 238.45600000000002 176.4926931106472 245.632Q174.92693110647184 252.808 172.31732776617957 258.736Q169.70772442588728 264.664 165.2713987473904 268.928Q160.83507306889354 273.192 154.2240779401531 275.53200000000004Q147.61308281141268 277.872 138.044537230341 277.872ZM253.73695198329855 267.992 265.5671537926235 254.992Q273.3959638135004 257.8 280.70285316631873 259.36Q288.0097425191371 260.92 294.794711203897 260.92Q302.2755741127349 260.92 307.92971468336816 258.892Q313.5838552540014 256.864 316.8023660403619 251.92399999999998Q320.0208768267224 246.984 320.0208768267224 238.352Q320.0208768267224 231.904 317.8462073764788 227.016Q315.67153792623526 222.128 310.2783576896312 219.37199999999999Q304.88517745302715 216.61599999999999 295.49060542797497 216.61599999999999Q287.83576896311763 216.61599999999999 276.3535142658316 218.488L283.13848295059154 215.472L278.09324982602647 226.6H257.21642310368827L255.12874043145442 206.424Q281.3987473903967 200.60000000000002 301.75365344467644 200.60000000000002Q318.97703549060543 200.60000000000002 331.5031315240084 204.864Q344.0292275574113 209.128 350.72720946416143 217.396Q357.42519137091165 225.664 357.42519137091165 237.624Q357.42519137091165 251.04 349.5093945720251 259.88Q341.5935977731385 268.72 328.3716075156576 273.14Q315.14961725817676 277.56 299.31802366040364 277.56Q287.83576896311763 277.56 276.0925539318024 275.168Q264.3493389004871 272.776 253.73695198329855 267.992ZM282.0946416144746 245.736V231.696H335.67849686847603V245.736ZM505.82463465553246 212.56 490.8629088378567 216.824 495.38622129436334 211.51999999999998V266.12L490.8629088378567 262.064L505.82463465553246 265.6V276.0H452.2407794015311V265.6L468.24634655532367 261.96L462.67919276270015 266.12V224.416L468.0723729993042 224.52L443.8900487125958 256.968L422.14335421016017 257.488L399.1788448155881 224.416H404.22407794015317V266.12L400.7446068197635 262.376L414.83646485734175 265.6V276.0H365.427974947808V265.6L380.3897007654837 262.064L375.8663883089771 266.12V211.51999999999998L380.3897007654837 216.61599999999999L365.427974947808 213.08V202.68L419.53375086986784 202.16L439.1927627000697 236.168H435.1913709116215L456.4161447459987 202.68L505.82463465553246 202.16Z" fill="#AC1F27"/></svg>
-        <a class="collab" href="#partners"><span class="cap collab-cap collab-cap--top">При поддержке</span><img class="collab-logo" src="img/spartak.png" alt="Теннисная академия «Спартак»" width="688" height="287"></a>
+      <div class="hero-brand">
+        <img class="hero-star" src="img/liga-star.svg" width="88" height="88" alt="">
+        <h1><span>Студенческая</span> <span>лига по теннису</span></h1>
+        <div class="hero-support">
+          <p>При поддержке</p>
+          <ul class="hero-support-list">
+            <li><img class="hero-support-logo hero-support-logo--ftm" src="img/moscow-tennis.svg" width="194" height="196" alt=""><span>Федерация тенниса Москвы</span></li>
+            <li><img class="hero-support-logo" src="img/spartak.png" width="688" height="287" alt=""><span>Академия «Спартак»</span></li>
+            <li><img class="hero-support-logo" src="img/utr-sports.png" width="113" height="112" alt=""><span>UTR Sports</span></li>
+          </ul>
+        </div>
       </div>
-      <p class="cap hero-side blur-in"><span class="spray spray-tag">старт 25 января</span><br>2027 · День студента<br>Команда вуза — 3 парня и 3 девушки. Сезон, плей-офф, кубок</p>
+      <p class="cap hero-side blur-in"><span class="spray spray-tag">Старт 30 января</span><br>2027 · Москва<br>Команда вуза — 3 парня и 3 девушки</p>
     </div>
     <div class="hero-btns">
       <a class="btn" href="#apply">Играть за свой вуз</a>
@@ -469,26 +465,10 @@ html{overflow-x:hidden}
 
 <div class="tape-wrap"><div class="ticker tape" aria-hidden="true">
   <div class="ticker-track">
-    <span>вуз против вуза</span><span>3 парня + 3 девушки</span><span>6 одиночек + 3 пары по 25 минут</span><span>все геймы в счёт вуза</span><span>участие бесплатно</span><span>плей-офф и кубок</span><span>старт 25 января 2027</span>
-    <span>вуз против вуза</span><span>3 парня + 3 девушки</span><span>6 одиночек + 3 пары по 25 минут</span><span>все геймы в счёт вуза</span><span>участие бесплатно</span><span>плей-офф и кубок</span><span>старт 25 января 2027</span>
+    <span>вуз против вуза</span><span>3 парня + 3 девушки</span><span>12 матчей на четырёх кортах</span><span>все геймы в счёт вуза</span><span>участие бесплатно</span><span>плей-офф и кубок</span><span>старт 30 января 2027</span>
+    <span>вуз против вуза</span><span>3 парня + 3 девушки</span><span>12 матчей на четырёх кортах</span><span>все геймы в счёт вуза</span><span>участие бесплатно</span><span>плей-офф и кубок</span><span>старт 30 января 2027</span>
   </div>
 </div></div>
-
-<!-- ================= ДВА ФОРМАТА: ВЫБОР ================= -->
-<section class="sec" id="formats">
-  <img class="mb" src="img/myach-2.webp" alt="" aria-hidden="true" style="--w:44px;right:22px;top:58px"><img class="mb" src="img/myach-3.webp" alt="" aria-hidden="true" style="--w:28px;left:30px;top:96px">
-  <div class="balls balls--free" aria-hidden="true">
-    <img class="ball" data-k=".01" src="img/myach-1.webp" alt="" style="--s0:150px;--s:calc(var(--s0) * var(--bk,1));--x:7%;--y:calc(30px * var(--bk,1))">
-    <img class="ball" data-k=".01" src="img/myach-3.webp" alt="" style="--s0:170px;--s:calc(var(--s0) * var(--bk,1));--x:calc(100% - 22%);--y:calc(10px * var(--bk,1))">
-  </div>
-  <div class="wrap">
-    <h2 class="h h--center"><span>Два</span><span class="c blur-in">формата</span></h2>
-    <div class="fmt-pick">
-      <a class="fp dark dark--or" href="#format"><span class="num">1</span><h3>Основная лига</h3><p>Сезон, плей-офф и кубок. Команда вуза — 3 парня и 3 девушки, встреча — 6 одиночек и 3 пары, каждая игра по 25 минут.</p><span class="btn btn--ink">Как устроена</span></a>
-      <a class="fp dark dark--or" href="#probny"><span class="num">2</span><span class="wip">В разработке</span><h3>Пробный формат</h3><p>Быстрая встреча на час: 5 раундов по 10 минут. Его пока нет — может появиться позже.</p><span class="btn btn--ink">Как играется</span></a>
-    </div>
-  </div>
-</section>
 
 <!-- ================= ФОРМАТ ================= -->
 <section class="sec format street dark" id="why">
@@ -504,7 +484,7 @@ html{overflow-x:hidden}
     <div class="glass-grid">
       <div class="glass"><b>3</b><span class="cap">парня в команде вуза</span></div>
       <div class="glass"><b>3</b><span class="cap">девушки в команде вуза</span></div>
-      <div class="glass"><b>9</b><span class="cap">игр за встречу: 6 одиночек и 3 пары по 25 минут</span></div>
+      <div class="glass"><b>12</b><span class="cap">матчей за встречу на четырёх кортах</span></div>
       <div class="glass"><b>1</b><span class="cap">общий счёт: все геймы идут вузу</span></div>
     </div>
   </div>
@@ -523,7 +503,7 @@ html{overflow-x:hidden}
   </div>
 </section>
 
-<!-- ================= ФОРМАТ 1: ОСНОВНАЯ ЛИГА ================= -->
+<!-- ================= ФОРМАТ ЛИГИ ================= -->
 <section class="sec sec--white" id="format">
   <img class="mb" src="img/myach-1.webp" alt="" aria-hidden="true" style="--w:48px;right:20px;top:34px">
   <div class="balls balls--free" aria-hidden="true">
@@ -531,23 +511,22 @@ html{overflow-x:hidden}
     <img class="ball" data-k=".01" src="img/myach-3.webp" alt="" style="--s0:90px;--s:calc(var(--s0) * var(--bk,1));--x:86%;--y:calc(215px * var(--bk,1))">
   </div>
   <div class="wrap">
-    <div class="fmt-band"><span class="spray spray-tag">Формат 1</span><span class="cap">Основная лига · сезон, плей-офф, кубок</span></div>
-    <h2 class="h"><span>Сезон</span><span class="c blur-in">и плей-офф</span></h2>
-    <p class="reg">Каждый вуз приводит команду: <b>3 парня и 3 девушки</b>. Вот как проходит встреча двух вузов:</p>
+    <h2 class="h"><span>Как проходит</span><span class="c blur-in">встреча</span></h2>
+    <p class="reg">Пять вузов играют по кругу за пять суббот. В каждый игровой день проходят две встречи, в <b>15:00</b> и <b>18:30</b> по Москве. Один вуз пропускает тур.</p>
     <ol class="steps">
-      <li><b>Одиночки.</b> Каждый игрок играет одну одиночную игру против игрока другого вуза: 3 парня против 3 парней, 3 девушки против 3 девушек. Получается 6 игр.</li>
-      <li><b>Пары.</b> Потом 3 парные игры: два парня против двух парней, две девушки против двух девушек и микст (оставшиеся парень и девушка).</li>
-      <li><b>Время, а не сеты.</b> Каждая игра идёт 25 минут по таймеру. Играете обычные геймы, сколько успеете. Прозвучал таймер посреди гейма — гейм доигрываете.</li>
-      <li><b>Счёт.</b> Каждый выигранный гейм приносит вузу 1 очко во встрече. После всех 9 игр геймы складываются: у кого больше, тот выиграл встречу.</li>
+      <li><b>Команды.</b> От вуза играют 3 парня и 3 девушки. У каждого одна одиночка и два матча в паре или миксте.</li>
+      <li><b>Матчи.</b> За встречу играют 6 одиночек, 2 мужские пары, 2 женские пары и 2 микста. На четырёх кортах проходят три блока по четыре матча.</li>
+      <li><b>Тайминг.</b> Перед каждым матчем 15 минут разминки на игровом корте, затем 55 минут игры. Встреча занимает 3 часа 30 минут.</li>
+      <li><b>Счёт.</b> Через 55 минут фиксируем выигранные геймы. При 12:7 в общий счёт идут 12 геймов первому вузу и 7 второму. После 12 матчей побеждает вуз с большей суммой.</li>
     </ol>
     <div class="ex">
       <div class="ex-card ex-match">
         <span class="ex-tag">Пример встречи (цифры условные)</span>
         <div class="ex-head"><span>Вуз А</span><span></span><span>Вуз Б</span></div>
-        <div class="ex-row"><span class="ex-l">Одиночки, парни</span><b>17</b><i>:</i><b>16</b><span class="ex-sub">6:4, 3:7, 8:5</span></div>
-        <div class="ex-row"><span class="ex-l">Одиночки, девушки</span><b>16</b><i>:</i><b>13</b><span class="ex-sub">5:5, 7:2, 4:6</span></div>
-        <div class="ex-row"><span class="ex-l">Пары и микст</span><b>19</b><i>:</i><b>16</b><span class="ex-sub">мужская пара 8:4, женская пара 6:6, микст 5:6</span></div>
-        <div class="ex-row ex-sum"><span class="ex-l">Геймы за встречу</span><b>52</b><i>:</i><b>45</b></div>
+        <div class="ex-row"><span class="ex-l">Одиночки, парни</span><b>31</b><i>:</i><b>25</b><span class="ex-sub">12:7, 8:10, 11:8</span></div>
+        <div class="ex-row"><span class="ex-l">Одиночки, девушки</span><b>26</b><i>:</i><b>28</b><span class="ex-sub">9:9, 7:11, 10:8</span></div>
+        <div class="ex-row"><span class="ex-l">Пары и миксты</span><b>55</b><i>:</i><b>52</b><span class="ex-sub">Мужские пары 11:7 и 8:10. Женские пары 9:8 и 10:8. Миксты 7:9 и 10:10.</span></div>
+        <div class="ex-row ex-sum"><span class="ex-l">Геймы за встречу</span><b>112</b><i>:</i><b>105</b></div>
         <p class="ex-res">Вуз А побеждает — <b>+3 очка</b> в таблице. Ничья по геймам — по 1 очку.</p>
       </div>
       <div class="ex-card ex-table">
@@ -555,54 +534,19 @@ html{overflow-x:hidden}
         <table>
           <thead><tr><th></th><th>Вуз</th><th>Встречи</th><th>+/−</th><th>Очки</th></tr></thead>
           <tbody>
-            <tr class="po"><td>1</td><td>Вуз А</td><td>5</td><td>+41</td><td>12</td></tr>
-            <tr class="po"><td>2</td><td>Вуз Б</td><td>5</td><td>+18</td><td>10</td></tr>
-            <tr class="po"><td>3</td><td>Вуз В</td><td>5</td><td>+9</td><td>10</td></tr>
-            <tr class="po"><td>4</td><td>Вуз Г</td><td>5</td><td>−6</td><td>6</td></tr>
-            <tr><td>5</td><td>Вуз Д</td><td>5</td><td>−25</td><td>4</td></tr>
-            <tr><td>6</td><td>Вуз Е</td><td>5</td><td>−37</td><td>1</td></tr>
+            <tr class="po"><td>1</td><td>Вуз А</td><td>4</td><td>+52</td><td>12</td></tr>
+            <tr class="po"><td>2</td><td>Вуз Б</td><td>4</td><td>+10</td><td>7</td></tr>
+            <tr class="po"><td>3</td><td>Вуз В</td><td>4</td><td>−1</td><td>6</td></tr>
+            <tr class="po"><td>4</td><td>Вуз Г</td><td>4</td><td>−16</td><td>4</td></tr>
+            <tr><td>5</td><td>Вуз Д</td><td>4</td><td>−45</td><td>0</td></tr>
           </tbody>
         </table>
         <p class="ex-res"><span class="po-key"></span>Первые четыре — в плей-офф и финал за кубок. Очков поровну — выше тот, у кого больше разница геймов.</p>
       </div>
     </div>
-    <p class="note">Кто с кем играет, решает тренер или капитан. Победа — 3 очка, ничья — 1, поражение — 0. Встречи — на кортах «Спартака» в Сокольниках.</p>
+    <p class="note">Победа приносит 3 очка в турнирную таблицу, ничья — 1, поражение — 0. Играем на кортах «Спартака» в Сокольниках.</p>
   </div>
 </section>
-
-<!-- ================= ФОРМАТ 2: ПРОБНЫЙ ================= -->
-<section class="sec" id="probny">
-  <img class="mb" src="img/myach-3.webp" alt="" aria-hidden="true" style="--w:46px;right:22px;top:46px">
-  <div class="balls balls--free" aria-hidden="true">
-    <img class="ball" data-k=".01" src="img/myach-2.webp" alt="" style="--s0:140px;--s:calc(var(--s0) * var(--bk,1));--x:1.5%;--y:calc(100% - 360px * var(--bk,1))">
-    <img class="ball" data-k=".01" src="img/myach-3.webp" alt="" style="--s0:130px;--s:calc(var(--s0) * var(--bk,1));--x:calc(100% - 160px * var(--bk,1));--y:calc(100% - 250px * var(--bk,1))">
-  </div>
-  <div class="wrap">
-    <div class="fmt-band"><span class="spray spray-tag">Формат 2</span><span class="cap">Пробный формат · встреча на час</span><span class="wip">В разработке</span></div>
-    <div class="cmp-head">
-      <div><h2 class="h"><span>Это теннис,</span><span class="c blur-in">но быстрее</span></h2></div>
-    </div>
-    <div class="cmp" id="cmp" data-mode="new">
-      <div class="cmp-row"><span class="cap">Счёт</span><b class="o">15 — 30 — 40 — гейм — сет</b><b class="n">1 розыгрыш = 1 очко</b></div>
-      <div class="cmp-row"><span class="cap">Время</span><b class="o">пока кто-то не выиграет сеты</b><b class="n">раунд — ровно 10 минут</b></div>
-      <div class="cmp-row"><span class="cap">Кто играет</span><b class="o">один на один</b><b class="n">команда вуза, общий счёт</b></div>
-      <div class="cmp-row"><span class="cap">Замены</span><b class="o">нельзя</b><b class="n">проиграл — уходишь. Выиграл — ещё один розыгрыш</b></div>
-      <div class="cmp-row"><span class="cap">Победа</span><b class="o">больше сетов</b><b class="n">больше очков за 5 раундов</b></div>
-    </div>
-    <p class="note">Корт, мяч, линии и две подачи — как обычно. Пробный формат пока в разработке: его ещё нет. Может появиться позже, отдельно от основной лиги, если студенты проголосуют «за».</p>
-    <span class="strip-cap">Встреча — 5 раундов по 10 минут, очки складываются</span>
-    <ol class="strip">
-      <li class="dark"><span class="cap">Раунд 1</span><b>Одиночка М</b></li>
-      <li class="dark"><span class="cap">Раунд 2</span><b>Одиночка Ж</b></li>
-      <li class="dark"><span class="cap">Раунд 3</span><b>Пара М</b></li>
-      <li class="dark"><span class="cap">Раунд 4</span><b>Пара Ж</b></li>
-      <li class="dark"><span class="cap">Раунд 5</span><b>Микст</b></li>
-    </ol>
-    <div class="vid vid--yt dark" id="probny-video"><iframe src="https://www.youtube-nocookie.com/embed/IpIJq-rZQzc" title="Матч университетов по похожим правилам" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-    <p class="vid-cap">Так играют университеты в США по похожим правилам. Видео с YouTube, может понадобиться VPN.</p>
-  </div>
-</section>
-
 
 <!-- ================= АМБАССАДОР ================= -->
 <section class="sec amb" id="ambassador">
@@ -625,7 +569,7 @@ html{overflow-x:hidden}
   <div class="wrap">
     <h2 class="h h--center"><span>Первый сезон</span><span class="c blur-in spray">2027</span></h2>
     <div class="big">
-      <div><b>6</b><span class="cap">вузов</span></div>
+      <div><b>5</b><span class="cap">вузов</span></div>
       <div><b>6</b><span class="cap">игроков<small class="big-sub">3 парня и 3 девушки</small></span></div>
       <div><b>1</b><span class="cap">кубок</span></div>
     </div>
@@ -644,14 +588,13 @@ html{overflow-x:hidden}
   <img class="mb" src="img/myach-2.webp" alt="" aria-hidden="true" style="--w:42px;left:66px;top:44px"><img class="mb" src="img/myach-3.webp" alt="" aria-hidden="true" style="--w:28px;left:24px;top:28px">
   <div class="wrap">
     <h2 class="h h--center"><span>Вузы</span></h2>
-    <p class="lead">Шесть мест в первом сезоне. Красная карточка — вуз уже в лиге.</p>
+    <p class="lead">Пять мест в первом сезоне. Красная карточка — вуз уже в лиге.</p>
     <div class="slots">
       <div class="slot taken dark dark--or"><span class="cap">01</span><img src="img/fu-parus-black.png" alt="Знак Финансового университета" width="229" height="240"><div><b>Финансовый университет</b><small>при Правительстве Российской Федерации</small></div></div>
       <div class="slot taken dark dark--or"><span class="cap">02</span><img src="img/bauman.svg" alt="Знак МГТУ им. Н. Э. Баумана" width="240" height="240"><div><b>МГТУ им. Н. Э. Баумана</b><small>Бауманка</small></div></div>
       <div class="slot taken dark dark--or"><span class="cap">03</span><img src="img/vshe.svg" alt="Знак НИУ ВШЭ" width="240" height="240"><div><b>Высшая школа экономики</b><small>НИУ ВШЭ</small></div></div>
       <div class="slot open"><span class="cap">04</span><b>Свободно</b></div>
       <div class="slot open"><span class="cap">05</span><b>Свободно</b></div>
-      <div class="slot open"><span class="cap">06</span><b>Свободно</b></div>
     </div>
   </div>
 </section>
@@ -666,10 +609,10 @@ html{overflow-x:hidden}
     <div class="partners">
       <div class="pt pt--sp"><span class="cap">Генеральный партнёр</span><img src="img/spartak.png" alt="Теннисная академия «Спартак»" width="688" height="287"></div>
       <div class="pt pt--on"><span class="cap">Партнёр</span><b>Анастасия Мыскина</b><small>чемпионка Roland Garros 2004</small></div>
-      <div class="pt"><span class="cap">Партнёр</span></div>
-      <div class="pt"><span class="cap">Партнёр</span></div>
+      <div class="pt pt--on pt--support"><span class="cap">При поддержке</span><img class="pt-logo" src="img/moscow-tennis.svg" width="194" height="196" alt=""><b>Федерация тенниса Москвы</b></div>
+      <div class="pt pt--on pt--support"><span class="cap">При поддержке</span><img class="pt-logo pt-logo--utr" src="img/utr-sports.png" width="113" height="112" alt=""><b>UTR Sports</b></div>
     </div>
-    <div class="pitch"><p>Студенты шести вузов, трибуны и видео каждого тура.</p><a class="btn btn--ink" href="#apply">Стать партнёром</a></div>
+    <div class="pitch"><p>Студенты пяти вузов, трибуны и видео каждого тура.</p><a class="btn btn--ink" href="#apply">Стать партнёром</a></div>
   </div>
 </section>
 
@@ -699,9 +642,8 @@ html{overflow-x:hidden}
     <div class="faq">
       <details><summary>Нужен разряд?</summary><p>Нет. Играют все, кто тренируется. Сборники тоже могут.</p></details>
       <details><summary>Сколько стоит?</summary><p>Бесплатно. Корты «Спартака» в Сокольниках, форма и организация — на нас.</p></details>
-      <details><summary>Когда старт?</summary><p>25 января 2027, в День студента.</p></details>
-      <details><summary>Где играем?</summary><p>На кортах «Спартака» в Сокольниках. Встреча двух вузов: 6 одиночек и 3 пары, каждая игра по 25 минут.</p></details>
-      <details><summary>Что такое пробный формат?</summary><p>Быстрая встреча на час: 5 раундов по 10 минут, каждый розыгрыш — очко. Пока он в разработке и его нет: может появиться позже, отдельно от основной лиги, если студенты проголосуют «за».</p></details>
+      <details><summary>Когда старт?</summary><p>Первый тур пройдёт 30 января 2027 года.</p></details>
+      <details><summary>Где играем?</summary><p>На четырёх кортах «Спартака» в Сокольниках. <a href="#format">Как проходят встречи</a>.</p></details>
       <details><summary>А если в вузе нет команды?</summary><p>Оставь заявку. Наберутся трое парней и три девушки — вуз в лиге.</p></details>
     </div>
   </div>
@@ -711,13 +653,10 @@ html{overflow-x:hidden}
 <footer class="foot dark">
   <div class="wrap">
     <div class="foot-top">
-      <p class="cap">Межвузовская теннисная лига · Москва · старт 25 января 2027</p>
-      <svg class="sticker sticker--foot" aria-hidden="true" viewBox="0 -50 520 336">
-<path d="M260.0,-44.0 L265.2,-29.1 L280.9,-28.8 L268.4,-19.3 L272.9,-4.2 L260.0,-13.2 L247.1,-4.2 L251.6,-19.3 L239.1,-28.8 L254.8,-29.1Z" fill="#EFEBE0"/>
-<path d="M88.90535917901938 82.536 82.86202964652223 78.168 91.64196123147093 81.6V92.0H55.38198403648803V81.6L62.451539338654506 78.168L62.109464082098064 81.70400000000001L46.259977194982895 57.784L52.07525655644242 61.84H39.53249714937286L42.953249714937286 57.784V82.12L40.21664766248575 77.752L49.22462941847206 81.6V92.0H12.73660205245154V81.6L21.85860889395667 78.272L19.578107183580386 82.12V28.456000000000003L21.74458380843786 32.2L12.73660205245154 29.080000000000005V18.680000000000007L49.22462941847206 18.159999999999997V28.352000000000004L40.33067274800456 32.304L42.953249714937286 27.936000000000007V49.984L39.53249714937286 46.760000000000005H54.01368301026226L48.31242873432155 49.984L61.653363740022805 28.664L63.36374002280502 31.68L55.03990877993159 29.080000000000005V18.680000000000007L88.90535917901938 18.159999999999997V28.560000000000002L79.55530216647662 32.304L84.23033067274801 28.872L65.75826681870012 56.016V50.92ZM171.345496009122 82.744 165.53021664766248 77.96000000000001 174.42417331813 81.6V92.0H138.73432155074116V81.6L146.4880273660205 78.376L144.43557582668186 81.184L141.35689851767387 70.68L144.6636259977195 73.28H119.12200684150513L121.51653363740022 70.992L118.20980615735462 80.768L117.75370581527936 78.792L124.5952109464082 81.6V92.0H92.89623717217788V81.6L101.56214367160774 78.168L96.43101482326111 82.224L122.42873432155073 18.36800000000001L146.4880273660205 17.848ZM124.70923603192702 61.42400000000001 123.34093500570125 58.72H141.01482326111744L138.84834663625998 61.944L130.0684150513113 29.080000000000005L135.54161915621435 29.184000000000005ZM269.4070695553022 28.560000000000002 259.60091220068415 32.824000000000005 262.5655644241733 27.519999999999996V82.12L259.60091220068415 78.064L269.4070695553022 81.6V92.0H234.2873432155074V81.6L244.7776510832383 77.96000000000001L241.1288483466363 82.12V40.416000000000004L244.66362599771952 40.52L228.81413911060434 72.968L214.56100342075257 73.488L199.5096921322691 40.416000000000004H202.81641961231472V82.12L200.53591790193843 78.376L209.7719498289624 81.6V92.0H177.38882554161916V81.6L187.19498289623718 78.064L184.230330672748 82.12V27.519999999999996L187.19498289623718 32.616L177.38882554161916 29.080000000000005V18.680000000000007L212.85062713797038 18.159999999999997L225.73546180159636 52.168H223.11288483466365L237.02394526795896 18.680000000000007L269.4070695553022 18.159999999999997ZM274.8802736602052 92.0V81.6L284.5724059293044 78.064L281.7217787913341 82.12V28.560000000000002L285.3705815279361 32.824000000000005L274.8802736602052 29.080000000000005V18.680000000000007L305.09692132269095 18.159999999999997H357.0923603192702V28.560000000000002L347.2862029646522 32.720000000000006L350.2508551881414 28.456000000000003V82.12L347.2862029646522 78.064L357.0923603192702 81.6V92.0H320.03420752565563V81.6L329.612314709236 78.064L326.87571265678446 82.12V28.560000000000002L330.2964652223489 33.24H301.79019384264535L305.09692132269095 28.456000000000003V82.12L302.3603192702394 78.064L311.93842645381983 81.6V92.0ZM368.1527936145952 92.416 372.2576966932725 75.88Q376.59064994298745 76.712 379.66932725199547 77.232Q382.7480045610034 77.752 384.9144811858609 77.752Q388.563283922463 77.752 390.5017103762828 76.14Q392.44013683010263 74.528 394.83466362599773 70.888L392.44013683010263 79.416L363.9338654503991 29.080000000000005L369.17901938426456 32.616L359.9429874572406 29.080000000000005V18.680000000000007L396.6590649942988 18.159999999999997V28.560000000000002L386.96693272519957 32.2L389.7035347776511 27.104L403.842645381984 58.72L400.6499429874573 59.968L414.1049030786773 28.456000000000003L415.92930444697834 32.512L407.26339794754847 29.080000000000005V18.680000000000007L439.30444697833525 18.159999999999997V28.560000000000002L430.1824401368301 32.096000000000004L435.31356898517674 28.560000000000002L413.76282782212087 73.904Q410.3420752565564 80.976 405.89509692132265 85.708Q401.4481185860889 90.44 395.91790193842644 92.72800000000001Q390.38768529076395 95.016 383.6602052451539 95.016Q380.1254275940707 95.016 376.248574686431 94.34Q372.37172177879137 93.664 368.1527936145952 92.416ZM477.27480045610037 93.56Q467.69669327251995 93.56 459.6579247434436 89.348Q451.61915621436714 85.136 446.7730900798175 76.66Q441.92702394526793 68.184 441.92702394526793 55.496Q441.92702394526793 43.328 446.6020524515393 34.592000000000006Q451.2770809578107 25.85600000000001 459.8289623717218 21.22800000000001Q468.3808437856328 16.60000000000001 480.1254275940707 16.60000000000001Q486.5108323831243 16.60000000000001 492.89623717217785 18.004000000000005Q499.28164196123146 19.408 506.8072976054732 22.216000000000008L505.5530216647662 43.328H491.87001140250857L488.33523375142533 31.784000000000006L492.212086659065 34.904Q488.9053591790194 33.760000000000005 486.2257696693273 33.24000000000001Q483.5461801596351 32.720000000000006 481.15165336374 32.720000000000006Q476.0205245153934 32.720000000000006 472.94184720638543 35.11200000000001Q469.8631698973774 37.504000000000005 468.43785632839223 42.028000000000006Q467.01254275940704 46.552 467.01254275940704 53.0Q467.01254275940704 61.216 469.0079817559863 66.468Q471.00342075256555 71.72 474.65222348916757 74.164Q478.30102622576965 76.608 483.09007981755985 76.608Q486.73888255416193 76.608 490.957810718358 75.20400000000001Q495.17673888255416 73.8 499.73774230330673 70.992L508.06157354618017 83.056Q500.53591790193843 88.36 492.66818700114027 90.96000000000001Q484.80045610034205 93.56 477.27480045610037 93.56Z" fill="#EFEBE0"/><rect x="70" y="104" width="270" height="3" fill="#EFEBE0"/><rect x="100" y="114" width="270" height="3" fill="#EFEBE0"/><rect x="140" y="124" width="245" height="3" fill="#EFEBE0"/><rect x="180" y="134" width="215" height="3" fill="#EFEBE0"/><rect x="20" y="144" width="385" height="3" fill="#EFEBE0"/><rect x="160" y="154" width="240" height="3" fill="#EFEBE0"/><rect x="210" y="164" width="180" height="3" fill="#EFEBE0"/><rect x="130" y="174" width="245" height="3" fill="#EFEBE0"/><rect x="90" y="184" width="260" height="3" fill="#EFEBE0"/>
-<defs><mask id="seam-f" maskUnits="userSpaceOnUse" x="380" y="80" width="140" height="140"><rect x="380" y="80" width="140" height="140" fill="#fff"/><path d="M424 100 C452 124 456 166 432 192" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/></mask></defs>
-<circle cx="452" cy="144" r="52" fill="#EFEBE0" mask="url(#seam-f)"/>
-<path d="M67.75922059846903 277.56Q53.145441892832295 277.56 40.880306193458594 273.348Q28.6151704940849 269.136 21.221294363256785 260.66Q13.827418232428672 252.184 13.827418232428672 239.496Q13.827418232428672 227.328 20.960334029227557 218.59199999999998Q28.093249826026444 209.856 41.14126652748782 205.228Q54.1892832289492 200.60000000000002 72.10855949895617 200.60000000000002Q81.85107863604733 200.60000000000002 91.5935977731385 202.00400000000002Q101.33611691022965 203.40800000000002 112.81837160751567 206.216L110.90466249130134 227.328H90.02783576896313L84.63465553235909 215.784L90.54975643702159 218.904Q85.50452331245651 217.76 81.41614474599862 217.24Q77.32776617954072 216.72 73.67432150313152 216.72Q65.8455114822547 216.72 61.1482254697286 219.11200000000002Q56.45093945720251 221.50400000000002 54.276270006958946 226.02800000000002Q52.10160055671538 230.552 52.10160055671538 237.0Q52.10160055671538 245.216 55.146137787056375 250.46800000000002Q58.19067501739736 255.72 63.75782881002088 258.164Q69.32498260264441 260.608 76.63187195546277 260.608Q82.1990257480863 260.608 88.63604732080725 259.204Q95.07306889352819 257.8 102.0320111343076 254.992L114.73208072373001 267.056Q103.24982602644398 272.36 91.24565066109952 274.96000000000004Q79.24147529575505 277.56 67.75922059846903 277.56ZM138.044537230341 277.872Q129.6938065414057 277.872 118.2115518441197 275.792L123.43075852470425 256.552Q127.08420320111344 257.176 129.8677800974252 257.176Q135.08698677800976 257.176 138.82741823242867 255.356Q142.5678496868476 253.536 145.09046624913015 250.312Q147.61308281141268 247.088 149.17884481558804 242.87599999999998Q150.7446068197634 238.664 151.61447459986084 233.776Q152.48434237995826 228.888 152.91927627000697 223.74Q153.3542101600557 218.592 153.52818371607515 213.6L158.05149617258178 216.824L143.08977035490605 213.08V202.68L179.62421711899793 202.16H245.56019485038274V212.56L230.59846903270704 216.72L235.12178148921365 212.45600000000002V266.12L230.59846903270704 262.064L245.56019485038274 265.6V276.0H187.27905358385527V265.6L203.63256784968684 262.064L199.45720250521921 266.12V212.56L204.67640918580378 217.24H174.75295755045232L181.1899791231733 213.496Q180.14613778705638 222.232 179.10229645093946 230.344Q178.05845511482255 238.45600000000002 176.4926931106472 245.632Q174.92693110647184 252.808 172.31732776617957 258.736Q169.70772442588728 264.664 165.2713987473904 268.928Q160.83507306889354 273.192 154.2240779401531 275.53200000000004Q147.61308281141268 277.872 138.044537230341 277.872ZM253.73695198329855 267.992 265.5671537926235 254.992Q273.3959638135004 257.8 280.70285316631873 259.36Q288.0097425191371 260.92 294.794711203897 260.92Q302.2755741127349 260.92 307.92971468336816 258.892Q313.5838552540014 256.864 316.8023660403619 251.92399999999998Q320.0208768267224 246.984 320.0208768267224 238.352Q320.0208768267224 231.904 317.8462073764788 227.016Q315.67153792623526 222.128 310.2783576896312 219.37199999999999Q304.88517745302715 216.61599999999999 295.49060542797497 216.61599999999999Q287.83576896311763 216.61599999999999 276.3535142658316 218.488L283.13848295059154 215.472L278.09324982602647 226.6H257.21642310368827L255.12874043145442 206.424Q281.3987473903967 200.60000000000002 301.75365344467644 200.60000000000002Q318.97703549060543 200.60000000000002 331.5031315240084 204.864Q344.0292275574113 209.128 350.72720946416143 217.396Q357.42519137091165 225.664 357.42519137091165 237.624Q357.42519137091165 251.04 349.5093945720251 259.88Q341.5935977731385 268.72 328.3716075156576 273.14Q315.14961725817676 277.56 299.31802366040364 277.56Q287.83576896311763 277.56 276.0925539318024 275.168Q264.3493389004871 272.776 253.73695198329855 267.992ZM282.0946416144746 245.736V231.696H335.67849686847603V245.736ZM505.82463465553246 212.56 490.8629088378567 216.824 495.38622129436334 211.51999999999998V266.12L490.8629088378567 262.064L505.82463465553246 265.6V276.0H452.2407794015311V265.6L468.24634655532367 261.96L462.67919276270015 266.12V224.416L468.0723729993042 224.52L443.8900487125958 256.968L422.14335421016017 257.488L399.1788448155881 224.416H404.22407794015317V266.12L400.7446068197635 262.376L414.83646485734175 265.6V276.0H365.427974947808V265.6L380.3897007654837 262.064L375.8663883089771 266.12V211.51999999999998L380.3897007654837 216.61599999999999L365.427974947808 213.08V202.68L419.53375086986784 202.16L439.1927627000697 236.168H435.1913709116215L456.4161447459987 202.68L505.82463465553246 202.16Z" fill="#EFEBE0"/></svg>
+      <a class="foot-brand" href="#top">
+        <span class="foot-brand-mark"><img src="img/liga-star.svg" width="33" height="33" alt=""></span>
+        <span><span class="cap">Студенческая лига по теннису</span><span class="foot-brand-date">Москва · старт 30 января 2027</span></span>
+      </a>
       <nav class="foot-links" aria-label="Разделы"><a href="#format">Формат</a><a href="#unis">Вузы</a><a href="#join">Набор</a><a href="#partners">Партнёрам</a><a href="#apply">Заявка</a></nav>
     </div>
     <p class="foot-bottom"><a href="politika.html" target="_blank" rel="noopener">Политика обработки персональных данных</a> · <a href="soglasie.html" target="_blank" rel="noopener">Согласие на обработку персональных данных</a> · <button type="button" class="linkbtn" id="ck-open">Настройки cookie</button></p>
@@ -727,15 +666,7 @@ html{overflow-x:hidden}
 
 <script>
 (function(){var b=document.querySelector('.burger'),n=document.getElementById('topnav');if(!b||!n)return;
-function peek(){var old=n.querySelector('.nav-peek');if(old)old.remove();n.style.paddingBottom='';
-  if(!n.classList.contains('open'))return;var st=document.querySelector('.hero .sticker');if(!st)return;
-  var nr=n.getBoundingClientRect(),sr=st.getBoundingClientRect();
-  var cut=sr.top+sr.height*(142/336);if(cut<=nr.bottom||sr.top>nr.bottom+80)return;
-  n.style.paddingBottom=(parseFloat(getComputedStyle(n).paddingBottom)+cut-nr.bottom)+'px';
-  var c=st.cloneNode(true);c.removeAttribute('role');c.removeAttribute('aria-label');c.setAttribute('aria-hidden','true');
-  c.classList.add('nav-peek');c.style.left=(sr.left-nr.left)+'px';c.style.top=(sr.top-nr.top)+'px';c.style.width=sr.width+'px';n.appendChild(c)}
-function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o);peek()}
-window.addEventListener('resize',peek);
+function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}
 b.addEventListener('click',function(){set(!n.classList.contains('open'))});
 n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});})();
