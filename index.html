@@ -75,7 +75,12 @@ section[id]{scroll-margin-top:120px}
 .board-in{display:flex;align-items:stretch}
 .board-label{flex:0 0 auto;display:grid;align-content:center;padding:0 18px 0 0;margin-right:4px;border-right:1px solid var(--line);font:600 calc(13px * var(--ds))/1.1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--quiet)}
 .board-label b{display:block;color:var(--red);font-size:15px}
-.board-rail{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;min-width:0}
+.board-rail{display:flex;overflow:hidden;min-width:0;flex:1 1 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.board-track{display:flex;flex:none;width:max-content;animation:board-run 60s linear infinite}
+.board-dup{display:flex}
+.board-rail:hover .board-track{animation-play-state:paused}
+@keyframes board-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.board-track{animation:none}.board-rail{overflow-x:auto}}
 .board-rail::-webkit-scrollbar{display:none}
 .game-chip{flex:0 0 auto;scroll-snap-align:start;display:grid;gap:3px;min-width:200px;padding:12px 18px;border-right:1px solid var(--line);text-decoration:none;transition:background-color .25s}
 .game-chip:hover{background:var(--bg)}
@@ -173,7 +178,8 @@ section[id]{scroll-margin-top:120px}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-12px) rotate(calc(var(--r) + 25deg))}}
 @media(prefers-reduced-motion:no-preference){.rb{animation:bob 7s ease-in-out infinite}.rb2{animation-duration:5s;animation-delay:-2s}.rb3{animation-duration:9s}}
 @media(max-width:1100px){.goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.goal-grid{grid-template-columns:1fr}.rb2{display:none}}
+@media(max-width:760px){.goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pill{min-height:0;gap:10px;padding:16px 14px;align-content:start}.pill i{font-size:34px}.pill b{font-size:17px}.pill span{font-size:13px;margin-top:4px;line-height:1.35}.sched.dk{margin-inline:calc(-1 * var(--gl)) calc(-1 * var(--gr));border:0}}
+@media(max-width:760px){.rb2{display:none}}
 
 /* carousels */
 .ctrl{display:flex;align-items:center;gap:8px}
@@ -411,7 +417,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
         <h1>Играй<br><em>за своих</em></h1>
         <p>Командный теннис вузов Москвы. Шесть команд, восемь туров, один кубок.</p>
         <div class="actions">
-          <a class="btn red" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку ↗</a>
+          <a class="btn red" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку →</a>
           <a class="btn ghost" href="#schedule">Расписание</a>
         </div>
       </div>
@@ -529,7 +535,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     <div class="join">
       <div><small>Присоединяйся</small><h2>Стань частью <em>лиги</em></h2>
       <p>Собери команду своего вуза и выходи на корт уже в январе.</p></div>
-      <div class="btns"><a class="btn red" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку ↗</a><a class="btn wline" href="https://t.me/Kampus_Slam" target="_blank" rel="noopener">Telegram</a></div>
+      <div class="btns"><a class="btn red" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку →</a><a class="btn wline" href="https://t.me/Kampus_Slam" target="_blank" rel="noopener">Telegram</a></div>
     </div>
     <div class="f-col">
       <h2 class="f-label">Площадка</h2>
@@ -586,7 +592,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   const nextDay = (days.find(x => x[0] >= todayMsk) || days[0])[0];
 
   /* scoreboard strip */
-  $('#board').innerHTML = games.map(x => '<a class="game-chip' + (x.f ? ' final' : '') + '" href="#schedule"><small>' + x.t + ' · Сб ' + +x.d.slice(8) + ' ' + MON[+x.d.slice(5, 7) - 1] + ' · ' + x.time + '</small><b>' + x.m + '</b></a>').join('');
+  const boardHtml = games.map(x => '<a class="game-chip' + (x.f ? ' final' : '') + '" href="#schedule"><small>' + x.t + ' · Сб ' + +x.d.slice(8) + ' ' + MON[+x.d.slice(5, 7) - 1] + ' · ' + x.time + '</small><b>' + x.m + '</b></a>').join('');
+  $('#board').innerHTML = '<div class="board-track">' + boardHtml + '<span class="board-dup" aria-hidden="true">' + boardHtml + '</span></div>';
 
   /* countdown */
   const n = dayDiff('2027-01-30');
