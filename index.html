@@ -91,10 +91,10 @@ section[id]{scroll-margin-top:120px}
 
 /* hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--navy);color:#fff;min-height:clamp(520px,78svh,820px);display:flex;align-items:flex-end}
-.hero>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2;transform:scale(1.04);transition:transform 8s var(--ease)}
-.hero.ready>img.bg{transform:none}
+.hero>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2}
+
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(var(--shade),.92) 0%,rgba(var(--shade),.72) 38%,rgba(var(--shade),.15) 75%),linear-gradient(0deg,rgba(var(--shade),.85) 0%,transparent 45%)}
-.hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:30px;padding-block:clamp(40px,7vw,90px)}
+.hero-in{position:relative;z-index:2;transform:translateZ(0);width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:30px;padding-block:clamp(40px,7vw,90px)}
 .kick{display:inline-flex;align-items:center;gap:10px;padding:6px 12px;background:var(--red);font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.14em;text-transform:uppercase}
 .hero h1{margin-top:18px;font:700 calc(clamp(58px,10vw,156px) * var(--ds))/.88 var(--disp);text-transform:uppercase;letter-spacing:-.005em}
 .hero h1 em{font-style:normal;color:transparent;-webkit-text-stroke:2px #fff}
@@ -545,13 +545,11 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     </div>
     <nav class="f-col f-docs" aria-label="Документы">
       <h2 class="f-label">Документы</h2>
-      <a href="https://student-tennis-league-preview.enchantingcarat6.chatgpt.site/legal/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>
-      <a href="https://student-tennis-league-preview.enchantingcarat6.chatgpt.site/legal/consent.html" target="_blank" rel="noopener">Согласие на обработку данных</a>
-      <a href="https://student-tennis-league-preview.enchantingcarat6.chatgpt.site/legal/publication.html" target="_blank" rel="noopener">Согласие на распространение</a>
-      <a href="https://student-tennis-league-preview.enchantingcarat6.chatgpt.site/legal/image-consent.html" target="_blank" rel="noopener">Согласие на фото и видео</a>
+      <a href="politika.html" target="_blank" rel="noopener">Политика конфиденциальности</a>
+      <a href="soglasie.html" target="_blank" rel="noopener">Согласие на обработку данных</a>
     </nav>
   </div>
-  <div class="f-bottom"><span>© 2027 Студенческая теннисная лига</span><span>Сайт в разработке</span></div>
+  <div class="f-bottom"><span>© 2026 Студенческая теннисная лига</span><span>Москва · сезон 2027</span></div>
 </footer>
 
 
