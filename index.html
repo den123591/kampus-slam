@@ -379,12 +379,14 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .live{display:inline-block;margin-left:8px;padding:1px 6px;background:var(--red);color:#fff;font:700 11px/1.4 var(--disp);letter-spacing:.1em;text-transform:uppercase;border-radius:3px;vertical-align:middle;animation:livep 1.6s ease-in-out infinite}
 @keyframes livep{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.live{animation:none}}
-/* трансляции */
-.tv{display:flex;align-items:center;justify-content:space-between;gap:18px 32px;flex-wrap:wrap;padding:clamp(22px,3vw,36px);background:var(--card);border-left:6px solid var(--red)}
-.tv small{display:block;font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
-.tv h2{font:700 calc(clamp(30px,4vw,48px) * var(--ds))/1 var(--disp);text-transform:uppercase}
-.tv p{color:var(--soft);font-size:15px;margin-top:8px}
-.tv .btn.off{background:var(--slot);color:var(--quiet);pointer-events:none}
+/* трансляции (рядом с «До первого тура») */
+.hero-side{display:flex;gap:14px;align-items:stretch}
+.tv{display:flex;flex-direction:column;gap:10px;min-width:220px;padding:20px 22px;background:rgba(var(--shade),.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:4px solid var(--red)}
+.tv small{font:600 calc(12px * var(--ds)) var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy-soft)}
+#tv-p{font-size:14px;color:#dfe6f2}
+.tv .btn{margin-top:auto;justify-content:center}
+.tv .btn.off{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);pointer-events:none}
+@media(max-width:760px){.hero-side{flex-direction:column}.tv{min-width:0}}
 </style>
 </head>
 <body>
@@ -435,7 +437,10 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
           <a class="btn ghost" href="#schedule">Расписание</a>
         </div>
       </div>
-      <div class="count"><small>До первого тура</small><b id="cd">—</b><span id="cd-t">30 января · Сокольники</span></div>
+      <div class="hero-side">
+        <div class="count"><small>До первого тура</small><b id="cd">—</b><span id="cd-t">30 января · Сокольники</span></div>
+        <div class="tv" id="tv"><small id="tv-kick">Трансляция · VK Видео</small><span id="tv-p">Тур 1 · 30 января, 15:00</span><a class="btn red off" id="tv-go" href="#" target="_blank" rel="noopener" aria-disabled="true">Скоро</a></div>
+      </div>
     </div>
   </section>
 
@@ -483,16 +488,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     </div>
   </section>
 
-  <section id="tv" class="sec wrap" aria-label="Трансляции">
-    <div class="tv">
-      <div>
-        <small id="tv-kick">Трансляции</small>
-        <h2 id="tv-h">Тур 1 — 30 января</h2>
-        <p id="tv-p">Прямой эфир в VK Видео. Начало в 15:00.</p>
-      </div>
-      <a class="btn red off" id="tv-go" href="#" target="_blank" rel="noopener" aria-disabled="true">Скоро</a>
-    </div>
-  </section>
 
   <section id="teams" class="sec wrap" aria-labelledby="teams-title">
     <div class="sh"><div class="sh-t"><small>Команды</small><h2 id="teams-title">Шесть вузов</h2></div></div>
@@ -753,10 +748,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     const live = !!nxt && dayDiff(nxt[0]) === 0;
     if (nxt) {
       const d = nxt[0];
-      $('#tv-h').textContent = nxt[1] + ' — ' + (live ? 'сегодня' : +d.slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+d.slice(5, 7) - 1]);
-      $('#tv-p').textContent = 'Прямой эфир в VK Видео. Начало в ' + nxt[2][0][0] + '.';
+      $('#tv-p').textContent = nxt[1] + ' · ' + (live ? 'сегодня' : +d.slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+d.slice(5, 7) - 1]) + ', ' + nxt[2][0][0];
     }
-    if (live && url) $('#tv-kick').innerHTML = 'Трансляции <span class="live">Live</span>';
+    if (live && url) $('#tv-kick').innerHTML = 'Прямой эфир <span class="live">Live</span>';
     if (!/^https:\/\//.test(url)) return;
     const go = $('#tv-go');
     go.href = url; go.textContent = 'Смотреть'; go.classList.remove('off'); go.removeAttribute('aria-disabled');
