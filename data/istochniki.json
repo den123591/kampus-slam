@@ -3,10 +3,5 @@
  "pult_api": "https://script.google.com/macros/s/AKfycbwd2QwqPAhYcINWqgePahtQIOIFAMPV2NX8jZ5B4nSU9bjYMhNzb3XN2AioHsoLI9wv/exec",
  "list_vuzy": "Вузы",
  "list_matchi": "Матчи",
- "translyacii": {
-  "Корт 1": "",
-  "Корт 2": "",
-  "Корт 3": "",
-  "Корт 4": ""
- }
+ "translyaciya": ""
 }
