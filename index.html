@@ -377,6 +377,21 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .live{display:inline-block;margin-left:8px;padding:1px 6px;background:var(--red);color:#fff;font:700 11px/1.4 var(--disp);letter-spacing:.1em;text-transform:uppercase;border-radius:3px;vertical-align:middle;animation:livep 1.6s ease-in-out infinite}
 @keyframes livep{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.live{animation:none}}
+/* трансляции */
+.tv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(16px,2vw,24px);align-items:stretch}
+.tv-screen{aspect-ratio:16/9;min-height:0;border-radius:4px}
+.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1}
+.tv-screen:has(iframe)::before{display:none}
+.tv-screen .msg{max-width:34ch;color:var(--soft);font-size:15px;line-height:1.4}
+.tv-side{display:flex;flex-direction:column;gap:14px;padding:clamp(18px,2vw,26px);background:var(--card);border-left:4px solid var(--red)}
+.tv-side small{font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.tv-side h3{font:700 calc(30px * var(--ds))/1.05 var(--disp);text-transform:uppercase}
+.tv-side p{color:var(--soft);font-size:15px;line-height:1.45}
+.tv-side .btn{align-self:flex-start;margin-top:auto}
+.tv-courts{display:flex;flex-wrap:wrap;gap:8px}
+.tv-courts button{min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);font:600 calc(14px * var(--ds)) var(--disp);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.tv-courts button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:800px){.tv{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -472,6 +487,20 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       <div class="carousel" aria-roledescription="галерея" aria-label="Кадры сезона">
         <div class="rail shot-rail" tabindex="0"><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Первый тур</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Капитаны</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Трибуны</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Команда у сетки</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Микст</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Разминка</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Тур 2</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Болельщики</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Полуфинал</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Финал</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Кубок</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Командное фото</figcaption></figure></div>
       </div>
+    </div>
+  </section>
+
+  <section id="tv" class="sec wrap" aria-labelledby="tv-title">
+    <div class="sh"><div class="sh-t"><small>Трансляции</small><h2 id="tv-title">Смотреть матчи</h2></div></div>
+    <div class="tv">
+      <div class="tv-screen slot" id="tv-screen"><svg aria-hidden="true"><use href="#cam"/></svg><b>Прямой эфир</b><span class="msg">Трансляции с кортов будут в игровые дни.</span></div>
+      <aside class="tv-side">
+        <small id="tv-kick">Скоро</small>
+        <h3 id="tv-h">Тур 1 — 30 января</h3>
+        <p id="tv-p">Сокольники, корты 1–4. Начало в 15:00.</p>
+        <div class="tv-courts" id="tv-courts" role="group" aria-label="Корт" hidden></div>
+        <a class="btn red" id="tv-go" href="#" target="_blank" rel="noopener" hidden>Открыть трансляцию</a>
+      </aside>
     </div>
   </section>
 
@@ -727,9 +756,44 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       document.head.appendChild(sc);
     });
   }
+  /* трансляции: ссылки в data/istochniki.json → "translyacii": {"Корт 1": "https://...", ...} */
+  function setupTv(cfg) {
+    const list = Object.entries(cfg.translyacii || {}).map(([n, u]) => [n, String(u).trim()]).filter(([, u]) => /^https:\/\//.test(u));
+    const nxt = days.find(d => dayDiff(d[0]) >= 0);
+    const live = nxt && dayDiff(nxt[0]) === 0;
+    if (nxt) {
+      const d = nxt[0], when = live ? 'сегодня' : +d.slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+d.slice(5, 7) - 1];
+      $('#tv-kick').innerHTML = live && list.length ? 'Прямой эфир <span class="live">Live</span>' : 'Ближайшая встреча';
+      $('#tv-h').textContent = nxt[1] + ' — ' + when;
+      $('#tv-p').textContent = 'Сокольники, корты 1–4. Начало в ' + nxt[2][0][0] + '.';
+    }
+    if (!list.length) return;
+    const embed = u => {
+      let m = u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+      if (m) return 'https://www.youtube.com/embed/' + m[1];
+      m = u.match(/(?:vk\.com|vkvideo\.ru)\/video(-?\d+)_(\d+)/);
+      if (m) return 'https://vkvideo.ru/video_ext.php?oid=' + m[1] + '&id=' + m[2] + '&hd=2';
+      return '';
+    };
+    const scr = $('#tv-screen'), go = $('#tv-go'), box = $('#tv-courts');
+    const show = i => {
+      const [name, url] = list[i], src = embed(url);
+      go.href = url; go.hidden = false;
+      $$('button', box).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      scr.innerHTML = src ? '<iframe src="' + esc(src) + '" title="Трансляция: ' + esc(name) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>'
+        : '<svg aria-hidden="true"><use href="#cam"/></svg><b>' + esc(name) + '</b><span class="msg">Трансляция откроется по кнопке «Открыть трансляцию».</span>';
+    };
+    if (list.length > 1) {
+      box.innerHTML = list.map(([n]) => '<button type="button">' + esc(n) + '</button>').join('');
+      $$('button', box).forEach((b, i) => b.addEventListener('click', () => show(i)));
+      box.hidden = false;
+    }
+    show(0);
+  }
   const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   (async () => {
     const cfg = await getJson('data/istochniki.json') || {};
+    try { setupTv(cfg); } catch (e) {}
     const id = (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     const cached = async () => { const L = await getJson('data/liga.json'); if (L) applyLiga(L.vuzy, L.matchi); };
     if (!id) return cached();
