@@ -254,6 +254,182 @@ details[open]>summary .c,details:not([open])>summary .o{display:none}
 .player h4{font:600 calc(16px * var(--ds)) var(--disp);text-transform:uppercase;letter-spacing:.03em}
 .player p{font-size:13px;color:var(--quiet)}
 @media(max-width:760px){.team-spread{grid-template-columns:1fr}}
+button.player{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;transition:background-color .25s,padding .3s var(--ease)}
+button.player:hover{background:color-mix(in srgb,var(--red) 8%,transparent);padding-left:8px}
+button.player p{color:var(--red)}
+
+/* player profile — layout after DT's reference (30.11) */
+html.pp-open{overflow:hidden}
+.pp{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:safe center;background:linear-gradient(180deg,#0b0b0b 0 var(--split,462px),#1a1a1a var(--split,462px)) local;padding:calc(36px + env(safe-area-inset-top,0px)) var(--gr) 0 var(--gl);font-family:'Golos Text',system-ui,sans-serif}
+.pp-card{--pb:#e3262d;--pb2:#c41c22;--pn:#0b0b0b;--pr:#e3262d;--pi:#151515;--pq:#77726a;--pl:#ddd5c8;--t1:#ece8e1;--t2:#f7f4ef;--cond:'Oswald','Arial Narrow',sans-serif;color-scheme:light;position:relative;width:1180px;zoom:var(--s,1);margin:0 auto 170px;display:grid;grid-template-columns:28px minmax(0,1fr);color:var(--pi);border-radius:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.pp-side{display:grid;place-items:center;background:var(--pb);border-radius:8px 0 0 8px}
+.pp-burger{display:grid;gap:3px}
+.pp-burger i{display:block;width:10px;height:1.5px;background:#fff}
+.pp-burger i:nth-child(2){width:7px}
+.pp-main{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr) minmax(0,.98fr);grid-template-rows:46px minmax(380px,auto) auto;background:var(--t1);border-radius:0 8px 8px 0}
+.pp-nav{grid-column:1/-1;grid-row:1;position:relative;z-index:1;display:flex;align-items:center;gap:20px;padding:0 18px 0 36px;background:#000;border-radius:0 8px 0 0}
+.pp-brand{display:flex;align-items:center;gap:8px;font:700 13px var(--cond);letter-spacing:.04em;color:#fff}
+.pp-brand .lg{width:auto;height:30px}
+.pp-links{display:flex;gap:44px;margin:0 auto}
+.pp-links a{font:600 10.5px/1 'Golos Text',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f2f0ec;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .25s}
+.pp-links a:hover{border-color:var(--pr)}
+.pp-close{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;color:var(--pq);font-size:12px}
+.pp-close span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#222;color:#fff;font-size:13px;transition:background-color .25s,color .25s,transform .35s var(--ease)}
+.pp-close:hover span{background:var(--pr);color:#fff;transform:rotate(90deg)}
+.pp-lower{grid-column:1/-1;grid-row:3;background:var(--t2);border-radius:0 0 8px 0}
+.pp-info{grid-column:1;grid-row:2;position:relative;z-index:6;padding:26px 0 30px 36px}
+.pp-fav{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:0;color:var(--pi);font-size:11px}
+.pp-fav span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ddd5c8;transition:background-color .25s}
+.pp-fav svg{width:13px;height:13px;fill:none;stroke:var(--pq);stroke-width:1.8;stroke-linejoin:round;transition:fill .25s,stroke .25s}
+.pp-fav[aria-pressed=true] span{background:#fde7ea}
+.pp-fav[aria-pressed=true] svg{fill:var(--pr);stroke:var(--pr)}
+.pp-namewrap{position:relative;display:flex;align-items:flex-end;gap:10px;margin-top:30px}
+.pp-namewrap h2{font:700 54px/1.02 'Golos Text',sans-serif;letter-spacing:-.02em;color:var(--pi)}
+.pp-switch{margin:0 0 8px}
+.pp-switch summary{min-height:0;width:32px;height:32px;display:grid;place-items:center;color:var(--pi);border-radius:50%;border:1.5px solid var(--pl);transition:background-color .25s,color .25s,border-color .25s}
+.pp-switch summary::after{width:7px;height:7px;border-width:0 1.8px 1.8px 0;border-color:currentColor}
+.pp-switch summary:hover,.pp-switch[open] summary{background:var(--pr);border-color:var(--pr);color:#fff}
+.pp-menu{position:absolute;left:-10px;top:calc(100% + 12px);z-index:6;width:460px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:16px;background:#0b0b0b;color:#fff;border-radius:10px;box-shadow:0 34px 60px -24px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+.pp-menu::before{content:"";position:absolute;left:24px;top:-6px;width:12px;height:12px;background:#0b0b0b;transform:rotate(45deg)}
+.pp-menu-h{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 6px}
+.pp-menu-h b{font:600 18px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase}
+.pp-menu-h span{font-size:11px;color:#8c877f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-mini{position:relative;display:block;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;overflow:hidden;background:linear-gradient(180deg,#2a2a2a,#141414);color:#fff;text-align:left;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s}
+.pp-mini img{position:absolute;left:50%;top:16%;height:165%;width:auto;max-width:none;transform:translateX(-50%);transition:transform .5s var(--ease);filter:grayscale(.35)}
+.pp-mini::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0,transparent 45%);pointer-events:none}
+.pp-mini b{position:absolute;left:8px;top:6px;z-index:1;font:600 28px/1 var(--cond);color:#fff}
+.pp-mini i{position:absolute;right:6px;top:8px;z-index:1;padding:2px 5px;border-radius:3px;background:rgba(255,255,255,.14);font:600 9px/1.2 'Golos Text',sans-serif;font-style:normal;letter-spacing:.04em;text-transform:uppercase}
+.pp-mini span{position:absolute;left:8px;right:6px;bottom:7px;z-index:1;font:600 10px/1.2 'Golos Text',sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.pp-mini:hover{transform:translateY(-3px)}
+.pp-mini:hover img{transform:translateX(-50%) scale(1.06);filter:none}
+.pp-mini[aria-current]{background:linear-gradient(180deg,var(--pr),#7d0f13);box-shadow:0 0 0 2px var(--pr),0 14px 24px -12px rgba(227,38,45,.7)}
+.pp-mini[aria-current] img{filter:none}
+.pp-mini[aria-current] i{background:#fff;color:var(--pr)}
+.pp-mini.add{display:grid;place-items:center;align-content:center;gap:4px;background:transparent;border:1.5px dashed #3a3a3a}
+.pp-mini.add::after{display:none}
+.pp-mini.add b{position:static;font-size:40px;color:var(--pr)}
+.pp-mini.add span{position:static;text-align:center;color:#bdb8b0}
+.pp-mini.add:hover{border-color:var(--pr)}
+.pp-crest{position:absolute;right:-3cqw;top:26px;width:30cqw;aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:1.4cqw;text-align:center;border-radius:50%;background:#f7f4ef;border:1.5px dashed #c3baab;box-shadow:0 18px 34px -22px rgba(0,0,0,.4)}
+.pp-crest b{font:700 12cqw/1 var(--cond);color:var(--pr)}
+.pp-crest small{font:600 2.3cqw/1.25 'Golos Text',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pq)}
+.pp-crest.img{border-style:solid;border-color:var(--pl)}
+.pp-crest.img img{width:70%;height:70%;object-fit:contain}
+.pp-logo img{width:76%;height:76%;object-fit:contain}
+.pp-team{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:15px;line-height:1.25;color:var(--pi)}
+.pp-team small{display:block;margin-bottom:3px;font:600 9.5px 'Golos Text',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pq)}
+.pp-logo.big{width:64px;height:64px;display:grid;place-content:center;justify-items:center;gap:1px;border:1.5px dashed #c3baab;box-shadow:0 12px 24px -16px rgba(0,0,0,.4)}
+.pp-logo.big b{font:700 26px/1 var(--cond);color:var(--pr)}
+.pp-logo.big small{margin:0;font-size:7.5px;letter-spacing:.1em}
+.pp-logo.big.img{border-style:solid;border-color:var(--pl);background:#fff}
+.pp-team{gap:18px;margin-top:24px;font:600 24px/1.12 'Golos Text',sans-serif;letter-spacing:-.015em}
+.pp-team small{margin-bottom:6px;font-size:10px;letter-spacing:.1em}
+.pp-logo.big{width:104px;height:104px;gap:3px;border-width:2px}
+.pp-logo.big b{font-size:46px}
+.pp-logo.big small{font-size:9px}
+.pp-team+.pp-hw{margin-top:30px}
+.pp-namewrap h2 span{white-space:nowrap}
+.pp-namewrap h2.long span{font-size:.56em;letter-spacing:-.01em}
+.pp-word.stl{top:6px;font-size:58cqw;line-height:.82;letter-spacing:.02em}
+.pp-logo{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--pl);background:#f7f4ef;font:700 12px var(--cond);color:var(--pr)}
+.pp-hw{display:flex;gap:44px;margin-top:34px}
+.pp-hw small{display:block;font:600 9.5px 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pi)}
+.pp-hw b{display:block;margin-top:8px;font:400 24px/1 var(--cond);color:var(--pi)}
+.pp-hw b i{font-style:normal;font-size:14px;margin-left:2px}
+.pp-hw span{display:block;margin-top:4px;font-size:10.5px;color:var(--pq)}
+.pp-vis{grid-column:2;grid-row:2/4;position:relative;z-index:2;container-type:inline-size;pointer-events:none}
+.pp-word{position:absolute;left:50%;top:22px;transform:translateX(-50%);font:700 calc(var(--k,30) * 1cqw)/.86 var(--cond);text-transform:uppercase;letter-spacing:.005em;color:#fff;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.05)}
+.pp-ring{position:absolute;left:50%;top:41%;width:88%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(21,21,21,.13);border-radius:50%}
+.pp-num{position:absolute;left:-3cqw;top:33%;font:400 43cqw/.8 var(--cond);color:var(--pr);letter-spacing:-.02em}
+.pp-num sup{font-size:.3em;vertical-align:top;position:relative;top:.06em;margin-right:.02em}
+.pp-pos{position:absolute;right:6cqw;top:41%;font:500 7cqw/1 var(--cond);color:var(--pr)}
+.pp-photo{position:absolute;left:50%;top:-22px;bottom:-120px;width:86%;transform:translateX(-50%);margin:0;display:flex;align-items:flex-end;justify-content:center}
+.pp-photo img{height:100%;width:auto;max-width:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 24px 30px rgba(0,0,0,.28))}
+.pp-photo svg{height:100%;width:auto}
+.pp-photo figcaption{position:absolute;left:0;right:0;top:46%;text-align:center;font:600 11px 'Golos Text',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pq)}
+.pp-photo figcaption span{display:block;margin-top:4px;font-weight:400;letter-spacing:0;text-transform:none}
+.pp-right{grid-column:3;grid-row:2;position:relative;z-index:3;display:grid;align-content:start;padding:30px 0 24px 18px;min-width:0}
+.pp-mtabs{display:flex;margin-right:18px}
+.pp-mtabs button{border:0;background:none;padding:10px 16px 9px;font:600 10px 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pi);border-radius:6px 6px 0 0}
+.pp-mtabs button[aria-selected=true]{background:#f7f4ef}
+.pp-mc{margin-right:18px;padding:14px 18px 14px;background:#f7f4ef;border-radius:0 6px 6px 6px;box-shadow:0 14px 30px -20px rgba(0,0,0,.35);text-align:center}
+.pp-mtabs button[aria-selected=true]:not(:first-child)+.pp-mc,.pp-mc.r{border-radius:6px 0 6px 6px}
+.pp-lp{display:block;font:600 8.5px 'Golos Text',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--pq)}
+.pp-sc{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:8px;margin-top:10px}
+.pp-sc .pp-logo{width:36px;height:36px;font-size:13px}
+.pp-sc b{font:600 34px/1 var(--cond);color:var(--pi);font-variant-numeric:tabular-nums}
+.pp-fin{font:600 9px/1.3 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pi)}
+.pp-rec{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10px;color:var(--pq)}
+.pp-dt{display:inline-flex;align-items:center;gap:5px}
+.pp-dt svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6}
+.pp-arrows{display:flex;justify-content:flex-end;gap:10px;margin:16px 18px 8px 0}
+.pp-arrows button{border:0;background:none;padding:2px 4px;color:#a39e95;font-size:14px;transition:color .2s}
+.pp-arrows button:hover{color:var(--pi)}
+.pp-vids{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;border-radius:6px 0 0 6px}
+.pp-vids::-webkit-scrollbar{display:none}
+.pp-vid{position:relative;flex:0 0 min(170px,72%);aspect-ratio:1.48;scroll-snap-align:start;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2c2c2c,#0b0b0b 70%);color:#fff}
+.pp-vid::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 60% 30%,rgba(255,255,255,.14),transparent 70%)}
+.pp-vid .sh2{position:absolute;right:8px;top:8px;width:14px;height:14px;fill:none;stroke:#fff;stroke-width:1.6;opacity:.85}
+.pp-vid figcaption{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:end;padding:22px 10px 9px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);font-size:10px;line-height:1.3}
+.pp-vid figcaption i{font-style:normal;white-space:nowrap;opacity:.85}
+.pp-facts{position:relative;z-index:3;grid-row:3;align-self:start;margin:0;padding:46px 0 120px;display:grid;grid-template-columns:auto 1fr;max-width:250px}
+.pp-facts.l{grid-column:1;margin-left:36px}
+.pp-facts.r{grid-column:3;margin-left:18px}
+.pp-facts dt,.pp-facts dd{margin:0;padding:8px 0;border-bottom:1px solid var(--pl);font-size:10.5px}
+.pp-facts dt{padding-right:24px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--pi)}
+.pp-facts dd{color:#43403b}
+.pp-stats{position:absolute;z-index:4;left:50%;bottom:-30px;transform:translateX(-50%);width:min(60%,690px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pp-stat{position:relative;overflow:hidden;display:grid;text-align:center;color:#fff;background:linear-gradient(180deg,var(--pb),var(--pb2));border-radius:4px;box-shadow:0 22px 34px -16px rgba(0,0,0,.55)}
+.pp-stat.n{background:linear-gradient(180deg,#1f1f1f,var(--pn))}
+.pp-stat small{padding:14px 8px 11px;font:600 10px 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.14)}
+.pp-stat div{position:relative;display:flex;justify-content:center;padding:16px 8px 20px}
+.pp-stat div::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 25%,transparent 45%,transparent 55%,rgba(255,255,255,.16) 75%,transparent)}
+.pp-stat b{position:relative;font:600 50px/1 var(--cond);font-variant-numeric:tabular-nums}
+.pp-stat svg{position:relative;width:11px;height:11px;margin:2px 0 0 8px;fill:none;stroke:#ffd9da;stroke-width:1.8}
+@media(max-width:699px){
+  .pp{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0;background:#0b0b0b}
+  .pp-card{width:auto;zoom:1;grid-template-columns:8px minmax(0,1fr);margin-bottom:24px}
+  .pp-main{display:flex;flex-direction:column;overflow:hidden}
+  .pp-nav{flex:none;height:50px;padding:0 12px 0 16px}
+  .pp-links,.pp-lower{display:none}
+  .pp-close{margin-left:auto}
+  .pp-info{order:1;padding:16px 16px 0}
+  .pp-namewrap{margin-top:14px}
+  .pp-namewrap h2{font-size:40px}
+  .pp-team{margin-top:12px;font-size:14px}
+  .pp-logo.big{width:76px;height:76px}
+  .pp-logo.big b{font-size:34px}
+  .pp-logo.big small{font-size:7.5px}
+  .pp-team{gap:14px;font-size:20px}
+  .pp-team+.pp-hw{margin-top:18px}
+  .pp-hw{margin-top:14px;gap:30px}
+  .pp-hw b{font-size:21px}
+  .pp-vis{order:2;height:min(122vw,470px);overflow:hidden}
+  .pp-word{top:10px}
+  .pp-ring{top:46%;width:92%}
+  .pp-num{left:0;top:41%;font-size:40cqw}
+  .pp-pos{top:44%;right:5cqw;font-size:8cqw}
+  .pp-photo{top:30px;bottom:-60px;width:100%}
+  .pp-stats{order:3;position:relative;left:auto;bottom:auto;transform:none;width:auto;margin:-58px 12px 0;gap:8px}
+  .pp-stat small{font-size:8.5px;padding:9px 4px 8px;min-height:40px;display:grid;place-items:center}
+  .pp-stat div{padding:10px 4px 12px}
+  .pp-stat b{font-size:30px}
+  .pp-stat svg{width:9px;height:9px;margin-left:4px}
+  .pp-right{order:4;padding:22px 0 6px 16px}
+  .pp-mtabs,.pp-mc{margin-right:16px}
+  .pp-arrows{margin-right:16px}
+  .pp-facts{order:5;align-self:stretch;margin:0!important;max-width:none;padding:6px 16px 0;background:var(--t2)}
+  .pp-side .pp-burger{display:none}
+  .pp-crest{top:14px;right:4cqw;width:26cqw}
+  .pp-menu{width:calc(100vw - 52px);left:-6px;padding:12px;gap:6px}
+  .pp-mini b{font-size:22px}
+  .pp-mini span{font-size:8.5px}
+  .pp-mini i{font-size:7.5px;padding:2px 4px}
+  .pp-facts.l{padding-top:22px}
+  .pp-facts.r{order:6;padding-bottom:24px}
+  .pp-facts{grid-template-columns:128px 1fr}
+}
+
 
 /* standings + schedule */
 .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,3vw,40px);align-items:start}
@@ -576,6 +752,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="f-bottom"><span>© 2027 Студенческая теннисная лига</span><span>Сайт в разработке</span></div>
 </footer>
 
+<div class="pp" id="pp" role="dialog" aria-modal="true" aria-labelledby="pp-title" hidden><div class="pp-card"></div></div>
+
 
 
 <script>
@@ -766,9 +944,12 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     loop();
   })();
 
+  const DEMO = { '0-3': { last: 'Иванов', first: 'Иван Иванович', h: '190', hs: '/ 1,90 м', hand: 'Правая', hands: '/ двуручный бэкхенд', born: '14.03.2005', age: '21 год', fac: 'Финансовый факультет', course: '3-й курс', gpg: '5.5', won: '4', played: '6' } };
+  const demoOf = (i, k) => DEMO[i + '-' + k];
+  const pname = (k, i) => { const d = i !== undefined && demoOf(i, k); return d ? [d.last, d.first] : k === 0 ? ['Капитан', 'команды'] : ['Игрок', String(k)]; };
   /* teams */
   const teams = [['Финансовый университет', 'Пример команды'], ['Вуз 2', 'Название уточняется'], ['Вуз 3', 'Название уточняется'], ['Вуз 4', 'Название уточняется'], ['Вуз 5', 'Название уточняется'], ['Вуз 6', 'Название уточняется']];
-  const player = n => '<div class="player"><div class="ph">фото</div><div><h4>' + n + '</h4><p>Появится после заявки</p></div></div>';
+  const player = (n, k) => '<button type="button" class="player" data-p="' + k + '"><div class="ph">фото</div><div><h4>' + n + '</h4><p>Открыть профиль →</p></div></button>';
   const panel = $('#team-panel'), range = $('#team-range'), ticks = $$('[data-team]'), logos = $('.team-logos');
   let ti = -1;
   function showTeam(i, animate) {
@@ -778,14 +959,150 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     logos.style.setProperty('--i', i);
     ticks.forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
     panel.innerHTML = '<div class="team-identity"><span class="mark">эмблема</span><div><small>' + teams[i][1] + '</small><h3>' + teams[i][0] + '</h3></div></div>' +
-      '<details><summary><span class="c">Показать капитана</span><span class="o">Скрыть капитана</span></summary>' + player('Капитан') +
-      '<details><summary><span class="c">Весь состав</span><span class="o">Скрыть состав</span></summary>' + [1, 2, 3, 4, 5, 6].map(k => player('Игрок ' + k)).join('') + '</details></details>';
+      '<details class="tp-cap"><summary><span class="c">Показать капитана</span><span class="o">Скрыть капитана</span></summary>' + player('Капитан', 0) +
+      '<details class="tp-all"><summary><span class="c">Весь состав</span><span class="o">Скрыть состав</span></summary>' + [1, 2, 3, 4, 5, 6].map(k => player(demoOf(i, k) ? demoOf(i, k).last + ' ' + demoOf(i, k).first : 'Игрок ' + k, k)).join('') + '</details></details>';
     if (animate && motion()) panel.animate([{ opacity: 0, transform: 'translateX(' + 24 * dir + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: EASE });
   }
   range.addEventListener('input', () => showTeam(Number(range.value), true));
   ticks.forEach(t => t.addEventListener('click', () => showTeam(Number(t.dataset.team), true)));
   $$('[data-go]').forEach(a => a.addEventListener('click', () => showTeam(Number(a.dataset.go), true)));
   showTeam(0, false);
+
+  /* player profile — layout after DT's reference (30.11) */
+  const pp = $('#pp'), ppCard = $('.pp-card', pp);
+  let ppBack = null, ppCur = null;
+  const tagRe = i => new RegExp('Вуз ' + (i + 1) + '(?!\\d)');
+  const teamGames = i => games.filter(g => !g.f && tagRe(i).test(g.m));
+  const mkOf = i => i === 0 ? 'Ф' : String(i + 1);
+  const WORD = ['Финансовый', 'Вуз 2', 'Вуз 3', 'Вуз 4', 'Вуз 5', 'Вуз 6'];
+  const PHOTO = { m: 'img/igrok-m.webp', f: 'img/igrok-zh.webp' };
+  const LOGO = ['', '', '', '', '', ''];
+  const favKey = (i, k) => 'stl-fav-' + i + '-' + k;
+  const favGet = id => { try { return localStorage.getItem(id) === '1'; } catch (e) { return false; } };
+  const favSet = (id, v) => { try { localStorage.setItem(id, v ? '1' : '0'); } catch (e) {} };
+  const IC = {
+    star: '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.9-4.2 4.1 1 5.8L12 17l-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+    share: '<svg class="sh2" viewBox="0 0 24 24"><circle cx="17" cy="6" r="2.4"/><circle cx="7" cy="12" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M9.2 10.8l5.6-3.6M9.2 13.2l5.6 3.6"/></svg>',
+    up: '<svg viewBox="0 0 12 12"><path d="M6 10.5V1.8M2.4 5.2L6 1.6l3.6 3.6"/></svg>'
+  };
+  const SIL = '<svg viewBox="0 0 300 560" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="silg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6cfc3"/><stop offset="1" stop-color="#c3baab"/></linearGradient></defs><ellipse cx="150" cy="70" rx="44" ry="52" fill="url(#silg)"/><path fill="url(#silg)" d="M128 116h44l4 24c22 6 44 12 58 26 16 16 20 50 24 92l10 128-34 6-16-120-6 104c4 70 6 120 6 184H82c0-64 2-114 6-184l-6-104-16 120-34-6 10-128c4-42 8-76 24-92 14-14 36-20 58-26z"/></svg>';
+  function matchHtml(i, mode) {
+    const list = teamGames(i);
+    if (mode === 'last') return '<span class="pp-lp">Студенческая теннисная лига</span><div class="pp-sc"><span class="pp-logo">' + mkOf(i) + '</span><b>–</b><span class="pp-fin">Сезон<br>впереди</span><b>–</b><span class="pp-logo">?</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'встреч ещё не было</span><span>0 – 0</span></div>';
+    const g = list.find(x => x.d >= todayMsk) || list[0];
+    if (!g) return '<span class="pp-lp">Расписание уточняется</span>';
+    const opp = g.m.split(' — ').find(x => !tagRe(i).test(x));
+    return '<span class="pp-lp">' + g.t + ' · Сокольники</span><div class="pp-sc"><span class="pp-logo">' + mkOf(i) + '</span><b>–</b><span class="pp-fin">' + g.time + '</span><b>–</b><span class="pp-logo">' + esc(opp.replace('Вуз ', '')) + '</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'Сб, ' + +g.d.slice(8) + ' ' + MON[+g.d.slice(5, 7) - 1] + ' 2027</span><span>0 – 0</span></div>';
+  }
+  function renderPlayer(i, k) {
+    const t = teams[i], cap = k === 0, num = cap ? 1 : k;
+    const male = cap || k <= 3, racket = cap ? 1 : ((k - 1) % 3) + 1;
+    const d = demoOf(i, k) || {}, nm = pname(k, i), word = WORD[i], kk = Math.min(36, 118 / (word.length * .5)).toFixed(1);
+    const fact = (a, b) => '<dt>' + a + '</dt><dd>' + b + '</dd>';
+    const stat = (a, b, n) => '<div class="pp-stat' + (n ? ' n' : '') + '"><small>' + a + '</small><div><b>' + b + '</b>' + IC.up + '</div></div>';
+    const vid = (a, d) => '<figure class="pp-vid">' + IC.share + '<figcaption><i>▶ ' + d + '</i><span>' + a + '</span></figcaption></figure>';
+    const fav = favGet(favKey(i, k));
+    ppCard.innerHTML =
+      '<aside class="pp-side" aria-hidden="true"><span class="pp-burger"><i></i><i></i><i></i></span></aside>' +
+      '<div class="pp-main">' +
+        '<header class="pp-nav"><span class="pp-brand"><img class="lg" src="img/logo-stl.webp" alt="СТЛ"></span>' +
+          '<nav class="pp-links" aria-label="Разделы"><a href="#standings">Таблица</a><a href="#schedule">Расписание</a><a href="#media">Медиа</a><a href="#ambassadors">Амбассадоры</a><a href="#teams">Игроки</a><a href="#teams">Команды</a></nav>' +
+          '<button type="button" class="pp-close" aria-label="Закрыть профиль"><span>✕</span></button></header>' +
+        '<div class="pp-lower" aria-hidden="true"></div>' +
+        '<div class="pp-info">' +
+          '<button type="button" class="pp-fav" aria-pressed="' + fav + '"><span>' + IC.star + '</span>Избранное</button>' +
+          '<div class="pp-namewrap"><h2 id="pp-title"' + (d.last ? ' class="long"' : '') + '>' + nm[0] + '<br><span>' + nm[1] + '</span></h2>' +
+            '<details class="pp-switch"><summary aria-label="Состав команды"></summary><div class="pp-menu">' +
+            '<div class="pp-menu-h"><b>Состав</b><span>' + esc(t[0]) + '</span></div>' +
+            [0, 1, 2, 3, 4, 5, 6].map(j => { const mj = j === 0 || j <= 3; return '<button type="button" class="pp-mini" data-sw="' + j + '"' + (j === k ? ' aria-current="true"' : '') + '><img src="' + (mj ? PHOTO.m : PHOTO.f) + '" alt="" loading="lazy" decoding="async"><b>' + (j === 0 ? 'К' : j) + '</b><i>' + (j === 0 ? 'Капитан' : (mj ? 'М' : 'Ж')) + '</i><span>' + (demoOf(i, j) ? demoOf(i, j).last + ' ' + demoOf(i, j).first.split(' ')[0] : pname(j).join(' ')) + '</span></button>'; }).join('') +
+            '<a class="pp-mini add" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener"><b>+</b><span>Стать игроком</span></a>' +
+            '</div></details></div>' +
+          '<div class="pp-team"><span class="pp-logo big' + (LOGO[i] ? ' img' : '') + '">' + (LOGO[i] ? '<img src="' + LOGO[i] + '" alt="">' : '<b>' + mkOf(i) + '</b><small>лого</small>') + '</span><div><small>Вуз</small>' + esc(t[0]) + '</div></div>' +
+          '<div class="pp-hw"><div><small>Рост</small><b>' + (d.h || '—') + '<i>см</i></b><span>' + (d.hs || '/ уточняется') + '</span></div><div><small>Игровая рука</small><b>' + (d.hand || '—') + '</b><span>' + (d.hands || '/ правая или левая') + '</span></div></div>' +
+        '</div>' +
+        '<div class="pp-vis" aria-hidden="true"><span class="pp-word stl">СТЛ</span><span class="pp-ring"></span><span class="pp-num"><sup>#</sup>' + num + '</span><span class="pp-pos">' + (male ? 'М' : 'Ж') + '</span>' +
+          '<figure class="pp-photo"><img src="' + (male ? PHOTO.m : PHOTO.f) + '" alt="" decoding="async" onerror="this.outerHTML=SIL_PH"></figure></div>' +
+        '<div class="pp-right">' +
+          '<div class="pp-mtabs" role="tablist"><button type="button" role="tab" data-mt="last" aria-selected="false">Прошлая встреча</button><button type="button" role="tab" data-mt="next" aria-selected="true">Следующая</button></div>' +
+          '<div class="pp-mc r" role="tabpanel">' + matchHtml(i, 'next') + '</div>' +
+          '<div class="pp-arrows"><button type="button" data-v="-1" aria-label="Назад">←</button><button type="button" data-v="1" aria-label="Вперёд">→</button></div>' +
+          '<div class="pp-vids">' + vid('Лучшие розыгрыши — появятся после первого тура', '0:00') + vid('Интервью после встречи', '0:00') + vid('Тренировка на корте 5', '0:00') + '</div>' +
+        '</div>' +
+        '<dl class="pp-facts l">' + fact('Дата рождения', d.born || '—') + fact('Возраст', d.age || '—') + fact('Факультет', d.fac || '—') + '</dl>' +
+        '<dl class="pp-facts r">' + fact('Дебют в лиге', '2027') + fact('Сезонов', '1') + fact('Ракетка', ['первая', 'вторая', 'третья'][racket - 1] + (male ? ', мужская' : ', женская')) + fact('Курс', d.course || '—') + '</dl>' +
+        '<div class="pp-stats">' + stat('Геймов за встречу', d.gpg || '0.0') + stat('Выиграно матчей', d.won || '0', true) + stat('Сыграно матчей', d.played || '0') + '</div>' +
+      '</div>';
+    ppCur = { i, k };
+  }
+  window.SIL_PH = '<div style="height:100%;position:relative;display:flex;justify-content:center">' + SIL + '<figcaption>Фото игрока<span>в полный рост, без фона</span></figcaption></div>';
+  const ppMob = matchMedia('(max-width: 699px)');
+  let ppW = 0;
+  function fitPP(e) {
+    if (pp.hidden) return;
+    const vis = $('.pp-vis', pp);
+    if (ppMob.matches) {
+      pp.style.setProperty('--s', 1);
+      if (e && e.type === 'resize' && innerWidth === ppW) return;
+      ppW = innerWidth;
+      const st = $('.pp-stats', pp);
+      if (!vis || !st) return;
+      vis.style.height = '';
+      const top = vis.getBoundingClientRect().top - pp.getBoundingClientRect().top + pp.scrollTop;
+      const free = pp.clientHeight - top - st.offsetHeight - (parseFloat(getComputedStyle(st).marginTop) || 0) - 14;
+      const h = Math.round(Math.max(250, Math.min(470, free)));
+      vis.style.height = h + 'px'; vis.style.setProperty('--vh', h + 'px');
+      return;
+    }
+    if (vis) { vis.style.height = ''; vis.style.removeProperty('--vh'); }
+    const cs = getComputedStyle(pp), avail = pp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const sc = Math.min(1, avail / 1180);
+    pp.style.setProperty('--s', sc.toFixed(4));
+    const low = $('.pp-lower', pp);
+    if (low) pp.style.setProperty('--split', Math.round(low.getBoundingClientRect().top - pp.getBoundingClientRect().top + pp.scrollTop) + 'px');
+  }
+  addEventListener('resize', fitPP);
+  if (document.fonts) document.fonts.ready.then(() => fitPP());
+  function openPlayer(i, k, push) {
+    const was = !pp.hidden;
+    renderPlayer(i, k);
+    if (!was) ppBack = document.activeElement;
+    pp.hidden = false; document.documentElement.classList.add('pp-open'); fitPP();
+    if (!was) { pp.scrollTop = 0; if (motion()) ppCard.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: EASE }); }
+    const h = '#player-' + (i + 1) + '-' + k;
+    if (push && !was) history.pushState({ pp: 1 }, '', h); else if (location.hash !== h) history.replaceState({ pp: 1 }, '', h);
+    $('.pp-close', pp).focus({ preventScroll: true });
+  }
+  function closePlayer(fromPop) {
+    if (pp.hidden) return;
+    pp.hidden = true; document.documentElement.classList.remove('pp-open');
+    if (!fromPop && /^#player-/.test(location.hash)) history.replaceState(null, '', '#teams');
+    if (ppBack && document.contains(ppBack)) ppBack.focus({ preventScroll: true });
+  }
+  panel.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openPlayer(ti, Number(b.dataset.p), true); });
+  pp.addEventListener('toggle', e => {
+    if (!e.target.classList || !e.target.classList.contains('pp-switch') || !e.target.open || !motion()) return;
+    $('.pp-menu', e.target).animate([{ opacity: 0, transform: 'translateY(-8px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
+    $$('.pp-mini', e.target).forEach((m, n) => m.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 40 + n * 35, easing: EASE, fill: 'backwards' }));
+  }, true);
+  pp.addEventListener('click', e => {
+    const dd = $('.pp-switch[open]', pp);
+    if (dd && !dd.contains(e.target)) { dd.open = false; if (!e.target.closest('button,a')) return; }
+    if (e.target === pp || e.target.closest('.pp-close')) return closePlayer(false);
+    const a = e.target.closest('.pp-links a');
+    if (a) { e.preventDefault(); closePlayer(false); const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: motion() ? 'smooth' : 'auto' }); return; }
+    const f = e.target.closest('.pp-fav');
+    if (f) { const v = f.getAttribute('aria-pressed') !== 'true'; f.setAttribute('aria-pressed', String(v)); favSet(favKey(ppCur.i, ppCur.k), v); if (v && motion()) f.querySelector('span').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 360, easing: EASE }); return; }
+    const sw = e.target.closest('[data-sw]');
+    if (sw) { openPlayer(ppCur.i, Number(sw.dataset.sw), false); if (motion()) $('.pp-main', pp).animate([{ opacity: .4 }, { opacity: 1 }], { duration: 300 }); return; }
+    const mt = e.target.closest('[data-mt]');
+    if (mt) { $$('[data-mt]', pp).forEach(b => b.setAttribute('aria-selected', String(b === mt))); const mc = $('.pp-mc', pp); mc.classList.toggle('r', mt.dataset.mt === 'next'); mc.innerHTML = matchHtml(ppCur.i, mt.dataset.mt); return; }
+    const v = e.target.closest('[data-v]');
+    if (v) { $('.pp-vids', pp).scrollBy({ left: Number(v.dataset.v) * 182, behavior: motion() ? 'smooth' : 'auto' }); }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { const d = $('.pp-switch[open]', pp); if (d) d.open = false; else closePlayer(false); } });
+  const fromHash = () => { const m = location.hash.match(/^#player-(\d)-(\d)$/); if (m && +m[1] >= 1 && +m[1] <= 6 && +m[2] <= 6) { showTeam(+m[1] - 1, false); openPlayer(+m[1] - 1, +m[2], false); } else closePlayer(true); };
+  addEventListener('popstate', fromHash); fromHash();
 
   /* carousels */
   $$('.sh').forEach(head => {
