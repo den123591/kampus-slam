@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
-"""Обновляет данные сайта лиги.
+"""Обновляет таблицу и расписание сайта лиги.
 
-1. Новости: последние посты публичного Telegram-канала (t.me/s/<канал>)
-   -> data/novosti.json и картинки в data/novosti-img/.
-2. Таблица и расписание: Google Таблица (доступ «все, у кого есть ссылка»)
-   -> data/liga.json.
+Google Таблица (доступ «все, у кого есть ссылка», листы «Вузы» и «Матчи»)
+-> data/liga.json.
 
 Настройки — data/istochniki.json. Только стандартная библиотека Python.
 Запуск: python3 scripts/obnovit.py  (так делает GitHub Actions каждые 15 минут).
-Для проверки без сети: --tg-file страница.html, --csv-vuzy файл.csv, --csv-matchi файл.csv
+Для проверки без сети: --csv-vuzy файл.csv, --csv-matchi файл.csv
 """
 import argparse
 import csv
-import html
 import io
 import json
 import os
@@ -20,11 +17,9 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
-IMG_DIR = os.path.join(DATA, 'novosti-img')
 UA = 'Mozilla/5.0 (compatible; liga-site-updater/1.0)'
 
 
@@ -47,137 +42,6 @@ def write_json(path, obj):
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text)
     return True
-
-
-# ---------------------------------------------------------------- Telegram
-
-class TgParser(HTMLParser):
-    """Разбирает страницу t.me/s/<канал>: посты, их текст, дату и первую картинку."""
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.posts = []
-        self.cur = None
-        self.depth = 0          # глубина div внутри текущего поста
-        self.text_depth = None  # глубина div с текстом поста
-        self.skip_depth = None  # глубина div-цитаты (ответ на пост) — пропускаем
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        cls = (a.get('class') or '').split()
-        if tag == 'div' and 'tgme_widget_message' in cls and a.get('data-post'):
-            self.cur = {'post': a['data-post'], 'service': 'service_message' in cls,
-                        'parts': [], 'img': None, 'date': None, 'video': False}
-            self.posts.append(self.cur)
-            self.depth = 1
-            self.text_depth = self.skip_depth = None
-            return
-        if self.cur is None:
-            return
-        if tag == 'div':
-            self.depth += 1
-            if self.skip_depth is None and ('tgme_widget_message_reply' in cls or 'link_preview_description' in cls
-                                            or 'tgme_widget_message_link_preview' in cls):
-                self.skip_depth = self.depth
-            elif (self.text_depth is None and self.skip_depth is None and 'tgme_widget_message_text' in cls):
-                self.text_depth = self.depth
-        if tag == 'a' and 'tgme_widget_message_reply' in cls and self.skip_depth is None:
-            self.skip_depth = -1  # цитата бывает ссылкой: закрываем на </a>
-        if tag == 'br' and self.text_depth is not None:
-            self.cur['parts'].append('\n')
-        style = a.get('style') or ''
-        if self.cur['img'] is None and ('tgme_widget_message_photo_wrap' in cls or 'tgme_widget_message_video_thumb' in cls):
-            m = re.search(r"background-image:url\('([^']+)'\)", style)
-            if m:
-                url = m.group(1)
-                self.cur['img'] = 'https:' + url if url.startswith('//') else url
-            if 'tgme_widget_message_video_thumb' in cls:
-                self.cur['video'] = True
-        if tag == 'time' and a.get('datetime') and self.cur['date'] is None:
-            self.cur['date'] = a['datetime']
-
-    def handle_endtag(self, tag):
-        if self.cur is None:
-            return
-        if tag == 'a' and self.skip_depth == -1:
-            self.skip_depth = None
-        if tag != 'div':
-            return
-        if self.text_depth == self.depth:
-            self.text_depth = -999  # текст закончился, второй раз не берём
-        if self.skip_depth == self.depth:
-            self.skip_depth = None
-        self.depth -= 1
-        if self.depth == 0:
-            self.cur = None
-
-    def handle_data(self, data):
-        if self.cur is not None and self.text_depth is not None and self.text_depth > 0 \
-                and self.skip_depth is None:
-            self.cur['parts'].append(data)
-
-
-def clean_text(parts):
-    t = ''.join(parts).replace('\xa0', ' ')
-    t = re.sub(r'[ \t]+\n', '\n', t)
-    t = re.sub(r'\n{3,}', '\n\n', t)
-    return t.strip()
-
-
-def update_news(cfg, tg_file=None):
-    channel = cfg.get('telegram_kanal', '').strip().lstrip('@')
-    if not channel:
-        print('Новости: канал не указан, пропускаю')
-        return False
-    page = open(tg_file, encoding='utf-8').read() if tg_file else fetch('https://t.me/s/' + channel)
-    p = TgParser()
-    p.feed(page)
-    skip = set(str(x) for x in cfg.get('skryt_posty', []))
-    items = []
-    for post in p.posts:
-        if post['service']:
-            continue
-        pid = post['post'].split('/')[-1]
-        if pid in skip:
-            continue
-        text = clean_text(post['parts'])
-        if not text and not post['img']:
-            continue
-        items.append({'id': int(pid) if pid.isdigit() else pid, 'url': 'https://t.me/' + post['post'],
-                      'date': post['date'], 'text': text, 'img_src': post['img'], 'video': post['video']})
-    items.sort(key=lambda x: x['date'] or '', reverse=True)
-    items = items[:int(cfg.get('novostej_na_sajte', 6))]
-    if not items:
-        print('Новости: постов не нашёл, файл не трогаю')
-        return False
-
-    os.makedirs(IMG_DIR, exist_ok=True)
-    keep = set()
-    out = []
-    for it in items:
-        img = None
-        if it['img_src']:
-            name = '%s.jpg' % it['id']
-            path = os.path.join(IMG_DIR, name)
-            if not os.path.exists(path) and not tg_file:
-                try:
-                    data = fetch(it['img_src'], binary=True)
-                    with open(path, 'wb') as f:
-                        f.write(data)
-                except Exception as e:  # картинка не скачалась — пост всё равно покажем
-                    print('Картинка поста %s: %s' % (it['id'], e))
-            if os.path.exists(path):
-                img = 'data/novosti-img/' + name
-                keep.add(name)
-        out.append({'id': it['id'], 'url': it['url'], 'date': it['date'], 'text': it['text'],
-                    'img': img, 'video': it['video']})
-    for name in os.listdir(IMG_DIR):
-        if name not in keep:
-            os.remove(os.path.join(IMG_DIR, name))
-    changed = write_json(os.path.join(DATA, 'novosti.json'),
-                         {'kanal': 'https://t.me/' + channel, 'posty': out})
-    print('Новости: %d постов, %s' % (len(out), 'обновлено' if changed else 'без изменений'))
-    return changed
 
 
 # ---------------------------------------------------------- Google Таблица
@@ -311,21 +175,16 @@ def update_liga(cfg, csv_vuzy=None, csv_matchi=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tg-file')
     ap.add_argument('--csv-vuzy')
     ap.add_argument('--csv-matchi')
     args = ap.parse_args()
     with open(os.path.join(DATA, 'istochniki.json'), encoding='utf-8') as f:
         cfg = json.load(f)
-    ok = True
-    for fn, kw in ((update_news, {'tg_file': args.tg_file}),
-                   (update_liga, {'csv_vuzy': args.csv_vuzy, 'csv_matchi': args.csv_matchi})):
-        try:
-            fn(cfg, **kw)
-        except Exception as e:  # одна часть сломалась — вторая всё равно обновится
-            ok = False
-            print('ОШИБКА в %s: %s' % (fn.__name__, e), file=sys.stderr)
-    sys.exit(0 if ok else 1)
+    try:
+        update_liga(cfg, csv_vuzy=args.csv_vuzy, csv_matchi=args.csv_matchi)
+    except Exception as e:
+        print('ОШИБКА: %s' % e, file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == '__main__':

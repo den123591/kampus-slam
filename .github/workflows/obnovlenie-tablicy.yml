@@ -1,4 +1,4 @@
-name: Обновление сайта (новости и таблица)
+name: Обновление таблицы и расписания
 
 on:
   schedule:
@@ -13,7 +13,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: obnovlenie-sajta
+  group: obnovlenie-tablicy
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Забрать новости из Telegram и данные из Google Таблицы
+      - name: Забрать данные из Google Таблицы
         id: run
         continue-on-error: true
         run: python3 scripts/obnovit.py
@@ -39,7 +39,7 @@ jobs:
           fi
           git config user.name "liga-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Автообновление: новости и таблица"
+          git commit -m "Автообновление: таблица и расписание"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
@@ -53,4 +53,4 @@ jobs:
       - name: Отметить ошибку обновления
         if: steps.run.outcome == 'failure'
         run: |
-          echo "::warning::Часть данных не обновилась, подробности в шаге «Забрать новости»"
+          echo "::warning::Часть данных не обновилась, подробности в шаге «Забрать данные»"

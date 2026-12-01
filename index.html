@@ -372,20 +372,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}.hero>img.bg{transform:none}}
-/* news (из Telegram, обновляется ботом) */
-.news-all{font:600 calc(15px * var(--ds)) var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--red);text-decoration:none;white-space:nowrap}
-.news-all:hover{text-decoration:underline}
-.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.news-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;min-width:0;transition:transform .45s var(--ease),border-color .25s}
-.news-card:hover{transform:translateY(-4px);border-color:var(--red)}
-.news-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--slot)}
-.news-b{padding:14px 16px 18px;border-top:3px solid var(--red);display:flex;flex-direction:column;gap:8px;flex:1}
-.news-b time{font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
-.news-b h3{font:700 calc(clamp(18px,1.5vw,21px) * var(--ds))/1.1 var(--disp);text-transform:uppercase}
-.news-b p{color:var(--soft);font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.news-b .more{margin-top:auto;padding-top:6px;font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
-@media(max-width:980px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.news-grid>:nth-child(n+5){display:none}}
-@media(max-width:620px){.news-grid{grid-template-columns:minmax(0,1fr)}.news-grid>:nth-child(n+4){display:none}.news-all{white-space:normal}}
 .slotline .sc{display:inline-block;margin:0 6px;padding:1px 7px;background:var(--red);color:#fff;font-weight:700;border-radius:3px;font-variant-numeric:tabular-nums}
 .game-chip .sc{color:var(--red)}
 </style>
@@ -412,7 +398,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="head-in">
     <a class="logo" href="#top"><svg aria-hidden="true"><use href="#ball"/></svg><span>Студенческая теннисная лига<small>Вузы Москвы · сезон 2027</small></span></a>
     <nav class="nav" aria-label="Разделы">
-      <a href="#goal">Лига</a><a href="#news" hidden>Новости</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
     </nav>
     <a class="head-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
   </div>
@@ -465,13 +451,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       <div class="pill reveal"><i>03</i><div><b>Бесплатно</b><span>участие бесплатно для вузов и студентов</span></div></div>
       <div class="pill reveal"><i>04</i><div><b>Учёба и карьера</b><span>стажировки у партнёров и призовой фонд</span></div></div>
     </div>
-  </section>
-
-  <section id="news" class="sec white lt" aria-labelledby="news-title" hidden>
-   <div class="wrap">
-    <div class="sh"><div class="sh-t"><small>Из Telegram-канала</small><h2 id="news-title">Новости</h2></div><a class="news-all" id="news-all" href="https://t.me/Kampus_Slam" target="_blank" rel="noopener">Все новости в Telegram →</a></div>
-    <div class="news-grid" id="news-list"></div>
-   </div>
   </section>
 
   <section id="ambassadors" class="sec navy">
@@ -597,7 +576,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     if (!e.isIntersecting) return;
     links.forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['goal', 'news', 'ambassadors', 'media', 'teams', 'standings', 'schedule'].forEach(id => spy.observe(document.getElementById(id)));
+  ['goal', 'ambassadors', 'media', 'teams', 'standings', 'schedule'].forEach(id => spy.observe(document.getElementById(id)));
 
   /* data */
   let days = [
@@ -681,31 +660,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     }
   }
 
-  /* новости из Telegram-канала: data/novosti.json (обновляет бот) */
-  function applyNews(N) {
-    const posts = N && Array.isArray(N.posty) ? N.posty.slice(0, 6) : [];
-    if (!posts.length) return;
-    if (N.kanal) $('#news-all').href = N.kanal;
-    const MONG = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    $('#news-list').innerHTML = posts.map(p => {
-      const dt = p.date ? new Date(new Date(p.date).getTime() + 3 * 3600e3) : null;
-      const date = dt ? dt.getUTCDate() + ' ' + MONG[dt.getUTCMonth()] : '';
-      const lines = String(p.text || '').split('\n').map(x => x.trim()).filter(Boolean);
-      let head = lines[0] || (p.video ? 'Видео' : 'Фото');
-      let body = lines.slice(1).join(' ');
-      if (head.length > 90) { const cut = head.slice(0, 88).replace(/\s+\S*$/, ''); body = (head.slice(cut.length) + ' ' + body).trim(); head = cut + '…'; }
-      return '<a class="news-card" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
-        (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '') +
-        '<div class="news-b">' + (date ? '<time datetime="' + esc(p.date) + '">' + date + '</time>' : '') +
-        '<h3>' + esc(head) + '</h3>' + (body ? '<p>' + esc(body) + '</p>' : '') + '<span class="more">' + (p.video ? 'Смотреть в Telegram →' : 'Читать в Telegram →') + '</span></div></a>';
-    }).join('');
-    $('#news').hidden = false;
-    const navNews = $('.nav a[href="#news"]'); if (navNews) navNews.hidden = false;
-  }
-
   const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   getJson('data/liga.json').then(applyLiga);
-  getJson('data/novosti.json').then(applyNews);
 
   /* teams */
   const teams = [['Финансовый университет', 'Пример команды'], ['Вуз 2', 'Название уточняется'], ['Вуз 3', 'Название уточняется'], ['Вуз 4', 'Название уточняется'], ['Вуз 5', 'Название уточняется'], ['Вуз 6', 'Название уточняется']];
