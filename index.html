@@ -663,7 +663,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   function applyLiga(vuzy, matchi) {
     if (!Array.isArray(matchi) || !matchi.length) return false;
     names = {};
-    (vuzy || []).forEach(r => { const k = vuz(pick(r, '№', 'номер')), v = String(pick(r, 'вуз', 'назв') || '').trim(); if (k && v) names[k] = v; });
+    (vuzy || []).forEach(r => { const k = vuz(pick(r, '№', 'номер')), v = String(pick(r, 'назв') || pick(r, 'вуз') || '').trim(); if (k && v) names[k] = v; });
     const meets = new Map();
     matchi.forEach(r => {
       const d = normDate(pick(r, 'дата')); if (!d) return;

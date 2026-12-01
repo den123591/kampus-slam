@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>Пульт судьи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--card-2:#1f1f1f;--line:#2c2c2c;--ink:#f2f0ec;--soft:#bdb8b0;--quiet:#8c877f;--red:#e3262d;--red-2:#c41c22;--ok:#3fb950;--disp:'Rubik',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.4 'Golos Text',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:3px solid var(--red);margin-bottom:16px}
+.top h1{font:800 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.top h1 small{display:block;font:600 11px var(--disp);letter-spacing:.16em;color:var(--red);margin-bottom:4px}
+.who{font-size:13px;color:var(--quiet);text-align:right}
+.who button{display:block;margin-left:auto;color:var(--soft);text-decoration:underline;font-size:13px;padding:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+label{display:block;font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);margin-bottom:8px}
+input[type=password],input[type=tel],select{width:100%;height:56px;padding:0 14px;background:var(--card-2);border:1.5px solid var(--line);border-radius:6px;font-size:20px}
+select{font-size:16px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+input:focus,select:focus{outline:none;border-color:var(--red)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:14px;background:var(--red);color:#fff;border-radius:6px;font:700 16px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.btn:active{background:var(--red-2)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.err{margin-top:12px;color:#ff7b72;font-size:14px;min-height:20px}
+.hint{margin-top:12px;color:var(--quiet);font-size:13px}
+.meet-total{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:16px 0 12px;padding:14px;background:#000;border-radius:6px}
+.meet-total b{font:800 22px var(--disp);text-transform:uppercase}
+.meet-total b:last-child{text-align:right}
+.meet-total span{font:800 30px var(--disp);color:var(--red);font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs button{height:46px;border-radius:6px;background:var(--card);border:1.5px solid var(--line);font:700 14px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs small{display:block;font:500 11px var(--disp);letter-spacing:.04em;opacity:.8}
+.courts{display:grid;gap:8px}
+.court{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;padding:14px;background:var(--card);border:1.5px solid var(--line);border-radius:6px;text-align:left}
+.court:active{border-color:var(--red)}
+.court .k{width:44px;height:44px;display:grid;place-items:center;border-radius:6px;background:#000;font:800 13px/1 var(--disp);text-align:center;text-transform:uppercase}
+.court .k b{display:block;font-size:20px}
+.court .m{font:600 15px/1.25 var(--disp)}
+.court .m small{display:block;font:400 13px 'Golos Text',sans-serif;color:var(--quiet);margin-top:2px}
+.court .s{font:800 22px var(--disp);font-variant-numeric:tabular-nums;color:var(--quiet);white-space:nowrap}
+.court.done .s{color:var(--ink)}
+.score-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{width:46px;height:46px;flex:0 0 46px;border-radius:6px;border:1.5px solid var(--line);font-size:20px}
+.score-head div{font:600 15px/1.25 var(--disp)}
+.score-head small{display:block;color:var(--quiet);font:500 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.side{display:grid;grid-template-columns:1fr;gap:10px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
+.side h2{font:800 26px var(--disp);text-transform:uppercase;text-align:center}
+.ctrl{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;gap:10px}
+.ctrl button{height:80px;border-radius:8px;font:700 40px/1 var(--disp);background:var(--card-2);border:1.5px solid var(--line);touch-action:manipulation;user-select:none}
+.ctrl button.plus{background:var(--red);border-color:var(--red);color:#fff}
+.ctrl button:active{transform:scale(.96)}
+.ctrl output{text-align:center;font:800 64px/1 var(--disp);font-variant-numeric:tabular-nums}
+.status{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;font-size:14px;color:var(--quiet)}
+.status.ok{color:var(--ok)}
+.status.bad{color:#ff7b72}
+.rule{margin-top:6px;color:var(--quiet);font-size:13px;text-align:center}
+.clear{margin-top:6px;width:100%;height:44px;color:var(--quiet);font-size:14px;text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><small>Студенческая теннисная лига</small>Пульт судьи</h1>
+  <div class="who" id="who" hidden><span id="who-name"></span><button type="button" id="logout">Выйти</button></div>
+</header>
+
+<section id="v-login" class="card">
+  <label for="pin">PIN судьи</label>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="••••">
+  <button class="btn" id="go" type="button">Войти</button>
+  <p class="err" id="login-err" role="alert"></p>
+  <p class="hint">PIN выдаёт главный судья. Вводится один раз, телефон его запомнит.</p>
+</section>
+
+<section id="v-list" hidden>
+  <label for="meet">Встреча</label>
+  <select id="meet"></select>
+  <div class="meet-total" id="total"></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Блок"></div>
+  <div class="courts" id="courts"></div>
+  <p class="hint">Счёт сохраняется сразу и через полминуты появляется на сайте.</p>
+</section>
+
+<section id="v-score" hidden>
+  <div class="score-head"><button class="back" id="back" type="button" aria-label="Назад к кортам">←</button><div><small id="sc-where"></small><span id="sc-match"></span></div></div>
+  <div class="side"><h2 id="sc-a"></h2><div class="ctrl"><button type="button" data-d="-1" data-s="a" aria-label="Минус гейм">−</button><output id="ga">0</output><button type="button" class="plus" data-d="1" data-s="a" aria-label="Плюс гейм">+</button></div></div>
+  <div class="side"><h2 id="sc-b"></h2><div class="ctrl"><button type="button" data-d="-1" data-s="b" aria-label="Минус гейм">−</button><output id="gb">0</output><button type="button" class="plus" data-d="1" data-s="b" aria-label="Плюс гейм">+</button></div></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <p class="rule">Только завершённые геймы. Незавершённый гейм не пишется.</p>
+  <button class="clear" id="clear" type="button">Очистить счёт матча</button>
+</section>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const vuz = v => { const m = String(v).match(/\d+/); return m ? 'Вуз ' + m[0] : String(v); };
+  const iso = d => { const m = String(d).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : String(d); };
+  const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  let API = '', pin = store.get('liga-pin') || '', rows = [], meetKey = store.get('liga-meet') || '', block = store.get('liga-block') || '1', cur = null;
+
+  async function call(body) {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ pin }, body)) });
+    if (!r.ok) throw new Error('Сеть: ' + r.status);
+    return r.json();
+  }
+  function show(v) { ['login', 'list', 'score'].forEach(x => $('#v-' + x).hidden = x !== v); }
+
+  async function login() {
+    $('#login-err').textContent = '';
+    pin = $('#pin').value.trim() || pin;
+    if (!pin) return;
+    $('#go').textContent = 'Проверяю…';
+    try {
+      const res = await call({ action: 'list' });
+      if (!res.ok) { $('#login-err').textContent = res.error || 'Ошибка'; store.set('liga-pin', null); return; }
+      store.set('liga-pin', pin);
+      $('#who-name').textContent = res.name; $('#who').hidden = false;
+      setRows(res.rows); show('list');
+    } catch (e) { $('#login-err').textContent = 'Нет связи с таблицей. Проверьте интернет и попробуйте ещё раз.'; }
+    finally { $('#go').textContent = 'Войти'; }
+  }
+
+  const meetOf = r => r.data + ' ' + r.vremya;
+  function setRows(list) {
+    rows = list.map(r => Object.assign(r, { d: iso(r.data) }));
+    const meets = [...new Map(rows.map(r => [meetOf(r), r])).values()].sort((p, q) => (p.d + p.vremya).localeCompare(q.d + q.vremya));
+    if (!meets.find(m => meetOf(m) === meetKey)) {
+      const next = meets.find(m => m.d >= today) || meets[meets.length - 1];
+      meetKey = next ? meetOf(next) : '';
+    }
+    $('#meet').innerHTML = meets.map(m => '<option value="' + meetOf(m) + '"' + (meetOf(m) === meetKey ? ' selected' : '') + '>' +
+      (m.d === today ? 'Сегодня · ' : '') + (/^\d+$/.test(m.tur) ? 'Тур ' + m.tur : m.tur) + ' · ' + +m.d.slice(8) + ' ' + MON[+m.d.slice(5, 7) - 1] + ' · ' + m.vremya + ' · ' + vuz(m.a) + ' — ' + vuz(m.b) + '</option>').join('');
+    renderList();
+  }
+  function renderList() {
+    const ms = rows.filter(r => meetOf(r) === meetKey);
+    if (!ms.length) { $('#courts').innerHTML = '<p class="hint">Нет матчей.</p>'; return; }
+    const a = vuz(ms[0].a), b = vuz(ms[0].b);
+    const sa = ms.reduce((s, r) => s + (+r.ga || 0), 0), sb = ms.reduce((s, r) => s + (+r.gb || 0), 0);
+    $('#total').innerHTML = '<b>' + a + '</b><span>' + sa + ':' + sb + '</span><b>' + b + '</b>';
+    const blocks = [...new Set(ms.map(r => r.blok))].sort();
+    if (!blocks.includes(block)) block = blocks[0];
+    $('#tabs').innerHTML = blocks.map(k => { const n = ms.filter(r => r.blok === k && r.ga !== '' && r.gb !== '').length, all = ms.filter(r => r.blok === k).length;
+      return '<button type="button" data-b="' + k + '" aria-pressed="' + (k === block) + '">Блок ' + k + '<small>' + n + ' из ' + all + '</small></button>'; }).join('');
+    $('#courts').innerHTML = ms.filter(r => r.blok === block).sort((p, q) => p.kort - q.kort).map(r => {
+      const done = r.ga !== '' && r.gb !== '';
+      return '<button type="button" class="court' + (done ? ' done' : '') + '" data-row="' + r.row + '"><span class="k">Корт<b>' + r.kort + '</b></span><span class="m">' + r.match + '<small>' + vuz(r.a) + ' — ' + vuz(r.b) + (r.sudya ? ' · ' + r.sudya : '') + '</small></span><span class="s">' + (done ? r.ga + ':' + r.gb : '—') + '</span></button>';
+    }).join('');
+  }
+
+  function openMatch(row) {
+    cur = rows.find(r => r.row === row); if (!cur) return;
+    $('#sc-where').textContent = 'Блок ' + cur.blok + ' · корт ' + cur.kort;
+    $('#sc-match').textContent = cur.match;
+    $('#sc-a').textContent = vuz(cur.a); $('#sc-b').textContent = vuz(cur.b);
+    $('#ga').value = $('#ga').textContent = cur.ga === '' ? 0 : cur.ga;
+    $('#gb').value = $('#gb').textContent = cur.gb === '' ? 0 : cur.gb;
+    setStatus(cur.ga === '' ? 'Счёт ещё не вносили' : 'Сохранено' + (cur.sudya ? ' · ' + cur.sudya : ''), cur.ga === '' ? '' : 'ok');
+    show('score'); scrollTo(0, 0);
+  }
+  function setStatus(t, cls) { const s = $('#status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+  let timer = null, seq = 0;
+  function queueSave(clear) {
+    clearTimeout(timer); setStatus('Сохраняю…');
+    timer = setTimeout(async () => {
+      const my = ++seq, ga = clear ? '' : +$('#ga').textContent, gb = clear ? '' : +$('#gb').textContent;
+      try {
+        const res = await call({ action: 'save', row: cur.row, key: cur.data + ' ' + cur.vremya + ' ' + cur.blok + '/' + cur.kort, ga, gb });
+        if (my !== seq) return;
+        if (!res.ok) return setStatus(res.error || 'Не сохранилось', 'bad');
+        cur.ga = ga === '' ? '' : String(ga); cur.gb = gb === '' ? '' : String(gb); cur.sudya = res.name;
+        setStatus(clear ? 'Счёт очищен' : 'Сохранено ✓ ' + ga + ':' + gb, 'ok');
+      } catch (e) { if (my === seq) setStatus('Нет связи. Счёт не сохранён, нажмите + или − ещё раз.', 'bad'); }
+    }, 600);
+  }
+
+  document.addEventListener('click', e => {
+    const d = e.target.closest('[data-d]');
+    if (d) { const o = $('#g' + d.dataset.s); const v = Math.max(0, Math.min(40, +o.textContent + +d.dataset.d)); o.textContent = v; if (navigator.vibrate) navigator.vibrate(15); queueSave(false); return; }
+    const c = e.target.closest('[data-row]'); if (c) return openMatch(+c.dataset.row);
+    const t = e.target.closest('[data-b]'); if (t) { block = t.dataset.b; store.set('liga-block', block); renderList(); }
+  });
+  $('#clear').addEventListener('click', () => { $('#ga').textContent = 0; $('#gb').textContent = 0; queueSave(true); });
+  $('#back').addEventListener('click', () => { show('list'); renderList(); refresh(); });
+  $('#meet').addEventListener('change', e => { meetKey = e.target.value; store.set('liga-meet', meetKey); renderList(); });
+  $('#go').addEventListener('click', login);
+  $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  $('#logout').addEventListener('click', () => { store.set('liga-pin', null); pin = ''; $('#who').hidden = true; $('#pin').value = ''; show('login'); });
+
+  async function refresh() {
+    if (!pin) return;
+    try { const res = await call({ action: 'list' }); if (res.ok) setRows(res.rows); } catch (e) {}
+  }
+  setInterval(() => { if (!document.hidden && !$('#v-list').hidden) refresh(); }, 20000);
+
+  fetch('../data/istochniki.json', { cache: 'no-cache' }).then(r => r.json()).then(cfg => {
+    API = String(cfg.pult_api || '').trim();
+    if (!API) { $('#login-err').textContent = 'Пульт ещё не подключён к таблице.'; $('#go').disabled = true; return; }
+    if (pin) login();
+  }).catch(() => { $('#login-err').textContent = 'Не удалось загрузить настройки пульта.'; });
+})();
+</script>
+</body>
+</html>
