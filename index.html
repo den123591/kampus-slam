@@ -115,7 +115,7 @@ section[id]{scroll-margin-top:120px}
 .count b{font:700 calc(64px * var(--ds))/.95 var(--disp);font-variant-numeric:tabular-nums}
 .count span{font-size:14px;color:#dfe6f2}
 .hero .note{position:absolute;right:var(--gr);top:16px;font-size:12px;color:rgba(255,255,255,.7)}
-@media(max-width:760px){.hero-in{grid-template-columns:1fr}.count{min-width:0;grid-template-columns:auto 1fr;align-items:center;column-gap:16px}.count small{grid-column:1/-1}.count b{font-size:48px}}
+@media(max-width:760px){.hero-in{grid-template-columns:1fr}.count{min-width:0}.count b{font-size:48px}}
 
 /* section heads */
 .sec{padding-block:clamp(56px,7vw,100px)}
@@ -379,14 +379,15 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .live{display:inline-block;margin-left:8px;padding:1px 6px;background:var(--red);color:#fff;font:700 11px/1.4 var(--disp);letter-spacing:.1em;text-transform:uppercase;border-radius:3px;vertical-align:middle;animation:livep 1.6s ease-in-out infinite}
 @keyframes livep{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.live{animation:none}}
-/* трансляции (рядом с «До первого тура») */
-.hero-side{display:flex;gap:14px;align-items:stretch}
-.tv{display:flex;flex-direction:column;gap:10px;min-width:220px;padding:20px 22px;background:rgba(var(--shade),.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:4px solid var(--red)}
+/* трансляция внутри плашки «До первого тура» */
+.count{grid-template-columns:auto auto;column-gap:26px;align-items:stretch}
+.cd-in{display:grid;gap:4px;align-content:start}
+.tv{display:flex;flex-direction:column;gap:6px;padding-left:24px;border-left:1px solid rgba(255,255,255,.18)}
 .tv small{font:600 calc(12px * var(--ds)) var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy-soft)}
 #tv-p{font-size:14px;color:#dfe6f2}
-.tv .btn{margin-top:auto;justify-content:center}
+.tv .btn{margin-top:auto;min-height:42px;padding:0 18px;justify-content:center}
 .tv .btn.off{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);pointer-events:none}
-@media(max-width:760px){.hero-side{flex-direction:column}.tv{min-width:0}}
+@media(max-width:760px){.count{grid-template-columns:1fr;row-gap:16px}.cd-in{grid-template-columns:auto 1fr;align-items:center;column-gap:16px}.cd-in small{grid-column:1/-1}.tv{padding:14px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.18);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.tv small{flex-basis:100%}.tv .btn{margin:0}}
 </style>
 </head>
 <body>
@@ -437,9 +438,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
           <a class="btn ghost" href="#schedule">Расписание</a>
         </div>
       </div>
-      <div class="hero-side">
-        <div class="count"><small>До первого тура</small><b id="cd">—</b><span id="cd-t">30 января · Сокольники</span></div>
-        <div class="tv" id="tv"><small id="tv-kick">Трансляция · VK Видео</small><span id="tv-p">Тур 1 · 30 января, 15:00</span><a class="btn red off" id="tv-go" href="#" target="_blank" rel="noopener" aria-disabled="true">Скоро</a></div>
+      <div class="count">
+        <div class="cd-in"><small>До первого тура</small><b id="cd">—</b><span id="cd-t">30 января · Сокольники</span></div>
+        <div class="tv" id="tv"><small id="tv-kick">Трансляция</small><span id="tv-p">VK Видео</span><a class="btn red off" id="tv-go" href="#" target="_blank" rel="noopener" aria-disabled="true">Скоро</a></div>
       </div>
     </div>
   </section>
@@ -746,11 +747,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     const url = String(cfg.translyaciya || '').trim();
     const nxt = days.find(d => dayDiff(d[0]) >= 0);
     const live = !!nxt && dayDiff(nxt[0]) === 0;
-    if (nxt) {
-      const d = nxt[0];
-      $('#tv-p').textContent = nxt[1] + ' · ' + (live ? 'сегодня' : +d.slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+d.slice(5, 7) - 1]) + ', ' + nxt[2][0][0];
-    }
-    if (live && url) $('#tv-kick').innerHTML = 'Прямой эфир <span class="live">Live</span>';
+    if (live && url) { $('#tv-kick').innerHTML = 'Прямой эфир <span class="live">Live</span>'; $('#tv-p').textContent = nxt[1] + ' · VK Видео'; }
     if (!/^https:\/\//.test(url)) return;
     const go = $('#tv-go');
     go.href = url; go.textContent = 'Смотреть'; go.classList.remove('off'); go.removeAttribute('aria-disabled');
