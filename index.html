@@ -374,6 +374,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}.hero>img.bg{transform:none}}
 .slotline .sc{display:inline-block;margin:0 6px;padding:1px 7px;background:var(--red);color:#fff;font-weight:700;border-radius:3px;font-variant-numeric:tabular-nums}
 .game-chip .sc{color:var(--red)}
+.live{display:inline-block;margin-left:8px;padding:1px 6px;background:var(--red);color:#fff;font:700 11px/1.4 var(--disp);letter-spacing:.1em;text-transform:uppercase;border-radius:3px;vertical-align:middle;animation:livep 1.6s ease-in-out infinite}
+@keyframes livep{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.live{animation:none}}
 </style>
 </head>
 <body>
@@ -602,9 +605,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
   /* scoreboard strip */
   function paintBoard() {
-    games = days.flatMap(([d, t, g]) => g.filter(x => !/Резерв/.test(x[1])).map(x => ({ d, t, time: x[0], m: x[1], sc: x[2], f: t === 'Финал' })));
+    games = days.flatMap(([d, t, g]) => g.filter(x => !/Резерв/.test(x[1])).map(x => ({ d, t, time: x[0], m: x[1], sc: x[2], live: x[3], f: t === 'Финал' })));
     nextDay = (days.find(x => x[0] >= todayMsk) || days[0])[0];
-    const boardHtml = games.map(x => '<a class="game-chip' + (x.f ? ' final' : '') + '" href="#schedule"><small>' + esc(x.t) + ' · ' + DOW_S[dow(x.d)] + ' ' + +x.d.slice(8) + ' ' + MON[+x.d.slice(5, 7) - 1] + ' · ' + esc(x.time) + '</small><b>' + (x.sc ? nm(x.m).replace(' — ', ' <span class="sc">' + esc(x.sc) + '</span> ') : nm(x.m)) + '</b></a>').join('');
+    const boardHtml = games.map(x => '<a class="game-chip' + (x.f ? ' final' : '') + '" href="#schedule"><small>' + esc(x.t) + ' · ' + DOW_S[dow(x.d)] + ' ' + +x.d.slice(8) + ' ' + MON[+x.d.slice(5, 7) - 1] + ' · ' + esc(x.time) + (x.live ? ' <span class="live">Live</span>' : '') + '</small><b>' + (x.sc ? nm(x.m).replace(' — ', ' <span class="sc">' + esc(x.sc) + '</span> ') : nm(x.m)) + '</b></a>').join('');
     $('#board').innerHTML = '<div class="board-track">' + boardHtml + '<span class="board-dup" aria-hidden="true">' + boardHtml + '</span></div>';
   }
   paintBoard();
@@ -623,9 +626,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       const playing = new Set(g.flatMap(x => (x[1].match(/Вуз \d+/g) || [])));
       const rest = fin ? [] : [1, 2, 3, 4, 5, 6].map(i => 'Вуз ' + i).filter(v => !playing.has(v)).map(nm);
       const vs = (m, sc) => nm(m).split(' — ').join(sc ? ' <span class="sc">' + esc(sc) + '</span> ' : ' <i>vs</i> ');
-      let lines = g.map(([tm, m, sc]) => /Резерв/.test(m)
+      let lines = g.map(([tm, m, sc, live]) => /Резерв/.test(m)
         ? '<div class="slotline res"><time>' + tm + '</time><div class="vs"><span class="lbl">Резерв</span>слот для переноса встреч</div></div>'
-        : '<div class="slotline"><time>' + esc(tm) + '</time><div class="vs">' + vs(m, sc) + '</div></div>').join('');
+        : '<div class="slotline"><time>' + esc(tm) + '</time><div class="vs">' + vs(m, sc) + (live ? '<span class="live">Live</span>' : '') + '</div></div>').join('');
       if (rest.length) lines += '<div class="slotline train"><time>15–22</time><div class="vs"><span class="lbl">Тренировка · корт 5</span>' + rest.join(', ') + '</div></div>';
       if (fin) lines += '<div class="slotline res"><time></time><div class="vs">Полуфиналы 1–4 и 2–3 раньше, даты сообщим</div></div>';
       return '<div class="row' + (next ? ' next' : '') + (fin ? ' final' : '') + '"><div class="date"><b>' + +d.slice(8) + '</b><small>' + MON[+d.slice(5, 7) - 1] + '</small></div><div><div class="r-kick">' + esc(t) + ' · ' + DOW[dow(d)] + (next ? '<em>Ближайший</em>' : '') + '</div>' + lines + '</div></div>';
@@ -635,33 +638,106 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   $$('[data-m]').forEach(b => b.addEventListener('click', () => { $$('[data-m]').forEach(o => o.setAttribute('aria-pressed', String(o === b))); renderSched(b.dataset.m, true); }));
   renderSched('all', false);
 
-  /* турнирная таблица из data/liga.json */
+  /* онлайн-таблица: судьи вписывают геймы каждого матча в Google Таблицу (лист «Матчи»),
+     сайт перечитывает её каждые 30 секунд. Запасной вариант — data/liga.json (копия, обновляет бот). */
   function renderTable(rows) {
     $('#standings tbody').innerHTML = rows.map((r, i) => {
       const name = names[r.v] || r.v, mk = names[r.v] ? name.trim()[0].toUpperCase() : (r.v.match(/\d+/) || [i + 1])[0];
       return '<tr' + (i < 4 ? ' class="po"' : '') + '><td class="pos">' + (i + 1) + '</td><td><span class="uni"><span class="mk">' + esc(mk) + '</span>' + esc(name) + '</span></td><td>' + r.i + '</td><td>' + r.w + '</td><td class="g">' + r.pts + '</td></tr>';
     }).join('');
   }
+  const pick = (r, ...keys) => { for (const k of keys) for (const h in r) if (h.startsWith(k)) return r[h]; return ''; };
+  const num = v => { const m = String(v ?? '').match(/\d+/); return m ? +m[0] : null; };
+  const vuz = v => { const n = num(v); return n ? 'Вуз ' + n : ''; };
+  const normDate = v => {
+    v = String(v ?? '').trim(); let m = v.match(/^Date\((\d+),(\d+),(\d+)/);
+    if (m) return m[1] + '-' + String(+m[2] + 1).padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if ((m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    return null;
+  };
+  const normTime = v => { const m = String(v ?? '').match(/(\d{1,2})[:.](\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : String(v ?? '').trim(); };
+  const nowMsk = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+  let liveTick = false;
 
-  /* перевод формата liga.json в формат расписания: [дата, тур, [[время, «Вуз A — Вуз B», счёт]]] */
-  function applyLiga(L) {
-    if (!L || !Array.isArray(L.days) || !L.days.length) return;
-    names = L.vuzy || {};
-    days = L.days.map(D => [D.d, D.t || '', D.g.map(g => g.res || !(g.a && g.b)
-      ? [g.time, g.note || 'Резерв на перенос']
-      : [g.time, g.a + ' — ' + g.b, g.ga != null && g.gb != null ? g.ga + ':' + g.gb : ''])]);
+  function applyLiga(vuzy, matchi) {
+    if (!Array.isArray(matchi) || !matchi.length) return false;
+    names = {};
+    (vuzy || []).forEach(r => { const k = vuz(pick(r, '№', 'номер')), v = String(pick(r, 'вуз', 'назв') || '').trim(); if (k && v) names[k] = v; });
+    const meets = new Map();
+    matchi.forEach(r => {
+      const d = normDate(pick(r, 'дата')); if (!d) return;
+      const time = normTime(pick(r, 'время', 'встреча')), key = d + ' ' + time;
+      let t = String(pick(r, 'тур') || '').trim(); if (/^\d+$/.test(t)) t = 'Тур ' + t;
+      let x = meets.get(key);
+      if (!x) meets.set(key, x = { d, t, time, a: '', b: '', ga: 0, gb: 0, n: 0, note: '' });
+      if (t && !x.t) x.t = t;
+      const a = vuz(pick(r, 'вуз а')), b = vuz(pick(r, 'вуз б'));
+      if (a && b) { x.a = a; x.b = b; }
+      else if (!x.note) x.note = String(pick(r, 'матч') || '').trim();
+      const ga = num(pick(r, 'геймы а')), gb = num(pick(r, 'геймы б'));
+      if (a && b && ga !== null && gb !== null) { x.ga += ga; x.gb += gb; x.n++; }
+    });
+    const list = [...meets.values()].sort((p, q) => (p.d + p.time).localeCompare(q.d + q.time));
+    if (!list.length) return false;
+    const now = nowMsk(); liveTick = false;
+    const byDay = new Map();
+    list.forEach(x => {
+      const start = x.d + 'T' + x.time, endT = new Date(Date.parse(start + ':00Z') + 3.5 * 3600e3).toISOString().slice(0, 16);
+      x.live = x.a && now >= start && now <= endT;
+      if (x.d === now.slice(0, 10)) liveTick = true;
+      if (!byDay.has(x.d)) byDay.set(x.d, [x.d, x.t, []]);
+      byDay.get(x.d)[2].push(x.a ? [x.time, x.a + ' — ' + x.b, x.n ? x.ga + ':' + x.gb : '', x.live] : [x.time, x.note || 'Резерв на перенос']);
+    });
+    days = [...byDay.values()];
     paintBoard();
     renderSched(($('[data-m][aria-pressed="true"]') || { dataset: { m: 'all' } }).dataset.m, false);
-    if (Array.isArray(L.tablica) && L.tablica.length) renderTable(L.tablica);
+    const st = {};
+    [1, 2, 3, 4, 5, 6].forEach(i => st['Вуз ' + i] = { v: 'Вуз ' + i, i: 0, w: 0, pts: 0, diff: 0 });
+    list.filter(x => x.a && x.n && !/финал/i.test(x.t)).forEach(x => {
+      [[x.a, x.ga, x.gb], [x.b, x.gb, x.ga]].forEach(([v, my, th]) => {
+        const s = st[v] || (st[v] = { v, i: 0, w: 0, pts: 0, diff: 0 });
+        s.i++; s.w += my > th ? 1 : 0; s.pts += my; s.diff += my - th;
+      });
+    });
+    renderTable(Object.values(st).sort((p, q) => q.pts - p.pts || q.w - p.w || q.diff - p.diff || p.v.localeCompare(q.v)));
     const first = days.find(x => !/Финал/.test(x[1]));
     if (first) {
       const n2 = dayDiff(first[0]), when = +first[0].slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+first[0].slice(5, 7) - 1];
       if (n2 > 0) { $('#cd').textContent = n2; $('#cd-t').textContent = plural(n2, 'день', 'дня', 'дней') + ' · ' + when + ', Сокольники'; }
     }
+    return true;
   }
 
+  /* чтение Google Таблицы через JSONP (работает с любого сайта, нужен доступ «все, у кого есть ссылка») */
+  let jsonpN = 0;
+  function sheet(id, name) {
+    return new Promise((ok, bad) => {
+      const cb = '__liga' + (++jsonpN), sc = document.createElement('script');
+      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
+      window[cb] = res => {
+        done();
+        if (!res || res.status === 'error' || !res.table) return bad(new Error('sheet'));
+        const heads = res.table.cols.map(c => String(c.label || '').trim().toLowerCase());
+        ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
+      };
+      sc.onerror = () => { done(); bad(new Error('load')); };
+      sc.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
+      document.head.appendChild(sc);
+    });
+  }
   const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-  getJson('data/liga.json').then(applyLiga);
+  (async () => {
+    const cfg = await getJson('data/istochniki.json') || {};
+    const id = (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const cached = async () => { const L = await getJson('data/liga.json'); if (L) applyLiga(L.vuzy, L.matchi); };
+    if (!id) return cached();
+    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => applyLiga(v, m));
+    try { await load(); } catch (e) { await cached(); }
+    const loop = () => setTimeout(async () => { if (!document.hidden) { try { await load(); } catch (e) {} } loop(); }, liveTick ? 30e3 : 300e3);
+    loop();
+  })();
 
   /* teams */
   const teams = [['Финансовый университет', 'Пример команды'], ['Вуз 2', 'Название уточняется'], ['Вуз 3', 'Название уточняется'], ['Вуз 4', 'Название уточняется'], ['Вуз 5', 'Название уточняется'], ['Вуз 6', 'Название уточняется']];
