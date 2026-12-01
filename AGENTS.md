@@ -4,8 +4,8 @@
 Отвечать и писать тексты по-русски, просто и коротко. Владелец проекта — DT.
 
 ## Что здесь
-- `index.html` — сайт https://kampus-slam.ru (GitHub Pages из ветки `main`, домен в `CNAME`, не трогать).
-- `sudya/` — «Пульт судьи» https://kampus-slam.ru/sudya/: судья входит по PIN и вносит геймы каждого матча.
+- `index.html` — сайт https://studenttennisleague.ru (GitHub Pages из ветки `main`, домен в `CNAME`, не трогать; старый адрес kampus-slam.ru пересылает сюда).
+- `sudya/` — «Пульт судьи» https://studenttennisleague.ru/sudya/: судья входит по PIN и вносит геймы каждого матча.
   Пульт открывается и кнопкой «Пульт судьи» в Telegram-боте @campusslam_bot.
   `sudya/apps-script.gs` — копия серверной части. Настоящая копия живёт в Google Apps Script внутри
   Google Таблицы лиги. После правки этого файла DT должен вставить код в Apps Script и сделать
