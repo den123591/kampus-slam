@@ -51,6 +51,8 @@ section[id]{scroll-margin-top:120px}
 .member-logos::-webkit-scrollbar{display:none}
 .member-logos a{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:6px 6px 11px 11px;border:1px dashed rgba(255,255,255,.28);color:var(--on-navy-soft);text-decoration:none;font:600 calc(11px * var(--ds)) var(--disp);transition:border-color .25s,color .25s}
 .member-logos a:hover{border-color:#fff;color:#fff}
+.member-logos a:has(img){border:0;background:#fff}
+.member-logos img{width:22px;height:22px;object-fit:contain}
 .members .tg-link{margin-left:auto;white-space:nowrap;text-decoration:none;font-weight:600;color:#fff}
 .members .tg-link:hover{color:var(--red)}
 
@@ -239,7 +241,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:4px solid #fff
 .team-logos button:hover span{transform:translateY(-2px)}
 .team-logos button[aria-pressed=true]{color:var(--ink)}
 .team-logos button[aria-pressed=true] span{opacity:1;border-color:var(--navy)}
+.team-logos button span.img{width:40px;height:40px;border:0;border-radius:8px;background:#fff;opacity:.55;filter:grayscale(.6)}
+.team-logos button span.img img{width:32px;height:32px;object-fit:contain}
+.team-logos button[aria-pressed=true] span.img{opacity:1;filter:none}
 .team-identity{display:flex;gap:16px;align-items:center;margin-top:22px}
+.mark.img{background:#fff}
+.mark.img img{width:84%;height:84%;object-fit:contain}
 .mark{display:grid;place-items:center;text-align:center;flex:0 0 78px;aspect-ratio:1;border-radius:12px 12px 26px 26px;background:var(--slot);color:var(--slot-ink);font-size:11px;padding:6px}
 .team-identity small{color:var(--red);font:600 calc(12px * var(--ds)) var(--disp);letter-spacing:.12em;text-transform:uppercase}
 .team-identity h3{font:700 calc(clamp(28px,3.4vw,46px) * var(--ds))/1 var(--disp);text-transform:uppercase}
@@ -579,7 +586,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="members-in">
     <span>Участники 2027</span>
     <nav class="member-logos" aria-label="Вузы-участники">
-      <a href="#teams" data-go="0" title="Финансовый университет">1</a><a href="#teams" data-go="1" title="Вуз 2">2</a><a href="#teams" data-go="2" title="Вуз 3">3</a><a href="#teams" data-go="3" title="Вуз 4">4</a><a href="#teams" data-go="4" title="Вуз 5">5</a><a href="#teams" data-go="5" title="Вуз 6">6</a>
+      <a href="#teams" data-go="0" title="Финансовый университет"><img src="img/vuz-finu.webp" alt="Финансовый университет" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="1" title="МГИМО"><img src="img/vuz-mgimo.webp" alt="МГИМО" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="2" title="МГТУ им. Н. Э. Баумана"><img src="img/vuz-bauman.webp" alt="МГТУ им. Н. Э. Баумана" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="3" title="РЭУ им. Г. В. Плеханова"><img src="img/vuz-reu.webp" alt="РЭУ им. Г. В. Плеханова" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="4" title="Губкинский университет"><img src="img/vuz-gubkin.webp" alt="Губкинский университет" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="5" title="Вуз определяется">?</a>
     </nav>
     <a class="tg-link" href="https://t.me/Kampus_Slam" target="_blank" rel="noopener">Telegram ↗</a>
   </div>
@@ -676,12 +683,12 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
         <input id="team-range" type="range" min="0" max="5" step="1" value="0" aria-valuetext="Финансовый университет">
         <div class="team-logos" role="group" aria-label="Выбор вуза">
           <span class="glow" aria-hidden="true"></span>
-          <button type="button" data-team="0" aria-label="Финансовый университет" aria-pressed="true"><span aria-hidden="true">1</span></button>
-          <button type="button" data-team="1" aria-label="Вуз 2" aria-pressed="false"><span aria-hidden="true">2</span></button>
-          <button type="button" data-team="2" aria-label="Вуз 3" aria-pressed="false"><span aria-hidden="true">3</span></button>
-          <button type="button" data-team="3" aria-label="Вуз 4" aria-pressed="false"><span aria-hidden="true">4</span></button>
-          <button type="button" data-team="4" aria-label="Вуз 5" aria-pressed="false"><span aria-hidden="true">5</span></button>
-          <button type="button" data-team="5" aria-label="Вуз 6" aria-pressed="false"><span aria-hidden="true">6</span></button>
+          <button type="button" data-team="0" aria-label="Финансовый университет" aria-pressed="true"><span aria-hidden="true" class="img"><img src="img/vuz-finu.webp" alt="" width="28" height="28" loading="lazy"></span></button>
+          <button type="button" data-team="1" aria-label="МГИМО" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-mgimo.webp" alt="" width="28" height="28" loading="lazy"></span></button>
+          <button type="button" data-team="2" aria-label="МГТУ им. Н. Э. Баумана" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-bauman.webp" alt="" width="28" height="28" loading="lazy"></span></button>
+          <button type="button" data-team="3" aria-label="РЭУ им. Г. В. Плеханова" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-reu.webp" alt="" width="28" height="28" loading="lazy"></span></button>
+          <button type="button" data-team="4" aria-label="Губкинский университет" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-gubkin.webp" alt="" width="28" height="28" loading="lazy"></span></button>
+          <button type="button" data-team="5" aria-label="Вуз определяется" aria-pressed="false"><span aria-hidden="true">?</span></button>
         </div>
         <div id="team-panel"></div>
       </div>
@@ -948,7 +955,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   const demoOf = (i, k) => DEMO[i + '-' + k];
   const pname = (k, i) => { const d = i !== undefined && demoOf(i, k); return d ? [d.last, d.first] : k === 0 ? ['Капитан', 'команды'] : ['Игрок', String(k)]; };
   /* teams */
-  const teams = [['Финансовый университет', 'Пример команды'], ['Вуз 2', 'Название уточняется'], ['Вуз 3', 'Название уточняется'], ['Вуз 4', 'Название уточняется'], ['Вуз 5', 'Название уточняется'], ['Вуз 6', 'Название уточняется']];
+  const teams = [['Финансовый университет', 'Пример команды'], ['МГИМО', 'Участник сезона 2027'], ['МГТУ им. Н. Э. Баумана', 'Участник сезона 2027'], ['РЭУ им. Г. В. Плеханова', 'Участник сезона 2027'], ['Губкинский университет', 'Участник сезона 2027'], ['Вуз определяется', 'Шестой участник — скоро']];
+  const LOGO = ['img/vuz-finu.webp', 'img/vuz-mgimo.webp', 'img/vuz-bauman.webp', 'img/vuz-reu.webp', 'img/vuz-gubkin.webp', ''];
   const player = (n, k) => '<button type="button" class="player" data-p="' + k + '"><div class="ph">фото</div><div><h4>' + n + '</h4><p>Открыть профиль →</p></div></button>';
   const panel = $('#team-panel'), range = $('#team-range'), ticks = $$('[data-team]'), logos = $('.team-logos');
   let ti = -1;
@@ -958,7 +966,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     range.value = i; range.style.setProperty('--fill', (i * 20) + '%'); range.setAttribute('aria-valuetext', teams[i][0]);
     logos.style.setProperty('--i', i);
     ticks.forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
-    panel.innerHTML = '<div class="team-identity"><span class="mark">эмблема</span><div><small>' + teams[i][1] + '</small><h3>' + teams[i][0] + '</h3></div></div>' +
+    panel.innerHTML = '<div class="team-identity">' + (LOGO[i] ? '<span class="mark img"><img src="' + LOGO[i] + '" alt=""></span>' : '<span class="mark">эмблема</span>') + '<div><small>' + teams[i][1] + '</small><h3>' + teams[i][0] + '</h3></div></div>' +
       '<details class="tp-cap"><summary><span class="c">Показать капитана</span><span class="o">Скрыть капитана</span></summary>' + player('Капитан', 0) +
       '<details class="tp-all"><summary><span class="c">Весь состав</span><span class="o">Скрыть состав</span></summary>' + [1, 2, 3, 4, 5, 6].map(k => player(demoOf(i, k) ? demoOf(i, k).last + ' ' + demoOf(i, k).first : 'Игрок ' + k, k)).join('') + '</details></details>';
     if (animate && motion()) panel.animate([{ opacity: 0, transform: 'translateX(' + 24 * dir + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: EASE });
@@ -973,10 +981,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   let ppBack = null, ppCur = null;
   const tagRe = i => new RegExp('Вуз ' + (i + 1) + '(?!\\d)');
   const teamGames = i => games.filter(g => !g.f && tagRe(i).test(g.m));
-  const mkOf = i => i === 0 ? 'Ф' : String(i + 1);
-  const WORD = ['Финансовый', 'Вуз 2', 'Вуз 3', 'Вуз 4', 'Вуз 5', 'Вуз 6'];
+  const mkOf = i => ['Ф', 'М', 'Б', 'П', 'Г', '?'][i];
+  const WORD = ['Финансовый', 'МГИМО', 'Бауманка', 'Плехановка', 'Губкинский', 'Вуз 6'];
   const PHOTO = { m: 'img/igrok-m.webp', f: 'img/igrok-zh.webp' };
-  const LOGO = ['', '', '', '', '', ''];
   const favKey = (i, k) => 'stl-fav-' + i + '-' + k;
   const favGet = id => { try { return localStorage.getItem(id) === '1'; } catch (e) { return false; } };
   const favSet = (id, v) => { try { localStorage.setItem(id, v ? '1' : '0'); } catch (e) {} };
