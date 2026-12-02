@@ -589,7 +589,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="head-in">
     <a class="logo" href="#top"><img src="img/logo-stl.webp" alt="" width="240" height="171"><span>Студенческая теннисная лига<small>Вузы Москвы · сезон 2027</small></span></a>
     <nav class="nav" aria-label="Разделы">
-      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
     </nav>
     <a class="head-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
   </div>
@@ -657,14 +657,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     </div>
   </section>
 
-  <section id="media" class="sec white lt">
-    <div class="wrap">
-      <div class="sh"><div class="sh-t"><small>Медиа</small><h2>Сезон в кадре</h2></div><div class="sh-r ctrl"><span class="count-t"></span><button type="button" class="prev" aria-label="Назад">←</button><button type="button" class="next" aria-label="Вперёд">→</button></div></div>
-      <div class="carousel" aria-roledescription="галерея" aria-label="Кадры сезона">
-        <div class="rail shot-rail" tabindex="0"><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Первый тур</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Капитаны</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Трибуны</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Команда у сетки</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Микст</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Разминка</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Тур 2</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Болельщики</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Полуфинал</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Финал</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Кубок</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Командное фото</figcaption></figure></div>
-      </div>
-    </div>
-  </section>
 
 
   <section id="teams" class="sec wrap" aria-labelledby="teams-title">
@@ -773,7 +765,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     if (!e.isIntersecting) return;
     links.forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['goal', 'ambassadors', 'media', 'teams', 'standings', 'schedule'].forEach(id => spy.observe(document.getElementById(id)));
+  ['goal', 'ambassadors', 'teams', 'standings', 'schedule'].forEach(id => spy.observe(document.getElementById(id)));
 
   /* data */
   let days = [
@@ -1007,7 +999,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       '<aside class="pp-side" aria-hidden="true"><span class="pp-burger"><i></i><i></i><i></i></span></aside>' +
       '<div class="pp-main">' +
         '<header class="pp-nav"><span class="pp-brand"><img class="lg" src="img/logo-stl.webp" alt="СТЛ"></span>' +
-          '<nav class="pp-links" aria-label="Разделы"><a href="#standings">Таблица</a><a href="#schedule">Расписание</a><a href="#media">Медиа</a><a href="#ambassadors">Амбассадоры</a><a href="#teams">Игроки</a><a href="#teams">Команды</a></nav>' +
+          '<nav class="pp-links" aria-label="Разделы"><a href="#standings">Таблица</a><a href="#schedule">Расписание</a><a href="#ambassadors">Амбассадоры</a><a href="#teams">Игроки</a><a href="#teams">Команды</a></nav>' +
           '<button type="button" class="pp-close" aria-label="Закрыть профиль"><span>✕</span></button></header>' +
         '<div class="pp-lower" aria-hidden="true"></div>' +
         '<div class="pp-info">' +
