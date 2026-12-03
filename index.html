@@ -576,7 +576,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
 /* Подвал, вариант B (DT 04.12) */
 .fb{background:#000;color:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
-.fb-cta{background:var(--red);padding-block:clamp(28px,4vw,40px)}
+.fb-cta{background:var(--red);padding-block:clamp(22px,3vw,30px)}
 .fb-cta-in{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between}
 .fb-cta h2{font:800 calc(clamp(30px,4vw,52px) * var(--ds))/1 var(--disp);text-transform:uppercase}
 .fb-cta p{margin-top:8px;opacity:.92;max-width:44ch}
@@ -586,16 +586,15 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-wh:hover{background:#f2f0ec;transform:translateY(-2px)}
 .fb-line{border:1.5px solid #fff;color:#fff}
 .fb-line:hover{background:#fff;color:var(--red)}
-.fb-big{padding-top:clamp(34px,5vw,64px)}
-.fb-big p{font:800 calc(clamp(46px,11vw,168px) * var(--ds))/.86 var(--disp);text-transform:uppercase;letter-spacing:-.02em}
-.fb-big em{font-style:normal;color:var(--red)}
-.fb-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr);gap:32px clamp(28px,4vw,56px);padding-block:clamp(34px,5vw,60px);border-bottom:1px solid #2c2c2c}
-.fb-logo{display:block;width:min(100%,300px)}
+.fb-brand .fb-motto{margin-top:18px;max-width:none;font:800 calc(clamp(26px,2.6vw,38px) * var(--ds))/1 var(--disp);text-transform:uppercase;color:#fff}
+.fb-motto em{font-style:normal;color:var(--red)}
+.fb-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr);gap:32px clamp(28px,4vw,56px);padding-block:clamp(28px,3.5vw,44px);border-bottom:1px solid #2c2c2c;align-items:start}
+.fb-logo{display:block;width:min(100%,230px)}
 .fb-logo img{width:100%;height:auto}
-.fb-brand p{margin-top:18px;font-size:15px;color:#b9b4ac;max-width:32ch}
+.fb-brand p{margin-top:12px;font-size:15px;color:#b9b4ac;max-width:32ch}
 .fb-brand p b{display:block;color:#fff;font:700 calc(19px * var(--ds)) var(--disp);text-transform:uppercase;letter-spacing:.02em;margin-bottom:4px}
 .fb-label{display:inline-block;font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#b9b4ac;padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--red)}
-.fb-links nav{display:grid;gap:2px}
+.fb-links nav{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 28px}
 .fb-links nav a{min-height:34px;display:flex;align-items:center;color:#e4e0d9;text-decoration:none;font:600 calc(15px * var(--ds)) var(--disp);letter-spacing:.1em;text-transform:uppercase;transition:color .25s}
 .fb-links nav a:hover{color:var(--red)}
 .fb-tg{display:flex;align-items:center;gap:12px;margin-top:20px;padding:10px;background:#141414;text-decoration:none;color:#fff;max-width:330px;transition:background-color .3s}
@@ -604,7 +603,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-tg small{display:block;font:600 calc(11px * var(--ds)) var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#b9b4ac}
 .fb-tg b{display:block;font:600 calc(16px * var(--ds)) var(--disp);margin:2px 0;overflow-wrap:anywhere}
 .fb-tg span{font-size:13px;color:#b9b4ac;line-height:1.35}
-.fb-map{display:block;aspect-ratio:16/10;overflow:hidden;border:2px solid #2c2c2c;background:#141414}
+.fb-map{display:block;aspect-ratio:2/1;overflow:hidden;border:2px solid #2c2c2c;background:#141414}
 .fb-map img{width:100%;height:100%;object-fit:cover;filter:invert(.9) hue-rotate(180deg) saturate(.7) brightness(.95);transition:transform .6s var(--ease)}
 .fb-map:hover img{transform:scale(1.04)}
 .fb-addr{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:14px}
@@ -777,11 +776,11 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     <div><h2>Стань частью лиги</h2><p>Собери команду своего вуза и выходи на корт уже в январе.</p></div>
     <div class="fb-btns"><a class="btn fb-wh" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку →</a><a class="btn fb-line" href="https://t.me/studenttennisleague" target="_blank" rel="noopener">Telegram</a></div>
   </div></div>
-  <div class="wrap fb-big" aria-hidden="true"><p>Больше, чем<br><em>теннис</em></p></div>
   <div class="wrap fb-main">
     <div class="fb-brand">
       <a class="fb-logo" href="#top"><img src="img/logo-stl-big.webp" alt="Студенческая теннисная лига" width="560" height="401" loading="lazy"></a>
       <p><b>Студенческая теннисная лига</b>Командный чемпионат по теннису среди вузов · сезон 2027</p>
+      <p class="fb-motto">Больше, чем <em>теннис</em></p>
     </div>
     <div class="fb-links">
       <h3 class="fb-label">Лига</h3>
