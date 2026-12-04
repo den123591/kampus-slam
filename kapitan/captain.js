@@ -22,7 +22,12 @@ function remember(value) {
     else localStorage.removeItem(draftKey());
   } catch {}
 }
-function updateButton() { el('submit').disabled = !el('fixture').value || !selected().length; }
+function updateButton() {
+  const count = selected().length;
+  el('count').textContent = 'Выбрано ' + count + ' · На игру от 8 до 15';
+  for (const box of el('players').querySelectorAll('input')) box.disabled = !box.checked && count >= 15;
+  el('submit').disabled = !el('fixture').value || count < 8 || count > 15;
+}
 function showMatch() {
   const index = el('fixture').selectedIndex;
   const fixture = data.fixtures[index];
@@ -32,8 +37,20 @@ function showMatch() {
   el('round').textContent = round;
   el('pair').textContent = data.team + ' — ' + opponent;
   el('when').textContent = when;
-  el('prev').disabled = index === 0;
-  el('next').disabled = index === data.fixtures.length - 1;
+  el('dates').replaceChildren(...data.fixtures.map((item, i) => {
+    const button = document.createElement('button');
+    const [, date] = item.label.split(' · ');
+    button.type = 'button';
+    button.textContent = date.split(/[ ,]+(?=\d{1,2}:)/)[0];
+    button.setAttribute('aria-label', item.label);
+    button.setAttribute('aria-pressed', String(i === index));
+    button.onclick = () => {
+      el('fixture').selectedIndex = i;
+      render();
+      el('dates').children[i].focus({preventScroll:true});
+    };
+    return button;
+  }));
 }
 function render() {
   showMatch();
@@ -63,16 +80,10 @@ el('login').onsubmit = async event => {
     if (!Array.isArray(data.fixtures)) throw Error('Кабинет ещё не подключён.');
     el('fixture').replaceChildren(...data.fixtures.map(f => new Option(f.label,f.key)));
     if (data.fixtures.some(f => f.key === requested)) el('fixture').value = requested;
-    el('team').textContent = 'Состав · ' + data.team;
+    el('team').textContent = 'Общая заявка · ' + data.team;
     el('code').value = ''; el('login').hidden = true; el('application').hidden = false; render();
   } catch (err) { status(err.message); } finally { button.disabled = false; }
 };
-function moveFixture(step) {
-  el('fixture').selectedIndex += step;
-  render();
-}
-el('prev').onclick = () => moveFixture(-1);
-el('next').onclick = () => moveFixture(1);
 el('players').onchange = () => { remember({version,ids:selected()}); updateButton(); status('Изменения ещё не отправлены.'); };
 el('application').onsubmit = async event => {
   event.preventDefault();

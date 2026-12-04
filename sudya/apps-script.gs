@@ -177,6 +177,7 @@ function captain_(ss, req) {
   }
   if (!fixtures.has(req.fixture) || !Array.isArray(req.ids) || !req.ids.length)
     return {ok:false,error:'Выберите встречу и игроков'};
+  if (req.ids.length < 8 || req.ids.length > 15) return {ok:false,error:'На игру нужно выбрать от 8 до 15 участников'};
   var selected = players.filter(function (p) {return req.ids.indexOf(p.id) >= 0;});
   if (selected.length !== req.ids.length || new Set(selected.map(function (p) {return p.id;})).size !== selected.length)
     return {ok:false,error:'Список игроков изменился. Откройте заявку заново'};

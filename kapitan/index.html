@@ -15,15 +15,17 @@ label{display:block}.player{display:flex;align-items:center;gap:12px;min-height:
 .match::before{content:"";position:absolute;z-index:-1;inset:-20% -12% -70% 67%;transform:rotate(24deg);border:2px solid #484343;background:linear-gradient(90deg,transparent 48%,#484343 48% 49%,transparent 49%),linear-gradient(0deg,transparent 49%,#484343 49% 50%,transparent 50%)}
 .match-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #round{font-weight:700;color:#fff;background:#a6222c;border-radius:4px;padding:2px 10px}
-.match-nav{display:flex;gap:6px}.match-nav button{width:44px;height:44px;min-height:44px;margin:0;border:1px solid #837d77;border-radius:50%;background:#292625;color:white;padding:0;font-size:23px;line-height:1}
-.match-nav button:hover:enabled{background:#544944}.match-nav button:focus-visible{outline-color:white}
+.dates{display:flex;gap:8px;overflow:auto;margin-top:16px;padding:3px}
+.dates button{flex:none;width:auto;margin:0;border-radius:6px;background:#363332;color:#fff;padding:8px 12px;border:1px solid #777}
+.dates button[aria-pressed=true]{background:#fff1dd;color:#211c18;border-color:#fff1dd}
+#count{margin:0 0 12px;font-size:15px;font-variant-numeric:tabular-nums;color:#493f38}
 .match h2{font-size:clamp(26px,7vw,38px);letter-spacing:-.035em;line-height:1.12;margin:18px 0 8px}.match p{margin:0;color:#e1d8d1}
 </style>
 <header><div><img src="../img/logo-stl.webp" alt="СТЛ">Кабинет капитана</div></header>
 <main><h1>Заявка на встречу</h1>
 <form id="login"><label>Код капитана<input id="code" type="password" required autocomplete="current-password"></label><button>Открыть встречи</button></form>
 <form id="application" hidden><fieldset id="fields"><select hidden id="fixture" aria-label="Встреча"></select>
-<section class="match" id="match" aria-label="Выбор встречи"><div class="match-top"><span id="round"></span><div class="match-nav"><button type="button" id="prev" aria-label="Предыдущая встреча">←</button><button type="button" id="next" aria-label="Следующая встреча">→</button></div></div><div aria-live="polite" aria-atomic="true"><h2 id="pair"></h2><p id="when"></p></div></section>
-<h2 id="team"></h2><div id="players"></div><button id="submit">Отправить заявку</button></fieldset>
+<section class="match" id="match" aria-label="Выбор встречи"><div class="match-top"><span id="round"></span></div><div aria-live="polite" aria-atomic="true"><h2 id="pair"></h2><p id="when"></p></div><div class="dates" id="dates" role="group" aria-label="Выбрать встречу"></div></section>
+<h2 id="team"></h2><p id="count" role="status"></p><div id="players"></div><button id="submit">Отправить заявку</button></fieldset>
 <button type="button" class="secondary" id="exit">Выйти</button></form><p role="status" id="status"></p></main>
 <script src="captain.js"></script></html>
