@@ -127,6 +127,8 @@ section[id]{scroll-margin-top:120px}
 .sec.white.lt{background:var(--card)}
 .dk{--bg:#111;--card:#1a1a1a;--ink:#f2f0ec;--soft:#bdb8b0;--quiet:#8c877f;--line:#2c2c2c;--slot:#222;color-scheme:dark;color:var(--ink)}
 .sched.dk{background:#0b0b0b;border-color:#0b0b0b}
+.sched-sec{background:#0b0b0b}
+.sched-sec .sched.dk{border:0}
 .dk .row.next{background:#161616}
 .sec.navy{background:var(--navy);color:#fff}
 .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 30px;flex-wrap:wrap;padding-bottom:16px;border-bottom:4px solid var(--ink);margin-bottom:clamp(24px,3vw,36px)}
@@ -711,8 +713,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     </div>
   </section>
 
-  <section class="sec white lt" aria-label="Таблица и расписание">
-    <div class="wrap two">
+  <section class="sec white lt" aria-label="Турнирная таблица">
+    <div class="wrap">
       <div id="standings">
         <div class="sh"><div class="sh-t"><small>Турнирная таблица</small><h2>Таблица</h2></div></div>
         <div class="tbl-wrap"><table>
@@ -721,6 +723,11 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
         </table></div>
         <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="sec dk sched-sec" aria-label="Расписание">
+    <div class="wrap">
       <div id="schedule">
         <div class="sh"><div class="sh-t"><small>Календарь встреч</small><h2>Расписание</h2></div></div>
         <div class="sched dk">
