@@ -477,6 +477,7 @@ td.pos{width:50px;font:700 calc(18px * var(--ds)) var(--disp);color:var(--ink)}
 tr.po td.pos{box-shadow:inset 4px 0 0 var(--red)}
 .uni{display:flex;align-items:center;gap:12px;font:600 calc(17px * var(--ds)) var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
 .mk{flex:0 0 30px;height:34px;display:grid;place-items:center;font-size:13px;color:var(--navy);border-radius:6px 6px 12px 12px;background:var(--slot)}
+.mk.lg{background:#fff;border-radius:6px;overflow:hidden}.mk.lg img{width:100%;height:100%;object-fit:contain;padding:2px}
 td.g{font:700 calc(18px * var(--ds)) var(--disp);color:var(--ink)}
 tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .tbl-note{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--quiet)}
@@ -882,10 +883,14 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 
   /* онлайн-таблица: судьи вписывают геймы каждого матча в Google Таблицу (лист «Матчи»),
      сайт перечитывает её каждые 30 секунд. Запасной вариант — data/liga.json (копия, обновляет бот). */
+  /* DT 04.12: в таблице 5 вузов по алфавиту + «Вуз определяется»; название из Google Таблицы (лист «Вузы») важнее */
+  const TBL_VUZ = { 'Вуз 1': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Финансовый университет', 'img/vuz-finu.webp'], 'Вуз 6': ['Вуз определяется', ''] };
   function renderTable(rows) {
     $('#standings tbody').innerHTML = rows.map((r, i) => {
-      const name = names[r.v] || r.v, mk = names[r.v] ? name.trim()[0].toUpperCase() : (r.v.match(/\d+/) || [i + 1])[0];
-      return '<tr' + (i < 4 ? ' class="po"' : '') + '><td class="pos">' + (i + 1) + '</td><td><span class="uni"><span class="mk">' + esc(mk) + '</span>' + esc(name) + '</span></td><td>' + r.i + '</td><td class="g">' + r.pts + '</td></tr>';
+      const own = names[r.v] && !/^вуз\s*\d/i.test(names[r.v]) ? names[r.v] : '';
+      const name = own || (TBL_VUZ[r.v] || [r.v])[0], logo = own ? '' : (TBL_VUZ[r.v] || [])[1];
+      const mk = logo ? '<img src="' + logo + '" alt="" width="30" height="30" loading="lazy">' : esc(own ? name.trim()[0].toUpperCase() : (TBL_VUZ[r.v] ? '?' : (r.v.match(/\d+/) || [i + 1])[0]));
+      return '<tr' + (i < 4 ? ' class="po"' : '') + '><td class="pos">' + (i + 1) + '</td><td><span class="uni"><span class="mk' + (logo ? ' lg' : '') + '">' + mk + '</span>' + esc(name) + '</span></td><td>' + r.i + '</td><td class="g">' + r.pts + '</td></tr>';
     }).join('');
   }
   const pick = (r, ...keys) => { for (const k of keys) for (const h in r) if (h.startsWith(k)) return r[h]; return ''; };
