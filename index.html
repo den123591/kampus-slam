@@ -76,6 +76,24 @@ section[id]{scroll-margin-top:120px}
 .head-cta:hover{background:var(--red-2)}
 @media(max-width:980px){.head-cta{display:none}}
 @media(max-width:760px){.logo small{display:none}.logo span{font-size:calc(16px * var(--ds))}.nav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}.nav a{padding:0 10px;font-size:14px}.nav a::after{left:10px;right:10px}.members-in>span{display:none}}
+/* Бургер-меню на телефоне (DT 04.12) */
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;color:#fff;cursor:pointer;place-items:center;flex:none;padding:0}
+.burger i{display:block;width:24px;height:2.5px;background:currentColor;margin:5px auto;transition:transform .3s var(--ease),opacity .2s}
+.head.menu-open .burger i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.head.menu-open .burger i:nth-child(2){opacity:0}
+.head.menu-open .burger i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.mmenu{position:fixed;left:0;right:0;bottom:0;top:var(--mm-top,72px);z-index:49;background:#000;color:#efe7d6;padding:22px 24px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s var(--ease),visibility 0s .25s;border-top:4px solid var(--red)}
+.mmenu.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s var(--ease)}
+.mmenu a{color:inherit;text-decoration:none;font:800 30px/1.35 var(--disp);text-transform:uppercase}
+.mmenu a:active,.mmenu a:hover{color:var(--red)}
+.mmenu .mm-cta{align-self:stretch;margin-top:22px;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:4px;background:var(--red);color:#fff;font-size:18px;letter-spacing:.08em}
+.mmenu .mm-cta:hover{color:#fff}
+.mmenu .mm-soc{display:flex;gap:26px;margin-top:22px}
+.mmenu .mm-soc a{display:inline-flex;align-items:center;gap:8px;font-size:18px}
+.mmenu .mm-soc svg{width:22px;height:22px}
+@media(max-width:760px){.head .nav{display:none}.burger{display:grid;margin-right:-10px}.head .logo{flex:0 1 auto;min-width:0}.head .logo span{white-space:normal;line-height:1.15}}
+@media(min-width:761px){.mmenu{display:none}}
+body.menu-lock{overflow:hidden}
 
 /* scoreboard strip */
 .board{background:var(--card);border-bottom:1px solid var(--line)}
@@ -581,8 +599,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,48px);margin-top:clamp(26px,4vw,52px)}
 .fb-logo{display:block;width:clamp(96px,24vw,340px)}
 .fb-logo img{display:block;width:100%;height:auto}
-.fb-links{display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,36px)}
-.fb-links a{font:800 clamp(22px,2.3vw,34px)/1.15 var(--disp);text-transform:uppercase;color:#efe7d6;text-decoration:none}
+.fb-links{display:flex;flex-wrap:wrap;gap:4px clamp(14px,1.7vw,30px)}
+.fb-links a{font:800 clamp(18px,1.9vw,32px)/1.15 var(--disp);text-transform:uppercase;color:#efe7d6;text-decoration:none}
+.fb-links a.fb-soc{display:inline-flex;align-items:center;gap:.3em}.fb-links .fb-soc svg{width:.85em;height:.85em;flex:none}
 .fb-links a:hover{color:var(--red);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
 .fb-word{width:max-content;white-space:nowrap;font:800 100px/.86 var(--disp);text-transform:uppercase;letter-spacing:-.02em;color:#fff}
 .fb-word em{font-style:normal;color:var(--red)}
@@ -590,7 +609,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-bottom a{color:#efe7d6;text-underline-offset:2px}
 .fb-bottom nav{display:flex;flex-wrap:wrap;gap:2px 20px;align-content:start}
 @media(max-width:760px){.fb-bottom{grid-template-columns:1fr}}
-@media(max-width:600px){.fb{padding-top:36px}.fb-links{display:grid;grid-template-columns:repeat(3,max-content);gap:2px 18px}.fb-links a{font-size:18px;line-height:1.5}.fb-hero{margin-top:22px}.fb-bottom{font-size:12px;margin-top:22px}.fb-bottom nav{gap:2px 16px}}
+@media(max-width:600px){.fb{padding-top:36px}.fb-links{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 28px}.fb-links a{font-size:18px;line-height:1.5}.fb-hero{margin-top:22px}.fb-bottom{font-size:12px;margin-top:22px}.fb-bottom nav{gap:2px 16px}}
 </style>
 </head>
 <body>
@@ -618,8 +637,24 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
     </nav>
     <a class="head-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
+    <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mmenu"><span><i></i><i></i><i></i></span></button>
   </div>
 </header>
+<nav class="mmenu" id="mmenu" aria-label="Меню">
+  <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+  <a class="mm-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
+  <div class="mm-soc"><a href="https://t.me/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.3 1.1 11.8c-1.1-.3-1.1-1.1.2-1.6L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>Telegram</a><a href="https://instagram.com/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Instagram</a></div>
+</nav>
+<script>
+(function(){var b=document.getElementById('burger'),m=document.getElementById('mmenu'),h=document.getElementById('head');
+function set(o){if(o){var r=h.getBoundingClientRect();m.style.setProperty('--mm-top',Math.max(0,r.bottom)+'px')}
+m.classList.toggle('open',o);h.classList.toggle('menu-open',o);document.body.classList.toggle('menu-lock',o);b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?'Закрыть меню':'Меню');}
+b.addEventListener('click',function(){set(!m.classList.contains('open'))});
+m.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
+</script>
+
 
 <div class="board wrap" aria-label="Ближайшие встречи">
   <div class="board-in">
@@ -750,7 +785,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
 <footer class="fb" id="legal">
   <div class="wrap">
-    <nav class="fb-links" aria-label="Ссылки"><a href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Заявка</a><a href="https://t.me/studenttennisleague" target="_blank" rel="noopener">Telegram</a><a href="#goal">О лиге</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a></nav>
+    <nav class="fb-links" aria-label="Ссылки"><a href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Заявка</a><a class="fb-soc" href="https://t.me/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.3 1.1 11.8c-1.1-.3-1.1-1.1.2-1.6L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>Telegram</a><a class="fb-soc" href="https://instagram.com/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Instagram</a><a href="#goal">О лиге</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a></nav>
     <div class="fb-hero"><div class="fb-wcell"><p class="fb-word" id="fb-word" aria-hidden="true">Мы больше,<br>чем <em>теннис</em></p></div><a class="fb-logo" href="#top" aria-label="Студенческая теннисная лига — наверх"><img src="img/logo-stl-big.webp" alt="Студенческая теннисная лига" width="560" height="401" loading="lazy"></a></div>
     <div class="fb-bottom">
       <p>© 2027 Студенческая теннисная лига — командный чемпионат по теннису среди вузов.<br>Корты: Теннисная академия «Спартак», Москва, парк «Сокольники», Майский просек, 7, стр. 7 · <a href="https://yandex.ru/maps/?rtext=~55.804802080991%2C37.682305840863&amp;rtt=auto" target="_blank" rel="noopener">Маршрут</a></p>
