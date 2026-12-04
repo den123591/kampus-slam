@@ -185,9 +185,9 @@ body.menu-lock{overflow:hidden}
 #media{position:relative;overflow:hidden}
 #media .wrap{position:relative;z-index:1}
 .md1{z-index:2;width:clamp(70px,8vw,120px);left:max(16px,calc(50% - 120px));top:clamp(18px,3vw,44px);--r:-10deg}
-.md2{z-index:0;width:clamp(90px,11vw,170px);right:-40px;bottom:-30px;--r:20deg;animation-duration:8s;animation-delay:-3s}
+.md2{z-index:2;width:clamp(80px,9vw,140px);right:clamp(10px,2vw,40px);bottom:clamp(8px,1.5vw,24px);--r:20deg;animation-duration:8s;animation-delay:-3s}
 .md3{z-index:2;width:clamp(48px,5vw,76px);left:-14px;bottom:clamp(20px,4vw,60px);--r:35deg;animation-duration:6s;animation-delay:-1s}
-@media(max-width:600px){.md1{left:auto;right:16px;top:10px;width:58px}.md2{width:84px;right:-26px;bottom:-24px}.md3{width:44px;left:-12px;bottom:-14px}}
+@media(max-width:600px){.md1{left:auto;right:16px;top:10px;width:58px}.md2{width:64px;right:10px;bottom:6px}.md3{width:44px;left:-12px;bottom:-14px}}
 .m-text small{display:block;font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
 .m-text h2{font:800 calc(clamp(44px,6vw,88px) * var(--ds))/.95 var(--disp);text-transform:uppercase;padding-bottom:18px;margin-bottom:22px;border-bottom:4px solid var(--ink)}
 .m-text p{font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:var(--soft);max-width:44ch}
@@ -618,7 +618,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-bottom a{color:#efe7d6;text-underline-offset:2px}
 .fb-bottom nav{display:flex;flex-wrap:wrap;gap:2px 20px;align-content:start}
 @media(max-width:760px){.fb-bottom{grid-template-columns:1fr}}
-@media(max-width:600px){.fb{padding-top:36px}.fb-links{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 28px}.fb-links a{font-size:18px;line-height:1.5}.fb-hero{margin-top:22px}.fb-bottom{font-size:12px;margin-top:22px}.fb-bottom nav{gap:2px 16px}}
+@media(max-width:600px){.fb{padding-top:36px}.fb-links{display:grid;grid-template-columns:repeat(3,max-content);gap:2px 16px}.fb-links a{font-size:16px;line-height:1.55}.fb-links .fb-soc svg{display:none}.fb-hero{margin-top:22px}.fb-bottom{font-size:12px;margin-top:22px}.fb-bottom nav{gap:2px 16px}}
+@media(max-width:380px){.fb-links{gap:2px 10px}.fb-links a{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1167,17 +1168,17 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 
   /* carousels */
   $$('.sh').forEach(head => {
-    const ctrl = $('.ctrl', head); if (!ctrl) return;
-    const root = head.nextElementSibling, rail = $('.rail', root), items = [...rail.children];
-    const count = $('.count-t', ctrl), prog = $('.progress i', root);
+    const ctrl = $('.ctrl', head), root = head.nextElementSibling;
+    if (!ctrl && !(root && root.dataset && root.dataset.auto)) return;
+    const rail = $('.rail', root), items = [...rail.children];
+    const count = ctrl && $('.count-t', ctrl), prog = $('.progress i', root);
     const step = () => items[1].offsetLeft - items[0].offsetLeft;
     const perView = () => Math.max(1, Math.round(rail.clientWidth / step()));
     const pages = () => Math.max(1, items.length - perView() + 1);
     const cur = () => Math.min(pages() - 1, Math.round(rail.scrollLeft / step()));
-    const paint = () => { count.textContent = String(cur() + 1).padStart(2, '0') + ' / ' + String(pages()).padStart(2, '0'); };
+    const paint = () => { if (count) count.textContent = String(cur() + 1).padStart(2, '0') + ' / ' + String(pages()).padStart(2, '0'); };
     function go(k) { const n = pages(); k = (k + n) % n; rail.scrollTo({ left: k * step(), behavior: motion() ? 'smooth' : 'auto' }); }
-    $('.prev', ctrl).addEventListener('click', () => { go(cur() - 1); restart(); });
-    $('.next', ctrl).addEventListener('click', () => { go(cur() + 1); restart(); });
+    if (ctrl) { $('.prev', ctrl).addEventListener('click', () => { go(cur() - 1); restart(); }); $('.next', ctrl).addEventListener('click', () => { go(cur() + 1); restart(); }); }
     rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(cur() + 1); restart(); } if (e.key === 'ArrowLeft') { go(cur() - 1); restart(); } });
     let t; rail.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(paint, 60); }, { passive: true });
     addEventListener('resize', paint); paint();
