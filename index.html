@@ -444,22 +444,22 @@ html.pp-open{overflow:hidden}
 /* standings + schedule */
 .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,3vw,40px);align-items:start}
 @media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
-.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);max-width:760px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 thead th{background:var(--navy);color:#fff;text-align:left;font:600 calc(12px * var(--ds)) var(--disp);letter-spacing:.12em;text-transform:uppercase;padding:13px 16px}
 td{padding:15px 16px;border-bottom:1px solid var(--line);color:var(--soft)}
 tbody tr:last-child td{border-bottom:0}
 tbody tr{transition:background-color .2s}
 tbody tr:hover{background:#f7f8fa}
-th:nth-child(n+3),td:nth-child(n+3){text-align:right;width:90px}
-@media(max-width:600px){th,td{padding-inline:10px}thead th{padding-inline:10px}th:nth-child(n+3),td:nth-child(n+3){width:64px}td.pos{width:34px}.uni{gap:8px;font-size:calc(15px * var(--ds))}.mk{flex-basis:26px;height:30px}}
+th:nth-child(n+3),td:nth-child(n+3){text-align:center;width:84px}
+@media(max-width:600px){th,td{padding-inline:10px}thead th{padding-inline:10px}th:nth-child(n+3),td:nth-child(n+3){width:58px}td.pos{width:34px}.uni{gap:8px;font-size:calc(15px * var(--ds))}.mk{flex-basis:26px;height:30px}}
 td.pos{width:50px;font:700 calc(18px * var(--ds)) var(--disp);color:var(--ink)}
 tr.po td.pos{box-shadow:inset 4px 0 0 var(--red)}
 .uni{display:flex;align-items:center;gap:12px;font:600 calc(17px * var(--ds)) var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
 .mk{flex:0 0 30px;height:34px;display:grid;place-items:center;font-size:13px;color:var(--navy);border-radius:6px 6px 12px 12px;background:var(--slot)}
 td.g{font:700 calc(18px * var(--ds)) var(--disp);color:var(--ink)}
 tr:nth-child(4) td{border-bottom:2px solid var(--red)}
-.tbl-note{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--quiet)}
+.tbl-note{max-width:760px;display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--quiet)}
 .tbl-note i{width:12px;height:12px;background:var(--red)}
 .sched{background:var(--card);border:1px solid var(--line)}
 .sched-tabs{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--navy)}
