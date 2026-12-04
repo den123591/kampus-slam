@@ -23,7 +23,20 @@ function remember(value) {
   } catch {}
 }
 function updateButton() { el('submit').disabled = !el('fixture').value || !selected().length; }
+function showMatch() {
+  const index = el('fixture').selectedIndex;
+  const fixture = data.fixtures[index];
+  el('match').hidden = !fixture;
+  if (!fixture) return;
+  const [round, when, opponent] = fixture.label.split(' · ');
+  el('round').textContent = round;
+  el('pair').textContent = data.team + ' — ' + opponent;
+  el('when').textContent = when;
+  el('prev').disabled = index === 0;
+  el('next').disabled = index === data.fixtures.length - 1;
+}
 function render() {
+  showMatch();
   const entry = data.entries.find(e => e.fixture === el('fixture').value);
   version = entry?.version || '';
   let draft;
@@ -54,7 +67,12 @@ el('login').onsubmit = async event => {
     el('code').value = ''; el('login').hidden = true; el('application').hidden = false; render();
   } catch (err) { status(err.message); } finally { button.disabled = false; }
 };
-el('fixture').onchange = render;
+function moveFixture(step) {
+  el('fixture').selectedIndex += step;
+  render();
+}
+el('prev').onclick = () => moveFixture(-1);
+el('next').onclick = () => moveFixture(1);
 el('players').onchange = () => { remember({version,ids:selected()}); updateButton(); status('Изменения ещё не отправлены.'); };
 el('application').onsubmit = async event => {
   event.preventDefault();
