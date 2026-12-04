@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заявка капитана · СТЛ</title><link rel="icon" href="../img/favicon-stl.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ef;color:#131313;font:17px/1.5 Rubik,Arial,sans-serif}
+header{background:#141414;color:white}header div,main{max-width:560px;margin:auto;padding:18px 20px}
+header div{display:flex;align-items:center;gap:14px;font-weight:bold}header img{width:56px}main{padding-top:32px}
+h1{font-size:clamp(32px,8vw,48px);letter-spacing:-.045em;line-height:1.05;margin:0 0 24px}
+h2{font-size:22px;margin:24px 0 8px}button,select,input{font:inherit}button,select,input[type=password]{min-height:48px;width:100%;padding:10px;border-radius:6px}
+select,input[type=password]{background:white;color:#141414;border:1px solid #666}button{background:#bc2027;color:white;border:0;font-weight:700;margin-top:16px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}button.secondary{background:transparent;color:#333;text-decoration:underline;margin-top:8px}
+label{display:block}.player{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid #bdb7ac;cursor:pointer}.player input{width:22px;height:22px;accent-color:#ab1922}
+:focus-visible{outline:3px solid #1058a6;outline-offset:3px}#status{min-height:1.5em;font-weight:600}fieldset{border:0;padding:0;margin:0;min-width:0}[hidden]{display:none!important}
+</style>
+<header><div><img src="../img/logo-stl.webp" alt="СТЛ">Кабинет капитана</div></header>
+<main><h1>Заявка на встречу</h1>
+<form id="login"><label>Код капитана<input id="code" type="password" required autocomplete="current-password"></label><button>Открыть встречи</button></form>
+<form id="application" hidden><fieldset id="fields"><label>Встреча<select id="fixture"></select></label>
+<h2 id="team"></h2><div id="players"></div><button id="submit">Отправить заявку</button></fieldset>
+<button type="button" class="secondary" id="exit">Выйти</button></form><p role="status" id="status"></p></main>
+<script src="captain.js"></script></html>
