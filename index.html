@@ -899,7 +899,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     renderSched(($('[data-m][aria-pressed="true"]') || { dataset: { m: 'all' } }).dataset.m, false);
     const st = {};
     [1, 2, 3, 4, 5, 6].forEach(i => st['Вуз ' + i] = { v: 'Вуз ' + i, i: 0, w: 0, pts: 0, diff: 0 });
-    list.filter(x => x.a && x.n && !/финал/i.test(x.t)).forEach(x => {
+    list.filter(x => x.a && x.n && !/финал/i.test(x.t) && (x.d + 'T' + x.time) <= now).forEach(x => {
       [[x.a, x.ga, x.gb], [x.b, x.gb, x.ga]].forEach(([v, my, th]) => {
         const s = st[v] || (st[v] = { v, i: 0, w: 0, pts: 0, diff: 0 });
         s.i++; s.w += my > th ? 1 : 0; s.pts += my; s.diff += my - th;
