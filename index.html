@@ -492,21 +492,22 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
 
 /* partners v2 */
-.partners{background:var(--card);border-top:1px solid var(--line)}
-.p-grid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:16px}
-.p-card{position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:16px;min-height:220px;padding:28px 20px 22px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .3s}
-.p-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
-.p-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(var(--shade),.45);border-color:transparent}
-.p-card:hover::before{transform:scaleX(1)}
-.p-card img{max-height:84px;width:auto;max-width:80%}
-.p-card b{font:600 calc(15px * var(--ds))/1.2 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-align:center}
-.p-card.main{background:var(--navy);color:#fff;border-color:var(--navy)}
-.p-card.main::before{transform:scaleX(1)}
-.p-card.main .p-logo{background:#fff;padding:16px 22px}
-.p-card.main img{max-height:96px;max-width:100%}
-.p-card.main small{font:600 calc(11px * var(--ds)) var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--on-navy-soft)}
-@media(max-width:980px){.p-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p-card{min-height:180px}}
-@media(max-width:480px){.p-grid{grid-template-columns:minmax(0,1fr)}}
+.partners{background:var(--red);color:#fff}
+.partners .sh{border-bottom-color:#fff}
+.partners .sh-t small{color:#fff;opacity:.85}
+.pr-nav{display:flex;gap:8px}
+.pr-nav button{width:48px;height:48px;border:1.5px solid #fff;background:transparent;color:#fff;font:700 20px/1 var(--disp);cursor:pointer;transition:background .25s,color .25s}
+.pr-nav button:hover{background:#fff;color:var(--red)}
+.pr-band{background:#fff;border-block:6px solid #0b0b0b}
+.pr-scroll{overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;outline:none}
+.pr-scroll::-webkit-scrollbar{display:none}
+.pr-scroll.drag{cursor:grabbing}
+.pr-track,.pr-set{display:flex;width:max-content}
+.pr-item{display:flex;align-items:center;gap:20px;padding:26px 44px;border-right:2px solid #eee;color:#151515;text-decoration:none;user-select:none;-webkit-user-select:none}
+.pr-item img{height:64px;width:auto;pointer-events:none}
+.pr-item b{font:800 calc(22px * var(--ds)) var(--disp);text-transform:uppercase;white-space:nowrap}
+.pr-item:hover b{color:var(--red)}
+@media(max-width:600px){.pr-item{padding:18px 26px;gap:14px}.pr-item img{height:46px}.pr-nav button{width:42px;height:42px}}
 
 /* join */
 .join{grid-column:1/-1;order:-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 40px;padding-bottom:clamp(28px,4vw,44px);margin-bottom:clamp(8px,2vw,16px);border-bottom:1px solid var(--on-navy-line)}
@@ -741,14 +742,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     </div>
   </section>
 
-  <section class="partners sec wrap lt" id="partners" aria-label="Партнёры">
-    <div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнёры лиги</h2></div></div>
-    <div class="p-grid">
-      <a class="p-card main reveal" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener"><span class="p-logo"><img src="img/spartak-c.png" alt="Теннисная академия «Спартак»"></span><small>Домашние корты лиги</small></a>
-      <a class="p-card reveal" href="https://mostennis.ru/" target="_blank" rel="noopener"><img src="img/fed.webp" alt=""><b>Федерация тенниса Москвы</b></a>
-      <a class="p-card reveal" href="https://mossport.ru/" target="_blank" rel="noopener"><img src="img/mos.webp" alt=""><b>Москомспорт</b></a>
-      <a class="p-card reveal" href="https://www.lth.pro/company" target="_blank" rel="noopener"><img src="img/lh.webp" alt=""><b>Lighthouse</b></a>
-    </div>
+  <section class="partners sec" id="partners" aria-label="Партнёры">
+    <div class="wrap"><div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнёры лиги</h2></div><div class="pr-nav"><button type="button" class="pr-prev" aria-label="Назад">←</button><button type="button" class="pr-next" aria-label="Вперёд">→</button></div></div></div>
+    <div class="pr-band"><div class="pr-scroll" id="pr-scroll" tabindex="0" aria-label="Партнёры лиги, листайте"><div class="pr-track"><div class="pr-set"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div></div></div></div>
   </section>
 </main>
 
@@ -1164,5 +1160,35 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 })();
 </script>
 
+<script>
+(function(){
+  var sc=document.getElementById('pr-scroll');if(!sc)return;
+  var set=sc.querySelector('.pr-set'),W=0,pos=0,paused=false,timer=0,last=0;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=reduce?0:40;
+  function measure(){W=set.offsetWidth;if(!pos){pos=W;sc.scrollLeft=pos}}
+  function wrap(){if(!W)return;if(sc.scrollLeft>=2*W){sc.scrollLeft-=W}else if(sc.scrollLeft<W*0.5){sc.scrollLeft+=W}pos=sc.scrollLeft}
+  function stop(){paused=true;clearTimeout(timer)}
+  function go(d){clearTimeout(timer);timer=setTimeout(function(){pos=sc.scrollLeft;paused=false},d||2500)}
+  function tick(t){var dt=last?Math.min(t-last,64)/1000:0;last=t;if(!paused&&speed&&W){pos+=speed*dt;sc.scrollLeft=pos;wrap()}requestAnimationFrame(tick)}
+  sc.addEventListener('scroll',function(){if(paused)wrap()},{passive:true});
+  sc.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')stop()});
+  sc.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&!drag)go(800)});
+  sc.addEventListener('touchstart',stop,{passive:true});
+  sc.addEventListener('touchend',function(){go()},{passive:true});
+  sc.addEventListener('wheel',function(){stop();go()},{passive:true});
+  sc.addEventListener('focus',stop);sc.addEventListener('blur',function(){go()});
+  var drag=false,sx=0,sl=0,moved=0;
+  sc.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;drag=true;moved=0;sx=e.clientX;sl=sc.scrollLeft;sc.classList.add('drag');stop()});
+  addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));sc.scrollLeft=sl-dx;wrap();if(Math.abs(dx)>0){sl=sc.scrollLeft+dx}});
+  addEventListener('pointerup',function(){if(!drag)return;drag=false;sc.classList.remove('drag');go()});
+  sc.addEventListener('click',function(e){if(moved>6){e.preventDefault();moved=0}},true);
+  function step(dir){stop();var it=sc.querySelector('.pr-item');sc.scrollBy({left:dir*(it?it.offsetWidth:300),behavior:'smooth'});go(3500)}
+  document.querySelector('.pr-prev').addEventListener('click',function(){step(-1)});
+  document.querySelector('.pr-next').addEventListener('click',function(){step(1)});
+  sc.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+  addEventListener('resize',function(){W=set.offsetWidth});
+  addEventListener('load',measure);measure();requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
