@@ -576,13 +576,13 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
 /* Подвал как у «Делового спорта» (DT 04.12) */
 .fb{background:#000;color:#fff;border-top:6px solid var(--red);padding:clamp(44px,6vw,76px) 0 calc(24px + env(safe-area-inset-bottom,0px));overflow:hidden}
-.fb-top{display:flex;align-items:center;gap:20px clamp(24px,4vw,56px);flex-wrap:wrap}
-.fb-logo{flex:none;display:block;width:clamp(110px,11vw,150px)}
+.fb-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,48px);margin-top:clamp(26px,4vw,52px)}
+.fb-logo{display:block;width:clamp(96px,24vw,340px)}
 .fb-logo img{display:block;width:100%;height:auto}
 .fb-links{display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,36px)}
 .fb-links a{font:800 clamp(22px,2.3vw,34px)/1.15 var(--disp);text-transform:uppercase;color:#efe7d6;text-decoration:none}
 .fb-links a:hover{color:var(--red);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
-.fb-word{margin-top:clamp(26px,4vw,52px);width:max-content;white-space:nowrap;font:800 100px/.86 var(--disp);text-transform:uppercase;letter-spacing:-.02em;color:#fff}
+.fb-word{width:max-content;white-space:nowrap;font:800 100px/.86 var(--disp);text-transform:uppercase;letter-spacing:-.02em;color:#fff}
 .fb-word em{font-style:normal;color:var(--red)}
 .fb-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-top:clamp(26px,4vw,44px);padding-top:20px;border-top:1px solid #333;font-size:13px;line-height:1.6;color:#b9b0a0}
 .fb-bottom a{color:#efe7d6;text-underline-offset:2px}
@@ -747,9 +747,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
 <footer class="fb" id="legal">
   <div class="wrap">
-    <div class="fb-top"><a class="fb-logo" href="#top" aria-label="Студенческая теннисная лига — наверх"><img src="img/logo-stl-big.webp" alt="Студенческая теннисная лига" width="560" height="401" loading="lazy"></a>
-    <nav class="fb-links" aria-label="Ссылки"><a href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Заявка</a><a href="https://t.me/studenttennisleague" target="_blank" rel="noopener">Telegram</a><a href="#goal">О лиге</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a></nav></div>
-    <p class="fb-word" id="fb-word" aria-hidden="true">Мы больше,<br>чем <em>теннис</em></p>
+    <nav class="fb-links" aria-label="Ссылки"><a href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Заявка</a><a href="https://t.me/studenttennisleague" target="_blank" rel="noopener">Telegram</a><a href="#goal">О лиге</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a></nav>
+    <div class="fb-hero"><div class="fb-wcell"><p class="fb-word" id="fb-word" aria-hidden="true">Мы больше,<br>чем <em>теннис</em></p></div><a class="fb-logo" href="#top" aria-label="Студенческая теннисная лига — наверх"><img src="img/logo-stl-big.webp" alt="Студенческая теннисная лига" width="560" height="401" loading="lazy"></a></div>
     <div class="fb-bottom">
       <p>© 2027 Студенческая теннисная лига — командный чемпионат по теннису среди вузов.<br>Корты: Теннисная академия «Спартак», Москва, парк «Сокольники», Майский просек, 7, стр. 7 · <a href="https://yandex.ru/maps/?rtext=~55.804802080991%2C37.682305840863&amp;rtt=auto" target="_blank" rel="noopener">Маршрут</a></p>
       <nav aria-label="Документы"><a href="politika.html">Политика конфиденциальности</a><a href="soglasie.html">Согласие на обработку данных</a><a href="https://student-tennis-league-preview.enchantingcarat6.chatgpt.site/legal/publication.html" target="_blank" rel="noopener">Согласие на распространение</a><a href="https://student-tennis-league-preview.enchantingcarat6.chatgpt.site/legal/image-consent.html" target="_blank" rel="noopener">Согласие на фото и видео</a></nav>
@@ -758,7 +757,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 </footer>
 <script>
 (function(){var w=document.getElementById('fb-word');if(!w)return;
-function fit(){var pr=w.parentNode,cs=getComputedStyle(pr),box=pr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);w.style.fontSize='100px';var k=box/w.scrollWidth;w.style.fontSize=(100*k).toFixed(2)+'px'}
+function fit(){var box=w.parentNode.clientWidth;w.style.fontSize='100px';var k=box/w.scrollWidth;w.style.fontSize=(100*k).toFixed(2)+'px'}
 fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit)})();
 </script>
 
