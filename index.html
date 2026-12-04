@@ -154,6 +154,7 @@ body.menu-lock{overflow:hidden}
 .navy .sh{border-bottom-color:#fff}
 .sh-t small{display:block;font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
 .sh-t h2{font:700 calc(clamp(36px,5vw,64px) * var(--ds))/.95 var(--disp);text-transform:uppercase}
+.sh-t h2.h-red{color:var(--red)}
 .sh-r{display:flex;align-items:center;gap:10px}
 .more{font:600 calc(14px * var(--ds)) var(--disp);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--red);white-space:nowrap}
 .more:hover{text-decoration:underline;text-underline-offset:4px}
@@ -710,7 +711,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
 
   <section id="ambassadors" class="sec navy">
     <div class="wrap">
-      <div class="sh"><div class="sh-t"><small>Амбассадоры</small><h2>Лица лиги</h2></div><div class="sh-r ctrl"><span class="count-t"></span><button type="button" class="prev" aria-label="Назад">←</button><button type="button" class="next" aria-label="Вперёд">→</button></div></div>
+      <div class="sh"><div class="sh-t"><h2 class="h-red">Амбассадоры</h2></div></div>
       <div class="carousel" data-auto="4500" aria-roledescription="карусель" aria-label="Амбассадоры лиги">
         <div class="rail amb-rail" tabindex="0"><article class="person"><figure class="slot"><svg><use href="#cam"/></svg><b>Портрет</b>место для фото</figure><div class="person-b"><h3>Анастасия Мыскина</h3><p>Чемпионка Roland Garros 2004</p></div></article><article class="person"><figure class="slot"><svg><use href="#cam"/></svg><b>Портрет</b>место для фото</figure><div class="person-b"><h3>Карен Хачанов</h3><p>Серебро Олимпийских игр в Токио</p></div></article><article class="person"><figure class="slot"><svg><use href="#cam"/></svg><b>Портрет</b>место для фото</figure><div class="person-b"><h3>Надежда Петрова</h3><p>Бывшая третья ракетка мира</p></div></article><article class="person"><figure class="slot"><svg><use href="#cam"/></svg><b>Портрет</b>место для фото</figure><div class="person-b"><h3>Диана Шнайдер</h3><p>Серебро Олимпийских игр в Париже, пара</p></div></article></div>
         <div class="progress" aria-hidden="true"><i></i></div>
