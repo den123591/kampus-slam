@@ -27,7 +27,8 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) max(16px,env(safe-area-i
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:3px solid var(--red);margin-bottom:16px}
-.top h1{font:800 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.top-logo{height:48px;width:auto;flex:none}
+.top h1{flex:1;min-width:0;font:800 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
 .top h1 small{display:block;font:600 11px var(--disp);letter-spacing:.16em;color:var(--red);margin-bottom:4px}
 .who{font-size:13px;color:var(--quiet);text-align:right}
 .who button{display:block;margin-left:auto;color:var(--soft);text-decoration:underline;font-size:13px;padding:4px 0}
@@ -119,6 +120,7 @@ body>*{max-width:560px;margin-inline:auto}
 </head>
 <body>
 <header class="top">
+  <img class="top-logo" src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
   <h1><small>Студенческая теннисная лига</small>Пульт судьи</h1>
   <div class="who" id="who" hidden><span id="who-name"></span><button type="button" id="logout">Выйти</button></div>
 </header>
