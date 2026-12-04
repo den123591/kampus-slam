@@ -74,6 +74,45 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
 .status.bad{color:#ff7b72}
 .rule{margin-top:6px;color:var(--quiet);font-size:13px;text-align:center}
 .clear{margin-top:6px;width:100%;height:44px;color:var(--quiet);font-size:14px;text-decoration:underline}
+/* Мелкий счёт (DT 04.12) */
+body>*{max-width:560px;margin-inline:auto}
+.board{background:#000;border-radius:8px;overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
+.bcap,.brow{display:grid;grid-template-columns:1fr 70px 92px;align-items:center}
+.bcap{padding:8px 14px 0;font:600 11px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--quiet)}
+.bcap span{text-align:center}
+.brow{padding:10px 0 10px 14px;border-top:1px solid #1d1d1d}
+.bcap+.brow{border-top:0}
+.brow .bn{display:flex;align-items:center;gap:10px;font:800 24px/1 var(--disp);text-transform:uppercase;min-width:0}
+.brow .bn::before{content:"";width:6px;height:30px;border-radius:3px;background:var(--red);flex:none}
+.brow.b .bn::before{background:#efe7d6}
+.brow .bg{text-align:center;font:800 44px/1 var(--disp);font-variant-numeric:tabular-nums}
+.brow .bp{justify-self:stretch;margin:0 10px;height:58px;display:grid;place-items:center;border-radius:6px;background:#1c1c1c;font:800 34px/1 var(--disp);font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+.brow .bp.lead{background:var(--red);color:#fff}
+.brow.b .bp.lead{background:#efe7d6;color:#000}
+.brow.flash .bg{animation:pop .7s var(--e,ease)}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.35);color:var(--red)}100%{transform:scale(1)}}
+.prule{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px;margin:2px 0 10px;font:600 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+.prule b{color:#fff;background:var(--red);padding:3px 8px;border-radius:4px;letter-spacing:.08em}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pt{height:min(36vh,190px);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s}
+.pt:active{transform:scale(.97)}
+.pt small{font:600 13px var(--disp);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.pt b{font:800 30px/1 var(--disp);text-transform:uppercase}
+.pt i{font:800 44px/1 var(--disp);font-style:normal}
+.pt.a{background:var(--red);color:#fff}
+.pt.b{background:#efe7d6;color:#000}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tools button{height:52px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font:700 14px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.tools button:disabled{opacity:.4}
+.tools button[aria-expanded=true]{border-color:var(--red)}
+.fixbox{margin-top:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:grid;gap:12px}
+.fixbox p{font-size:13px;color:var(--quiet)}
+.fixrow{display:grid;grid-template-columns:1fr 56px 56px 56px;align-items:center;gap:8px}
+.fixrow span{font:800 18px var(--disp);text-transform:uppercase}
+.fixrow button{height:56px;border-radius:8px;background:var(--card-2);border:1.5px solid var(--line);font:700 28px/1 var(--disp)}
+.fixrow output{text-align:center;font:800 28px var(--disp);font-variant-numeric:tabular-nums}
+.fixbox .clear{margin:0}
+.court .s small{display:block;font:600 11px var(--disp);color:var(--red);text-align:right;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -101,11 +140,25 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
 
 <section id="v-score" hidden>
   <div class="score-head"><button class="back" id="back" type="button" aria-label="Назад к кортам">←</button><div><small id="sc-where"></small><span id="sc-match"></span></div></div>
-  <div class="side"><h2 id="sc-a"></h2><div class="ctrl"><button type="button" data-d="-1" data-s="a" aria-label="Минус гейм">−</button><output id="ga">0</output><button type="button" class="plus" data-d="1" data-s="a" aria-label="Плюс гейм">+</button></div></div>
-  <div class="side"><h2 id="sc-b"></h2><div class="ctrl"><button type="button" data-d="-1" data-s="b" aria-label="Минус гейм">−</button><output id="gb">0</output><button type="button" class="plus" data-d="1" data-s="b" aria-label="Плюс гейм">+</button></div></div>
+  <div class="board" aria-live="polite">
+    <div class="bcap"><span></span><span>Геймы</span><span>Очки</span></div>
+    <div class="brow a" id="row-a"><span class="bn" id="sc-a"></span><span class="bg" id="ga">0</span><span class="bp" id="pa">0</span></div>
+    <div class="brow b" id="row-b"><span class="bn" id="sc-b"></span><span class="bg" id="gb">0</span><span class="bp" id="pb">0</span></div>
+  </div>
+  <div class="prule" id="prule"></div>
+  <div class="pts">
+    <button type="button" class="pt a" data-p="a"><small>Очко</small><b id="pt-a"></b><i>+</i></button>
+    <button type="button" class="pt b" data-p="b"><small>Очко</small><b id="pt-b"></b><i>+</i></button>
+  </div>
+  <div class="tools"><button type="button" id="undo" disabled>↶ Отменить</button><button type="button" id="fix" aria-expanded="false" aria-controls="fixbox">Исправить</button></div>
+  <div class="fixbox" id="fixbox" hidden>
+    <p>Если ошиблись: поправьте геймы вручную или сбросьте очки текущего гейма (когда время матча вышло — незавершённый гейм не считается).</p>
+    <div class="fixrow"><span id="fx-a"></span><button type="button" data-d="-1" data-s="a" aria-label="Минус гейм">−</button><output id="fga">0</output><button type="button" data-d="1" data-s="a" aria-label="Плюс гейм">+</button></div>
+    <div class="fixrow"><span id="fx-b"></span><button type="button" data-d="-1" data-s="b" aria-label="Минус гейм">−</button><output id="fgb">0</output><button type="button" data-d="1" data-s="b" aria-label="Плюс гейм">+</button></div>
+    <div class="tools" style="margin:0"><button type="button" id="reset-pts">Сбросить очки</button><button type="button" id="clear">Очистить матч</button></div>
+  </div>
   <div class="status" id="status" aria-live="polite"></div>
-  <p class="rule">Только завершённые геймы. Незавершённый гейм не пишется.</p>
-  <button class="clear" id="clear" type="button">Очистить счёт матча</button>
+  <p class="rule">В таблицу идут только геймы. Очки внутри гейма видны только на этом телефоне.</p>
 </section>
 
 <script>
@@ -165,19 +218,70 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
       return '<button type="button" data-b="' + k + '" aria-pressed="' + (k === block) + '">Блок ' + k + '<small>' + n + ' из ' + all + '</small></button>'; }).join('');
     $('#courts').innerHTML = ms.filter(r => r.blok === block).sort((p, q) => p.kort - q.kort).map(r => {
       const done = r.ga !== '' && r.gb !== '';
-      return '<button type="button" class="court' + (done ? ' done' : '') + '" data-row="' + r.row + '"><span class="k">Корт<b>' + r.kort + '</b></span><span class="m">' + r.match + '<small>' + vuz(r.a) + ' — ' + vuz(r.b) + (r.sudya ? ' · ' + r.sudya : '') + '</small></span><span class="s">' + (done ? r.ga + ':' + r.gb : '—') + '</span></button>';
+      return '<button type="button" class="court' + (done ? ' done' : '') + '" data-row="' + r.row + '"><span class="k">Корт<b>' + r.kort + '</b></span><span class="m">' + r.match + '<small>' + vuz(r.a) + ' — ' + vuz(r.b) + (r.sudya ? ' · ' + r.sudya : '') + '</small></span><span class="s">' + (done ? r.ga + ':' + r.gb : '—') + livePts(r) + '</span></button>';
     }).join('');
   }
 
+  function livePts(r) { let p = {}; try { p = JSON.parse(store.get('liga-pts-' + r.row + '-' + r.data) || '{}'); } catch (e) {} if (!p.pa && !p.pb) return ''; const l = (m, o) => m >= 3 && o >= 3 ? (m > o ? 'AD' : '40') : ['0','15','30','40'][Math.min(m, 3)]; return '<small>' + l(+p.pa||0, +p.pb||0) + ':' + l(+p.pb||0, +p.pa||0) + '</small>'; }
+  // ===== Счёт матча: очки внутри гейма + геймы (DT 04.12) =====
+  const PT = ['0', '15', '30', '40'];
+  let st = { ga: 0, gb: 0, pa: 0, pb: 0 }, hist = [], single = false;
+  const ptsKey = () => 'liga-pts-' + cur.row + '-' + cur.data;
   function openMatch(row) {
     cur = rows.find(r => r.row === row); if (!cur) return;
+    single = /одиноч/i.test(cur.match);
     $('#sc-where').textContent = 'Блок ' + cur.blok + ' · корт ' + cur.kort;
     $('#sc-match').textContent = cur.match;
-    $('#sc-a').textContent = vuz(cur.a); $('#sc-b').textContent = vuz(cur.b);
-    $('#ga').value = $('#ga').textContent = cur.ga === '' ? 0 : cur.ga;
-    $('#gb').value = $('#gb').textContent = cur.gb === '' ? 0 : cur.gb;
+    const A = vuz(cur.a), B = vuz(cur.b);
+    ['#sc-a', '#pt-a', '#fx-a'].forEach(s => $(s).textContent = A);
+    ['#sc-b', '#pt-b', '#fx-b'].forEach(s => $(s).textContent = B);
+    let p = {}; try { p = JSON.parse(store.get(ptsKey()) || '{}'); } catch (e) {}
+    st = { ga: cur.ga === '' ? 0 : +cur.ga, gb: cur.gb === '' ? 0 : +cur.gb, pa: +p.pa || 0, pb: +p.pb || 0 };
+    hist = []; $('#fixbox').hidden = true; $('#fix').setAttribute('aria-expanded', 'false');
+    draw();
     setStatus(cur.ga === '' ? 'Счёт ещё не вносили' : 'Сохранено' + (cur.sudya ? ' · ' + cur.sudya : ''), cur.ga === '' ? '' : 'ok');
     show('score'); scrollTo(0, 0);
+  }
+  function label(me, other) {
+    if (me >= 3 && other >= 3) return me > other ? 'AD' : '40';
+    return PT[Math.min(me, 3)];
+  }
+  function draw() {
+    $('#ga').textContent = $('#fga').textContent = st.ga;
+    $('#gb').textContent = $('#fgb').textContent = st.gb;
+    $('#pa').textContent = label(st.pa, st.pb); $('#pb').textContent = label(st.pb, st.pa);
+    $('#pa').classList.toggle('lead', st.pa > st.pb); $('#pb').classList.toggle('lead', st.pb > st.pa);
+    const deuce = st.pa >= 3 && st.pb >= 3;
+    $('#prule').innerHTML = gameMsg && !st.pa && !st.pb ? gameMsg : deuce
+      ? (single ? (st.pa === st.pb ? '<b>Ровно</b> больше-меньше' : '<b>Больше</b> ' + (st.pa > st.pb ? vuz(cur.a) : vuz(cur.b))) : '<b>Решающее очко</b>')
+      : (single ? 'Одиночка · при 40:40 больше-меньше' : 'Пара · при 40:40 решающее очко');
+    $('#undo').disabled = !hist.length;
+    store.set(ptsKey(), st.pa || st.pb ? JSON.stringify({ pa: st.pa, pb: st.pb }) : null);
+  }
+  function push() { hist.push(Object.assign({}, st)); if (hist.length > 80) hist.shift(); }
+  function point(s) {
+    const o = s === 'a' ? 'b' : 'a';
+    push();
+    let me = st['p' + s] + 1, ot = st['p' + o];
+    const won = single ? (me >= 4 && me - ot >= 2) : me >= 4;
+    if (won) {
+      if (st['g' + s] >= 40) { hist.pop(); return; }
+      st['g' + s]++; st.pa = st.pb = 0;
+      toast(s === 'a' ? vuz(cur.a) : vuz(cur.b), st.ga + ':' + st.gb);
+      const r = $('#row-' + s); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+      if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+      draw(); queueSave(false);
+    } else {
+      if (single && me > 3 && me === ot) { me = 3; ot = 3; }
+      st['p' + s] = me; st['p' + o] = ot;
+      if (navigator.vibrate) navigator.vibrate(12);
+      draw();
+    }
+  }
+  let tt = null, gameMsg = '';
+  function toast(who, score) {
+    gameMsg = '<b>Гейм</b> ' + who + ' · ' + score; draw();
+    clearTimeout(tt); tt = setTimeout(() => { gameMsg = ''; if (!$('#v-score').hidden) draw(); }, 2200);
   }
   function setStatus(t, cls) { const s = $('#status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
 
@@ -185,25 +289,33 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
   function queueSave(clear) {
     clearTimeout(timer); setStatus('Сохраняю…');
     timer = setTimeout(async () => {
-      const my = ++seq, ga = clear ? '' : +$('#ga').textContent, gb = clear ? '' : +$('#gb').textContent;
+      const my = ++seq, ga = clear ? '' : st.ga, gb = clear ? '' : st.gb;
       try {
         const res = await call({ action: 'save', row: cur.row, key: cur.data + ' ' + cur.vremya + ' ' + cur.blok + '/' + cur.kort, ga, gb });
         if (my !== seq) return;
         if (!res.ok) return setStatus(res.error || 'Не сохранилось', 'bad');
         cur.ga = ga === '' ? '' : String(ga); cur.gb = gb === '' ? '' : String(gb); cur.sudya = res.name;
-        setStatus(clear ? 'Счёт очищен' : 'Сохранено ✓ ' + ga + ':' + gb, 'ok');
-      } catch (e) { if (my === seq) setStatus('Нет связи. Счёт не сохранён, нажмите + или − ещё раз.', 'bad'); }
+        setStatus(clear ? 'Счёт очищен' : 'Сохранено ✓ геймы ' + ga + ':' + gb, 'ok');
+      } catch (e) { if (my === seq) setStatus('Нет связи. Геймы не сохранены — нажмите «Исправить» и + ещё раз.', 'bad'); }
     }, 600);
   }
 
   document.addEventListener('click', e => {
+    const p = e.target.closest('[data-p]'); if (p) return point(p.dataset.p);
     const d = e.target.closest('[data-d]');
-    if (d) { const o = $('#g' + d.dataset.s); const v = Math.max(0, Math.min(40, +o.textContent + +d.dataset.d)); o.textContent = v; if (navigator.vibrate) navigator.vibrate(15); queueSave(false); return; }
+    if (d) { const k = 'g' + d.dataset.s, v = Math.max(0, Math.min(40, st[k] + +d.dataset.d)); if (v === st[k]) return; push(); st[k] = v; if (navigator.vibrate) navigator.vibrate(15); draw(); queueSave(false); return; }
     const c = e.target.closest('[data-row]'); if (c) return openMatch(+c.dataset.row);
     const t = e.target.closest('[data-b]'); if (t) { block = t.dataset.b; store.set('liga-block', block); renderList(); }
   });
-  $('#clear').addEventListener('click', () => { $('#ga').textContent = 0; $('#gb').textContent = 0; queueSave(true); });
-  $('#back').addEventListener('click', () => { show('list'); renderList(); refresh(); });
+  $('#undo').addEventListener('click', () => {
+    const prev = hist.pop(); if (!prev) return;
+    const gChanged = prev.ga !== st.ga || prev.gb !== st.gb;
+    st = prev; draw(); if (gChanged) queueSave(false);
+  });
+  $('#fix').addEventListener('click', () => { const b = $('#fixbox'); b.hidden = !b.hidden; $('#fix').setAttribute('aria-expanded', String(!b.hidden)); });
+  $('#reset-pts').addEventListener('click', () => { if (!st.pa && !st.pb) return; push(); st.pa = st.pb = 0; draw(); });
+  $('#clear').addEventListener('click', () => { push(); st = { ga: 0, gb: 0, pa: 0, pb: 0 }; draw(); queueSave(true); });
+  $('#back').addEventListener('click', () => { gameMsg = ''; show('list'); renderList(); refresh(); });
   $('#meet').addEventListener('change', e => { meetKey = e.target.value; store.set('liga-meet', meetKey); renderList(); });
   $('#go').addEventListener('click', login);
   $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
