@@ -588,7 +588,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-line:hover{background:#fff;color:var(--red)}
 .fb-brand .fb-motto{margin-top:18px;max-width:none;font:800 calc(clamp(26px,2.6vw,38px) * var(--ds))/1 var(--disp);text-transform:uppercase;color:#fff}
 .fb-motto em{font-style:normal;color:var(--red)}
-.fb-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr);gap:32px clamp(28px,4vw,56px);padding-block:clamp(28px,3.5vw,44px);border-bottom:1px solid #2c2c2c;align-items:start}
+.fb-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:32px clamp(28px,4vw,56px);padding-block:clamp(28px,3.5vw,44px);border-bottom:1px solid #2c2c2c;align-items:start}
 .fb-logo{display:block;width:min(100%,230px)}
 .fb-logo img{width:100%;height:auto}
 .fb-brand p{margin-top:12px;font-size:15px;color:#b9b4ac;max-width:32ch}
@@ -603,10 +603,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-tg small{display:block;font:600 calc(11px * var(--ds)) var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#b9b4ac}
 .fb-tg b{display:block;font:600 calc(16px * var(--ds)) var(--disp);margin:2px 0;overflow-wrap:anywhere}
 .fb-tg span{font-size:13px;color:#b9b4ac;line-height:1.35}
-.fb-map{display:block;aspect-ratio:2/1;overflow:hidden;border:2px solid #2c2c2c;background:#141414}
-.fb-map img{width:100%;height:100%;object-fit:cover;filter:invert(.9) hue-rotate(180deg) saturate(.7) brightness(.95);transition:transform .6s var(--ease)}
-.fb-map:hover img{transform:scale(1.04)}
-.fb-addr{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:14px}
+.fb-addr{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .fb-addr address{font-style:normal;font-size:15px;line-height:1.5;color:#e4e0d9}
 .fb-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:18px 26px;font-size:13px;color:#8c877f}
 .fb-bottom nav{display:flex;flex-wrap:wrap;gap:4px 22px}
@@ -789,7 +786,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
     </div>
     <div class="fb-place">
       <h3 class="fb-label">Площадка</h3>
-      <a class="fb-map" href="https://yandex.ru/maps/?pt=37.682306,55.804802&amp;z=16&amp;l=map" target="_blank" rel="noopener" aria-label="Открыть на Яндекс Картах"><img src="img/map-foot.webp" alt="Карта: Теннисная академия «Спартак» в Сокольниках" loading="lazy"></a>
       <div class="fb-addr"><address>Теннисная академия «Спартак»<br>Москва, парк «Сокольники», Майский просек, 7, стр. 7</address><a class="btn red" href="https://yandex.ru/maps/?rtext=~55.804802080991%2C37.682305840863&amp;rtt=auto" target="_blank" rel="noopener">Маршрут ↗</a></div>
     </div>
   </div>
