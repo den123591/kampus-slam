@@ -495,9 +495,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .partners{background:var(--red);color:#fff}
 .partners .sh{border-bottom-color:#fff}
 .partners .sh-t small{color:#fff;opacity:.85}
-.pr-nav{display:flex;gap:8px}
-.pr-nav button{width:48px;height:48px;border:1.5px solid #fff;background:transparent;color:#fff;font:700 20px/1 var(--disp);cursor:pointer;transition:background .25s,color .25s}
-.pr-nav button:hover{background:#fff;color:var(--red)}
 .pr-band{background:#fff;border-block:6px solid #0b0b0b}
 .pr-scroll{overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;outline:none}
 .pr-scroll::-webkit-scrollbar{display:none}
@@ -507,7 +504,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .pr-item img{height:64px;width:auto;pointer-events:none}
 .pr-item b{font:800 calc(22px * var(--ds)) var(--disp);text-transform:uppercase;white-space:nowrap}
 .pr-item:hover b{color:var(--red)}
-@media(max-width:600px){.pr-item{padding:18px 26px;gap:14px}.pr-item img{height:46px}.pr-nav button{width:42px;height:42px}}
+@media(max-width:600px){.pr-item{padding:18px 26px;gap:14px}.pr-item img{height:46px}}
 
 /* join */
 .join{grid-column:1/-1;order:-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 40px;padding-bottom:clamp(28px,4vw,44px);margin-bottom:clamp(8px,2vw,16px);border-bottom:1px solid var(--on-navy-line)}
@@ -743,7 +740,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   </section>
 
   <section class="partners sec" id="partners" aria-label="Партнёры">
-    <div class="wrap"><div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнёры лиги</h2></div><div class="pr-nav"><button type="button" class="pr-prev" aria-label="Назад">←</button><button type="button" class="pr-next" aria-label="Вперёд">→</button></div></div></div>
+    <div class="wrap"><div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнёры лиги</h2></div></div></div>
     <div class="pr-band"><div class="pr-scroll" id="pr-scroll" tabindex="0" aria-label="Партнёры лиги, листайте"><div class="pr-track"><div class="pr-set"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div></div></div></div>
   </section>
 </main>
@@ -1183,8 +1180,6 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   addEventListener('pointerup',function(){if(!drag)return;drag=false;sc.classList.remove('drag');go()});
   sc.addEventListener('click',function(e){if(moved>6){e.preventDefault();moved=0}},true);
   function step(dir){stop();var it=sc.querySelector('.pr-item');sc.scrollBy({left:dir*(it?it.offsetWidth:300),behavior:'smooth'});go(3500)}
-  document.querySelector('.pr-prev').addEventListener('click',function(){step(-1)});
-  document.querySelector('.pr-next').addEventListener('click',function(){step(1)});
   sc.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
   addEventListener('resize',function(){W=set.offsetWidth});
   addEventListener('load',measure);measure();requestAnimationFrame(tick);
