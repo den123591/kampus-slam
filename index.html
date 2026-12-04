@@ -445,13 +445,14 @@ html.pp-open{overflow:hidden}
 .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,3vw,40px);align-items:start}
 @media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
 .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;min-width:480px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 thead th{background:var(--navy);color:#fff;text-align:left;font:600 calc(12px * var(--ds)) var(--disp);letter-spacing:.12em;text-transform:uppercase;padding:13px 16px}
 td{padding:15px 16px;border-bottom:1px solid var(--line);color:var(--soft)}
 tbody tr:last-child td{border-bottom:0}
 tbody tr{transition:background-color .2s}
 tbody tr:hover{background:#f7f8fa}
 th:nth-child(n+3),td:nth-child(n+3){text-align:right;width:90px}
+@media(max-width:600px){th,td{padding-inline:10px}thead th{padding-inline:10px}th:nth-child(n+3),td:nth-child(n+3){width:64px}td.pos{width:34px}.uni{gap:8px;font-size:calc(15px * var(--ds))}.mk{flex-basis:26px;height:30px}}
 td.pos{width:50px;font:700 calc(18px * var(--ds)) var(--disp);color:var(--ink)}
 tr.po td.pos{box-shadow:inset 4px 0 0 var(--red)}
 .uni{display:flex;align-items:center;gap:12px;font:600 calc(17px * var(--ds)) var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
@@ -492,10 +493,10 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 
 
 /* partners v2 */
-.partners{background:var(--red);color:#fff}
+.partners{background:var(--red);color:#fff;padding-bottom:0}
 .partners .sh{border-bottom-color:#fff}
 .partners .sh-t small{color:#fff;opacity:.85}
-.pr-band{background:#fff;border-block:6px solid #0b0b0b}
+.pr-band{background:#fff;border-top:6px solid #0b0b0b}
 .pr-scroll{overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;outline:none}
 .pr-scroll::-webkit-scrollbar{display:none}
 .pr-scroll.drag{cursor:grabbing}
@@ -588,6 +589,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .fb-bottom a{color:#efe7d6;text-underline-offset:2px}
 .fb-bottom nav{display:flex;flex-wrap:wrap;gap:2px 20px;align-content:start}
 @media(max-width:760px){.fb-bottom{grid-template-columns:1fr}}
+@media(max-width:600px){.fb{padding-top:36px}.fb-links{display:grid;grid-template-columns:repeat(3,max-content);gap:2px 18px}.fb-links a{font-size:18px;line-height:1.5}.fb-hero{margin-top:22px}.fb-bottom{font-size:12px;margin-top:22px}.fb-bottom nav{gap:2px 16px}}
 </style>
 </head>
 <body>
@@ -716,8 +718,8 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
       <div id="standings">
         <div class="sh"><div class="sh-t"><small>Турнирная таблица</small><h2>Таблица</h2></div></div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>#</th><th>Вуз</th><th>И</th><th>В</th><th>Очки</th></tr></thead>
-          <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk">Ф</span>Финансовый университет</span></td><td>0</td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk">2</span>Вуз 2</span></td><td>0</td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk">3</span>Вуз 3</span></td><td>0</td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk">4</span>Вуз 4</span></td><td>0</td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk">5</span>Вуз 5</span></td><td>0</td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk">6</span>Вуз 6</span></td><td>0</td><td>0</td><td class="g">0</td></tr></tbody>
+          <thead><tr><th>#</th><th>Вуз</th><th>Игры</th><th>Очки</th></tr></thead>
+          <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk">Ф</span>Финансовый университет</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk">2</span>Вуз 2</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk">3</span>Вуз 3</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk">4</span>Вуз 4</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk">5</span>Вуз 5</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk">6</span>Вуз 6</span></td><td>0</td><td class="g">0</td></tr></tbody>
         </table></div>
         <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко.</p>
       </div>
@@ -846,7 +848,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   function renderTable(rows) {
     $('#standings tbody').innerHTML = rows.map((r, i) => {
       const name = names[r.v] || r.v, mk = names[r.v] ? name.trim()[0].toUpperCase() : (r.v.match(/\d+/) || [i + 1])[0];
-      return '<tr' + (i < 4 ? ' class="po"' : '') + '><td class="pos">' + (i + 1) + '</td><td><span class="uni"><span class="mk">' + esc(mk) + '</span>' + esc(name) + '</span></td><td>' + r.i + '</td><td>' + r.w + '</td><td class="g">' + r.pts + '</td></tr>';
+      return '<tr' + (i < 4 ? ' class="po"' : '') + '><td class="pos">' + (i + 1) + '</td><td><span class="uni"><span class="mk">' + esc(mk) + '</span>' + esc(name) + '</span></td><td>' + r.i + '</td><td class="g">' + r.pts + '</td></tr>';
     }).join('');
   }
   const pick = (r, ...keys) => { for (const k of keys) for (const h in r) if (h.startsWith(k)) return r[h]; return ''; };
@@ -1161,12 +1163,12 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 (function(){
   var sc=document.getElementById('pr-scroll');if(!sc)return;
   var set=sc.querySelector('.pr-set'),W=0,pos=0,paused=false,timer=0,last=0;
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=reduce?0:40;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=reduce?20:40;
   function measure(){W=set.offsetWidth;if(!pos){pos=W;sc.scrollLeft=pos}}
-  function wrap(){if(!W)return;if(sc.scrollLeft>=2*W){sc.scrollLeft-=W}else if(sc.scrollLeft<W*0.5){sc.scrollLeft+=W}pos=sc.scrollLeft}
+  function wrap(){if(!W)return;if(sc.scrollLeft>=2*W){sc.scrollLeft-=W}else if(sc.scrollLeft<W*0.5){sc.scrollLeft+=W}}
   function stop(){paused=true;clearTimeout(timer)}
-  function go(d){clearTimeout(timer);timer=setTimeout(function(){pos=sc.scrollLeft;paused=false},d||2500)}
-  function tick(t){var dt=last?Math.min(t-last,64)/1000:0;last=t;if(!paused&&speed&&W){pos+=speed*dt;sc.scrollLeft=pos;wrap()}requestAnimationFrame(tick)}
+  function go(d){clearTimeout(timer);timer=setTimeout(function(){pos=sc.scrollLeft;last=0;paused=false},d||2500)}
+  function tick(t){var dt=last?Math.min(t-last,64)/1000:0;last=t;if(!paused&&speed&&W){pos+=speed*dt;if(pos>=2*W)pos-=W;sc.scrollLeft=pos}requestAnimationFrame(tick)}
   sc.addEventListener('scroll',function(){if(paused)wrap()},{passive:true});
   sc.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')stop()});
   sc.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&!drag)go(800)});
