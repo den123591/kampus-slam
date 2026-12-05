@@ -150,8 +150,8 @@ tr.po .pos{color:var(--red)}
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  /* как на сайте (DT 04.12): Вуз 1…6 → вузы; название с листа «Вузы» Google Таблицы главнее */
-  const VUZ = { 'Вуз 1': ['Губкинский университет', '../img/vuz-gubkin.webp'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.webp'], 'Вуз 3': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp'], 'Вуз 5': ['Финансовый университет', '../img/vuz-finu.webp'], 'Вуз 6': ['Вуз определяется', ''] };
+  /* как на сайте (DT 05.12: Финансовый и Бауманка не играют в 1 туре): Вуз 1…6 → вузы; название с листа «Вузы» Google Таблицы главнее */
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', ''], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.webp'] };
   const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
   let names = {};
@@ -172,6 +172,7 @@ tr.po .pos{color:var(--red)}
   const human = d => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1];
   const addMin = (t, m) => { const x = (+t.slice(0, 2)) * 60 + +t.slice(3) + m; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
 
+  const srt = v => { const n = vName(v); return /определя/i.test(n) ? 'яяя' : n; };
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
   const vLogo = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]); return own ? '' : (VUZ[v] || [])[1] || ''; };
   const mark = (v, cls = 'mk') => { const l = vLogo(v); return '<span class="' + cls + '">' + (l ? '<img src="' + l + '" alt="">' : '?') + '</span>'; };
@@ -241,10 +242,10 @@ tr.po .pos{color:var(--red)}
       if (!shown(x)) return;
       [[x.a, x.ga, x.gb], [x.b, x.gb, x.ga]].forEach(([v, my, th]) => { const s = st[v] || (st[v] = { v, i: 0, w: 0, l: 0 }); s.i++; s.w += my; s.l += th; });
     });
-    const order = Object.values(st).sort((p, q) => q.w - p.w || (q.w - q.l) - (p.w - p.l) || p.v.localeCompare(q.v));
+    const order = Object.values(st).sort((p, q) => q.w - p.w || (q.w - q.l) - (p.w - p.l) || srt(p.v).localeCompare(srt(q.v), 'ru'));
     const anyPlayed = order.some(s => s.i);
     const rows = order.map((s, i) => '<tr class="' + (i < 4 && anyPlayed ? 'po' : '') + '"><td class="pos">' + (anyPlayed ? i + 1 : '—') + '</td><td>' + uni(s.v) + '</td><td class="c">' + s.i + ' / 5</td><td class="c big">' + s.w + '</td><td class="c">' + s.l + '</td><td class="c">' + (s.w - s.l > 0 ? '+' : '') + (s.w - s.l) + '</td></tr>').join('');
-    const vs = ['Вуз 1', 'Вуз 2', 'Вуз 3', 'Вуз 4', 'Вуз 5', 'Вуз 6'];
+    const vs = order.map(x => x.v).slice().sort((p, q) => srt(p).localeCompare(srt(q), 'ru'));
     const cr = '<table class="cross"><thead><tr><th></th>' + vs.map((v, i) => '<th>' + mark(v) + '</th>').join('') + '</tr></thead><tbody>' + vs.map(r => '<tr><td class="row">' + uni(r) + '</td>' + vs.map(c => {
       if (r === c) return '<td class="self"></td>';
       const z = cross[r + '|' + c]; if (!z) return '<td></td>';
