@@ -83,7 +83,11 @@ tr.go{cursor:pointer}
 @media (hover:hover){tr.go:hover td{background:#f1e4cf}}
 
 /* турнирная таблица + шахматка */
-.two{display:grid;grid-template-columns:1fr 1.25fr;gap:7mm;align-items:start}
+.two{display:grid;grid-template-columns:86mm minmax(0,1fr);gap:7mm;align-items:start}
+.cross{table-layout:fixed}
+.cross th:first-child{width:50mm}
+.cross td.row{white-space:normal!important}
+.sheet.table .two>div:first-child th{white-space:normal;line-height:1.2}
 .pos{font:800 5mm var(--disp);width:12mm;text-align:center}
 .sheet.table .two>div:first-child td{padding:3.2mm 2mm}
 tr.po .pos{color:var(--red)}
@@ -95,11 +99,12 @@ tr.po .pos{color:var(--red)}
 .cross td{text-align:center;padding:1mm;height:16mm;border:.3mm solid var(--thin);font-size:2.7mm;color:var(--soft);line-height:1.2}
 .cross td.row{text-align:left;font:600 3mm var(--disp);color:var(--ink);white-space:nowrap}
 .cross td.row .uni{font-size:3mm}
-.cross td.self{background:repeating-linear-gradient(135deg,var(--ink) 0 1.2mm,#2c2c2c 1.2mm 2.4mm)!important}
+.cross td.self{background:var(--ink)!important;color:#e9dcc6;font-size:2.5mm}
+.cross td.self b{color:#fff;font:700 2.05mm/1.15 var(--disp);text-transform:uppercase;letter-spacing:0;margin-bottom:.8mm}
 .cross td b{display:block;font:800 4mm var(--disp);color:var(--ink)}
 .cross td.w b{color:var(--red)}
 .cross tbody tr:nth-child(even) td{background:none}
-.cross tbody tr:nth-child(even) td.self{background:repeating-linear-gradient(135deg,var(--ink) 0 1.2mm,#2c2c2c 1.2mm 2.4mm)!important}
+.cross tbody tr:nth-child(even) td.self{background:var(--ink)!important}
 
 /* протокол встречи */
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6mm;margin:3mm 0 3mm;padding:2.2mm 6mm;background:var(--beige);border:.4mm solid var(--line)}
@@ -263,20 +268,22 @@ tr.po .pos{color:var(--red)}
       if (!shown(x)) return;
       [[x.a, x.ga, x.gb], [x.b, x.gb, x.ga]].forEach(([v, my, th]) => { const s = st[v] || (st[v] = { v, i: 0, w: 0, l: 0 }); s.i++; s.w += my; s.l += th; });
     });
-    const order = Object.values(st).sort((p, q) => q.w - p.w || (q.w - q.l) - (p.w - p.l) || srt(p.v).localeCompare(srt(q.v), 'ru'));
+    const order = Object.values(st).sort((p, q) => q.w - p.w || srt(p.v).localeCompare(srt(q.v), 'ru'));
     const anyPlayed = order.some(s => s.i);
-    const rows = order.map((s, i) => '<tr class="' + (i < 4 && anyPlayed ? 'po' : '') + '"><td class="pos">' + (anyPlayed ? i + 1 : '—') + '</td><td>' + uni(s.v) + '</td><td class="c">' + s.i + ' / 5</td><td class="c big">' + s.w + '</td><td class="c">' + s.l + '</td><td class="c">' + (s.w - s.l > 0 ? '+' : '') + (s.w - s.l) + '</td></tr>').join('');
+    const rows = order.map((s, i) => '<tr class="' + (i < 4 && anyPlayed ? 'po' : '') + '"><td class="pos">' + (anyPlayed ? i + 1 : '—') + '</td><td>' + uni(s.v) + '</td><td class="c">' + s.i + '</td><td class="c big">' + s.w + '</td></tr>').join('');
+    const tours = [...new Set(meets.map(x => x.t))].filter(t => /^\d+$/.test(t));
     const vs = order.map(x => x.v).slice().sort((p, q) => srt(p).localeCompare(srt(q), 'ru'));
     const cr = '<table class="cross"><thead><tr><th></th>' + vs.map((v, i) => '<th>' + mark(v) + '</th>').join('') + '</tr></thead><tbody>' + vs.map(r => '<tr><td class="row">' + uni(r) + '</td>' + vs.map(c => {
-      if (r === c) return '<td class="self"></td>';
+      /* DT 05.12: в чёрной клетке — тренировочные дни вуза (туры, где он не играет; корт 5) */
+      if (r === c) { const off = tours.filter(t => !meets.some(x => x.t === t && (x.a === r || x.b === r))); return '<td class="self"><b>Тренировочный день</b>' + (off.length ? 'тур' + (off.length > 1 ? 'ы ' : ' ') + off.join(', ') : '') + '</td>'; }
       const z = cross[r + '|' + c]; if (!z) return '<td></td>';
       const [x, my, th] = z;
       return shown(x) ? '<td class="' + (my > th ? 'w' : '') + '"><b>' + my + ':' + th + '</b>' + esc(x.tl) + '</td>' : '<td><b class="tr">' + esc(x.tl) + '</b>' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '</td>';
     }).join('') + '</tr>').join('') + '</tbody></table>';
     return '<section class="sheet table">' +
       head('Студенческая теннисная лига · сезон 2027', 'Турнирная таблица', 'Считается сама по геймам из протоколов встреч. После 8 тура четыре лучших вуза выходят в плей-офф.', '<b>Финал</b>12 июня 2027') +
-      '<div class="two"><div><h2>Места</h2><table><thead><tr><th class="c">Место</th><th>Вуз</th><th class="c">Встреч</th><th class="c">Геймы +</th><th class="c">Геймы −</th><th class="c">Разница</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p class="legend"><i></i>Места 1–4 — плей-офф: полуфиналы 1–4 и 2–3, финал 12.06.2027.<br>Место определяет сумма выигранных геймов за 5 встреч; при равенстве — жребий.</p></div>' +
+      '<div class="two"><div><h2>Места</h2><table><thead><tr><th class="c">Место</th><th>Вуз</th><th class="c">Игры</th><th class="c">Очки<br>(геймы)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="legend"><i></i>Места 1–4 — плей-офф: полуфиналы 1–4 и 2–3, финал 12.06.2027.<br>Очки — сумма выигранных геймов за 5 встреч; при равенстве — жребий.<br>Тренировочный день — вуз не играет, тренируется на корте № 5.</p></div>' +
       '<div><h2>Шахматка <small>счёт со стороны вуза в строке · тур и дата</small></h2>' + cr + '</div></div>' +
       foot('Студенческая теннисная лига · регулярный сезон 2027') + '</section>';
   }
