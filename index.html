@@ -512,8 +512,11 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .sched-team{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0}
 .sched-mark{flex:none;width:32px;height:32px;padding:2px;display:grid;place-items:center;background:#fff9ef;color:#514b44;border-radius:50%;font-size:17px}
 .sched-mark img{width:100%;height:100%;object-fit:contain}
-.vs.match-pair{display:grid;grid-template-columns:minmax(0,1fr) 4.5ch minmax(0,1fr);gap:8px;max-width:780px}
-.match-pair .sched-team{overflow-wrap:anywhere}
+.vs.match-pair,.vs.training-teams{display:grid;grid-template-columns:minmax(0,1fr) 4.5ch minmax(0,1fr);gap:8px;max-width:780px}
+.vs .sched-team{overflow-wrap:anywhere}
+.training-teams>.lbl{grid-column:1/-1;justify-self:start}
+.training-teams>.sched-team:nth-of-type(even){grid-column:1}
+.training-teams>.sched-team:nth-of-type(odd){grid-column:3}
 .match-pair>:is(i,.sc){justify-self:center;white-space:nowrap}
 .slotline .match-pair .sc{margin:0}
 .match-pair .live{grid-column:1/-1;justify-self:start}
@@ -523,13 +526,13 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   #sched .date{grid-column:1}
   #sched .r-kick{grid-column:2;align-self:center;flex-wrap:wrap;margin:0}
   #sched .slotline{grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:4px}
-  #sched .match-pair .sched-team{display:grid;align-content:start;gap:5px}
-  #sched .match-pair{align-items:start;gap:6px}
+  #sched :is(.match-pair,.training-teams) .sched-team{display:grid;align-content:start;gap:5px}
+  #sched :is(.match-pair,.training-teams){align-items:start;gap:6px}
   #sched .match-pair>:is(i,.sc){align-self:start;margin-top:5px}
-  #sched .train .vs{align-items:flex-start;flex-direction:column}
 }
 .vs i{font-style:normal;font-size:11px;letter-spacing:.12em;padding:3px 6px;background:var(--navy);color:#fff}
-.slotline.train .vs{font-size:15px;color:var(--soft)}
+.slotline.train .vs{color:var(--soft)}
+.slotline.train .sched-team{font-size:15px}
 .lbl{font:600 calc(11px * var(--ds)) var(--disp);letter-spacing:.1em;padding:3px 7px;background:#e3f0e6;color:#2b6a3c}
 .slotline.res .lbl{background:var(--bg);color:var(--quiet)}
 .slotline.res .vs{font-size:14px;color:var(--quiet);text-transform:none;font-family:inherit;font-weight:400;letter-spacing:0}
@@ -909,7 +912,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
       let lines = g.map(([tm, m, sc, live]) => /Резерв/.test(m)
         ? '<div class="slotline res"><time>' + tm + '</time><div class="vs"><span class="lbl">Резерв</span>слот для переноса встреч</div></div>'
         : '<div class="slotline"><time>' + esc(tm) + '</time><div class="vs' + (m.includes(' — ') ? ' match-pair' : '') + '">' + vs(m, sc) + (live ? '<span class="live">Live</span>' : '') + '</div></div>').join('');
-      if (rest.length) lines += '<div class="slotline train"><time>15–22</time><div class="vs"><span class="lbl">Тренировка · корт 5</span>' + rest.join(' ') + '</div></div>';
+      if (rest.length) lines += '<div class="slotline train"><time>15–22</time><div class="vs training-teams"><span class="lbl">Тренировка · корт 5</span>' + rest.join(' ') + '</div></div>';
       if (fin) lines += '<div class="slotline res"><time></time><div class="vs">Полуфиналы 1–4 и 2–3 раньше, даты сообщим</div></div>';
       return '<div class="row' + (next ? ' next' : '') + (fin ? ' final' : '') + '"><div class="date"><b>' + +d.slice(8) + '</b><small>' + MON[+d.slice(5, 7) - 1] + '</small></div><div><div class="r-kick">' + esc(t) + ' · ' + DOW[dow(d)] + (next ? '<em>Ближайший</em>' : '') + '</div>' + lines + '</div></div>';
     }).join('');
