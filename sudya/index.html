@@ -211,7 +211,7 @@ body>*{max-width:560px;margin-inline:auto}
       meetKey = next ? meetOf(next) : '';
     }
     $('#meet').innerHTML = meets.map((m, i) => '<option value="' + meetOf(m) + '"' + (meetOf(m) === meetKey ? ' selected' : '') + '>' +
-      (m.d === today ? 'Сегодня · ' : '') + 'Встреча ' + (i + 1) + ' · ' + (/^\d+$/.test(m.tur) ? 'Тур ' + m.tur : m.tur) + ' · ' + +m.d.slice(8) + ' ' + MON[+m.d.slice(5, 7) - 1] + ' · ' + m.vremya + ' · ' + vuz(m.a) + ' — ' + vuz(m.b) + '</option>').join('');
+      (m.d === today ? 'Сегодня · ' : '') + (/^\d+$/.test(m.tur) ? 'Тур ' + m.tur : m.tur) + ' · Встреча ' + (m.vremya < '17:00' ? 1 : 2) + ' · ' + +m.d.slice(8) + ' ' + MON[+m.d.slice(5, 7) - 1] + ' · ' + m.vremya + ' · ' + vuz(m.a) + ' — ' + vuz(m.b) + '</option>').join('');
     renderList();
   }
   function renderList() {

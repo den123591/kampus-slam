@@ -66,6 +66,16 @@ tbody tr:nth-child(even) td{background:var(--beige-2)}
 .stat.live{color:var(--red)}
 .stat.done{color:var(--ink)}
 tr.extra td{background:var(--beige)!important;color:var(--soft);font-weight:500}
+.cal tbody tr:nth-child(even) td{background:none}
+.cal tbody.tg:nth-of-type(even) td{background:var(--beige-2)}
+.cal tbody.tg tr:first-child td{border-top:.7mm solid var(--ink)}
+.cal td{padding:.75mm 2mm}
+.tourc{width:44mm;background:var(--ink)!important;color:#fff;padding:0 3mm!important;white-space:nowrap}
+.tourc .tn{display:inline-block;vertical-align:middle;min-width:11mm;font:800 9mm/1 var(--disp);color:var(--red)}
+.tourc .tt{display:inline-block;vertical-align:middle;font:600 3.2mm/1.2 var(--disp)}
+.tourc .tt small{display:block;font:800 4.6mm/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:#fff;margin-bottom:.6mm}
+.vn{font:700 3.4mm var(--disp);white-space:nowrap;width:22mm}
+.cross td b.tr{font:700 3mm var(--disp);color:var(--ink)}
 tr.extra .num{color:var(--soft)}
 tr.fin td{background:var(--ink)!important;color:#fff;font-weight:700}
 tr.fin .num{color:var(--red)}
@@ -139,7 +149,7 @@ tr.po .pos{color:var(--red)}
   <select id="pick" aria-label="Протокол встречи"></select>
   <button type="button" class="pr" id="print-main">Печать: таблица</button>
   <button type="button" id="print-one">Печать: протокол</button>
-  <button type="button" id="print-all">Все 15 протоколов</button>
+  <button type="button" id="print-all">Все протоколы</button>
 </div>
 
 <main id="doc"></main>
@@ -200,7 +210,7 @@ tr.po .pos{color:var(--red)}
     meets = [...map.values()].sort((p, q) => (p.d + p.time).localeCompare(q.d + q.time));
     const now = nowMsk(); liveDay = false;
     meets.forEach((x, i) => {
-      x.no = i + 1;
+      x.no = i + 1; x.vn = x.time < '17:00' ? 1 : 2; x.tl = /^\d+$/.test(x.t) ? 'Тур ' + x.t : x.t;
       const start = x.d + 'T' + x.time, end = new Date(Date.parse(start + ':00Z') + 3.5 * 3600e3).toISOString().slice(0, 16);
       x.started = now >= start; x.live = x.started && now <= end; x.over = now > end;
       x.done = x.n === x.rows.length && x.n > 0;
@@ -220,16 +230,27 @@ tr.po .pos{color:var(--red)}
   const status = x => !x.started ? '<td class="stat"></td>' : x.live ? '<td class="stat live">● Идёт</td>' : x.done ? '<td class="stat done">Завершена</td>' : '<td class="stat">' + (x.n ? 'Матчей ' + x.n + ' из ' + x.rows.length : '') + '</td>';
 
   function sheetMain() {
-    let rows = meets.map(x => '<tr class="go" data-no="' + x.no + '"><td class="num">' + x.no + '</td><td class="tur">' + (/^\d+$/.test(x.t) ? 'Тур ' + x.t : esc(x.t)) + '</td><td class="dt"><b>' + human(x.d) + '</b><small>' + dow(x.d) + '</small></td><td class="dt"><b>' + x.time + '–' + addMin(x.time, 210) + '</b></td><td>' + uni(x.a) + '</td><td class="score">' + scoreBox(x) + '</td><td>' + uni(x.b, 'b') + '</td>' + status(x) + '</tr>').join('');
-    rows += extras.map(e => {
-      const fin = /финал/i.test(e.t + e.note);
-      return '<tr class="' + (fin ? 'fin' : 'extra') + '"><td class="num">' + (fin ? '★' : '—') + '</td><td class="tur">' + (/^\d+$/.test(e.t) ? 'Тур ' + e.t : esc(e.t)) + '</td><td class="dt"><b>' + human(e.d) + '</b><small>' + dow(e.d) + '</small></td><td class="dt"><b>' + e.time + '–' + (fin ? '22:00' : addMin(e.time, 210)) + '</b></td><td colspan="4">' + (fin ? 'Финал за переходящий кубок. Полуфиналы: 1-е место — 4-е, 2-е — 3-е' : esc(/резерв/i.test(e.note) ? 'Резерв для переноса встреч' : e.note)) + '</td></tr>';
+    /* DT 05.12: в каждом туре «Встреча 1» (15:00) и «Встреча 2» (18:30), туры — крупно */
+    const groups = new Map();
+    meets.forEach(x => { if (!groups.has(x.d)) groups.set(x.d, { d: x.d, t: x.t, items: [] }); groups.get(x.d).items.push(x); });
+    extras.forEach(e => { if (!groups.has(e.d)) groups.set(e.d, { d: e.d, t: e.t, items: [] }); groups.get(e.d).items.push(e); });
+    const tcell = (g, n) => { const fin = /финал/i.test(g.t); return '<td class="tourc' + (fin ? ' fin' : '') + '" rowspan="' + n + '"><span class="tn">' + (fin ? '★' : esc(String(g.t).replace(/\D/g, '') || g.t)) + '</span><span class="tt"><small>' + (fin ? 'Финал' : 'Тур') + '</small>' + human(g.d) + ', ' + dow(g.d) + '</span></td>'; };
+    let rows = [...groups.values()].sort((p, q) => p.d.localeCompare(q.d)).map(g => {
+      g.items.sort((p, q) => p.time.localeCompare(q.time));
+      return '<tbody class="tg">' + g.items.map((x, k) => {
+        const tc = k === 0 ? tcell(g, g.items.length) : '';
+        if (!x.a) {
+          const fin = /финал/i.test(x.t + x.note);
+          return '<tr class="' + (fin ? 'fin' : 'extra') + '">' + tc + '<td class="vn">' + (fin ? 'Финал' : 'Встреча 2') + '</td><td class="dt"><b>' + x.time + '–' + (fin ? '22:00' : addMin(x.time, 210)) + '</b></td><td colspan="4">' + (fin ? 'Финал за переходящий кубок. Полуфиналы: 1-е место — 4-е, 2-е — 3-е' : esc(/резерв/i.test(x.note) ? 'Резерв для переноса встреч' : x.note)) + '</td></tr>';
+        }
+        return '<tr class="go" data-no="' + x.no + '">' + tc + '<td class="vn">Встреча ' + x.vn + '</td><td class="dt"><b>' + x.time + '–' + addMin(x.time, 210) + '</b></td><td>' + uni(x.a) + '</td><td class="score">' + scoreBox(x) + '</td><td>' + uni(x.b, 'b') + '</td>' + status(x) + '</tr>';
+      }).join('') + '</tbody>';
     }).join('');
     const first = meets[0], last = meets[meets.length - 1];
     return '<section class="sheet main">' +
-      head('Студенческая теннисная лига · сезон 2027', 'Календарь встреч', 'Регулярный сезон: 6 вузов, 15 встреч, один круг. Встреча — 12 матчей на время, в счёт идут все выигранные геймы.', '<b>' + meets.length + '</b>встреч<br>' + (first ? human(first.d) + ' — ' + human(last.d) : '')) +
+      head('Студенческая теннисная лига · сезон 2027', 'Календарь встреч', '6 вузов · 8 туров по субботам · в каждом туре встреча 1 в 15:00 и встреча 2 в 18:30', '<b>8</b>туров · ' + meets.length + ' встреч<br>' + (first ? human(first.d) + ' — ' + human(last.d) : '')) +
       '<h2>Расписание <small>Встреча — 3 блока на 4 кортах, в каждом блоке 15 мин разминки и 55 мин игры</small></h2>' +
-      '<table><thead><tr><th>№</th><th>Тур</th><th>Дата</th><th>Время</th><th>Вуз</th><th class="c">Счёт геймов</th><th class="r">Вуз</th><th>Статус</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="cal"><thead><tr><th>Тур</th><th>Встреча</th><th>Время</th><th>Вуз</th><th class="c">Счёт геймов</th><th class="r">Вуз</th><th>Статус</th></tr></thead>' + rows + '</table>' +
       foot('Места в таблице — по сумме выигранных геймов, при равенстве — жребий (регламент)') + '</section>';
   }
 
@@ -250,13 +271,13 @@ tr.po .pos{color:var(--red)}
       if (r === c) return '<td class="self"></td>';
       const z = cross[r + '|' + c]; if (!z) return '<td></td>';
       const [x, my, th] = z;
-      return shown(x) ? '<td class="' + (my > th ? 'w' : '') + '"><b>' + my + ':' + th + '</b>№ ' + x.no + '</td>' : '<td>№ ' + x.no + '<br>' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '</td>';
+      return shown(x) ? '<td class="' + (my > th ? 'w' : '') + '"><b>' + my + ':' + th + '</b>' + esc(x.tl) + '</td>' : '<td><b class="tr">' + esc(x.tl) + '</b>' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '</td>';
     }).join('') + '</tr>').join('') + '</tbody></table>';
     return '<section class="sheet table">' +
       head('Студенческая теннисная лига · сезон 2027', 'Турнирная таблица', 'Считается сама по геймам из протоколов встреч. После 8 тура четыре лучших вуза выходят в плей-офф.', '<b>Финал</b>12 июня 2027') +
       '<div class="two"><div><h2>Места</h2><table><thead><tr><th class="c">Место</th><th>Вуз</th><th class="c">Встреч</th><th class="c">Геймы +</th><th class="c">Геймы −</th><th class="c">Разница</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="legend"><i></i>Места 1–4 — плей-офф: полуфиналы 1–4 и 2–3, финал 12.06.2027.<br>Место определяет сумма выигранных геймов за 5 встреч; при равенстве — жребий.</p></div>' +
-      '<div><h2>Шахматка <small>счёт со стороны вуза в строке · № встречи</small></h2>' + cr + '</div></div>' +
+      '<div><h2>Шахматка <small>счёт со стороны вуза в строке · тур и дата</small></h2>' + cr + '</div></div>' +
       foot('Студенческая теннисная лига · регулярный сезон 2027') + '</section>';
   }
 
@@ -270,7 +291,7 @@ tr.po .pos{color:var(--red)}
       body += '<tr><td class="kort">' + esc(r.kort) + '</td><td>' + esc(r.match) + '</td><td class="who"><span></span></td>' + g(r.ga, r.gb) + g(r.gb, r.ga) + '<td class="who"><span></span></td><td class="sud">' + esc(has ? r.sudya : '') + '</td></tr>';
     });
     return '<section class="sheet proto-sh' + (x.no === current ? ' cur' : '') + '" data-proto="' + x.no + '">' +
-      head('Протокол встречи · ' + (/^\d+$/.test(x.t) ? 'Тур ' + x.t : esc(x.t)), 'Встреча № ' + x.no, human(x.d) + ' 2027, ' + dow(x.d) + ' · ' + x.time + '–' + addMin(x.time, 210) + ' · 12 матчей на время, засчитываются только завершённые геймы', '<b>' + x.no + '</b>из ' + meets.length) +
+      head('Протокол встречи', esc(x.tl) + ' · Встреча ' + x.vn, human(x.d) + ' 2027, ' + dow(x.d) + ' · ' + x.time + '–' + addMin(x.time, 210) + ' · 12 матчей на время, засчитываются только завершённые геймы', '<b>' + esc(x.tl) + '</b>встреча ' + x.vn + ' из 2') +
       '<div class="vs"><div class="side">' + mark(x.a) + '<span>' + esc(vName(x.a)) + '</span></div><div class="tot"><b>' + (shown(x) ? x.ga + ' : ' + x.gb : '— : —') + '</b><small>сумма геймов</small></div><div class="side b"><span>' + esc(vName(x.b)) + '</span>' + mark(x.b) + '</div></div>' +
       '<table class="proto"><thead><tr><th class="c">Корт</th><th>Матч</th><th>Игроки · ' + esc(vName(x.a)) + '</th><th class="c">Геймы</th><th class="c">Геймы</th><th>Игроки · ' + esc(vName(x.b)) + '</th><th>Судья</th></tr></thead><tbody>' + body + '</tbody></table>' +
       '<div class="sign"><div>Главный судья</div><div>Капитан · ' + esc(vName(x.a)) + '</div><div>Капитан · ' + esc(vName(x.b)) + '</div></div>' +
@@ -281,7 +302,7 @@ tr.po .pos{color:var(--red)}
     const keep = window.scrollY;
     $('#doc').innerHTML = sheetMain() + sheetTable() + meets.map(sheetProto).join('');
     const sel = $('#pick');
-    sel.innerHTML = meets.map(x => '<option value="' + x.no + '"' + (x.no === current ? ' selected' : '') + '>Встреча № ' + x.no + ' · ' + human(x.d) + ' · ' + esc(vName(x.a)) + ' — ' + esc(vName(x.b)) + '</option>').join('');
+    sel.innerHTML = meets.map(x => '<option value="' + x.no + '"' + (x.no === current ? ' selected' : '') + '>' + esc(x.tl) + ' · Встреча ' + x.vn + ' · ' + human(x.d) + ' · ' + esc(vName(x.a)) + ' — ' + esc(vName(x.b)) + '</option>').join('');
     window.scrollTo(0, keep);
     const s = $('#st'); s.className = 'st' + (fromCopy ? '' : ' on');
     s.innerHTML = '<i></i>' + (fromCopy ? 'Копия таблицы' : 'Онлайн') + ' · ' + esc(updated);
