@@ -509,6 +509,25 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .slotline+.slotline{border-top:1px dashed var(--line)}
 .slotline time{font:600 calc(14px * var(--ds)) var(--disp);color:var(--soft)}
 .vs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 calc(17px * var(--ds))/1.2 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.sched-team{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+.sched-mark{flex:none;width:32px;height:32px;padding:2px;display:grid;place-items:center;background:#fff9ef;color:#514b44;border-radius:50%;font-size:17px}
+.sched-mark img{width:100%;height:100%;object-fit:contain}
+.vs.match-pair{display:grid;grid-template-columns:minmax(0,1fr) 4.5ch minmax(0,1fr);gap:8px;max-width:780px}
+.match-pair .sched-team{overflow-wrap:anywhere}
+.match-pair>:is(i,.sc){justify-self:center;white-space:nowrap}
+.slotline .match-pair .sc{margin:0}
+.match-pair .live{grid-column:1/-1;justify-self:start}
+@media(max-width:680px){
+  #sched .row{grid-template-columns:48px minmax(0,1fr);gap:0 12px;padding:14px}
+  #sched .row>div:last-child{display:contents}
+  #sched .date{grid-column:1}
+  #sched .r-kick{grid-column:2;align-self:center;flex-wrap:wrap;margin:0}
+  #sched .slotline{grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:4px}
+  #sched .match-pair .sched-team{display:grid;align-content:start;gap:5px}
+  #sched .match-pair{align-items:start;gap:6px}
+  #sched .match-pair>:is(i,.sc){align-self:start;margin-top:5px}
+  #sched .train .vs{align-items:flex-start;flex-direction:column}
+}
 .vs i{font-style:normal;font-size:11px;letter-spacing:.12em;padding:3px 6px;background:var(--navy);color:#fff}
 .slotline.train .vs{font-size:15px;color:var(--soft)}
 .lbl{font:600 calc(11px * var(--ds)) var(--disp);letter-spacing:.1em;padding:3px 7px;background:#e3f0e6;color:#2b6a3c}
@@ -850,6 +869,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   let names = {};
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   /* DT 05.12: в расписании названия вузов (номера как в TBL_VUZ ниже); неизвестный вуз пока «Вуз 6» */
+  const TBL_VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', ''], 'Вуз 6': ['Финансовый университет', 'img/vuz-finu.webp'] };
   const SCH_VUZ = { 'Вуз 1': 'МГТУ им. Баумана', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский университет', 'Вуз 4': 'РЭУ им. Плеханова', 'Вуз 5': 'Вуз 6', 'Вуз 6': 'Финансовый университет' };
   const nm = v => esc(String(v).replace(/Вуз \d+/g, k => (names[k] && !/^вуз\s*\d/i.test(names[k]) ? names[k] : SCH_VUZ[k] || k)));
   const DOW = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -873,17 +893,23 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 
   /* schedule */
   const sched = $('#sched');
+  function scheduleTeam(id) {
+    if (!TBL_VUZ[id]) return nm(id);
+    const logo = TBL_VUZ[id][1];
+    const mark = logo ? '<img src="' + logo + '" alt="" width="30" height="30" loading="lazy">' : '?';
+    return '<span class="sched-team"><span class="sched-mark" aria-hidden="true">' + mark + '</span><span>' + nm(id) + '</span></span>';
+  }
   function renderSched(m, animate) {
     const list = days.filter(x => m === 'all' || x[0].slice(5, 7) === m);
     sched.innerHTML = list.map(([d, t, g]) => {
       const fin = t === 'Финал', next = d === nextDay;
       const playing = new Set(g.flatMap(x => (x[1].match(/Вуз \d+/g) || [])));
-      const rest = fin ? [] : [1, 2, 3, 4, 5, 6].map(i => 'Вуз ' + i).filter(v => !playing.has(v)).map(nm);
-      const vs = (m, sc) => nm(m).split(' — ').join(sc ? ' <span class="sc">' + esc(sc) + '</span> ' : ' <i>vs</i> ');
+      const rest = fin ? [] : [1, 2, 3, 4, 5, 6].map(i => 'Вуз ' + i).filter(v => !playing.has(v)).map(scheduleTeam);
+      const vs = (m, sc) => m.split(' — ').map(scheduleTeam).join(sc ? ' <span class="sc">' + esc(sc) + '</span> ' : ' <i>vs</i> ');
       let lines = g.map(([tm, m, sc, live]) => /Резерв/.test(m)
         ? '<div class="slotline res"><time>' + tm + '</time><div class="vs"><span class="lbl">Резерв</span>слот для переноса встреч</div></div>'
-        : '<div class="slotline"><time>' + esc(tm) + '</time><div class="vs">' + vs(m, sc) + (live ? '<span class="live">Live</span>' : '') + '</div></div>').join('');
-      if (rest.length) lines += '<div class="slotline train"><time>15–22</time><div class="vs"><span class="lbl">Тренировка · корт 5</span>' + rest.join(', ') + '</div></div>';
+        : '<div class="slotline"><time>' + esc(tm) + '</time><div class="vs' + (m.includes(' — ') ? ' match-pair' : '') + '">' + vs(m, sc) + (live ? '<span class="live">Live</span>' : '') + '</div></div>').join('');
+      if (rest.length) lines += '<div class="slotline train"><time>15–22</time><div class="vs"><span class="lbl">Тренировка · корт 5</span>' + rest.join(' ') + '</div></div>';
       if (fin) lines += '<div class="slotline res"><time></time><div class="vs">Полуфиналы 1–4 и 2–3 раньше, даты сообщим</div></div>';
       return '<div class="row' + (next ? ' next' : '') + (fin ? ' final' : '') + '"><div class="date"><b>' + +d.slice(8) + '</b><small>' + MON[+d.slice(5, 7) - 1] + '</small></div><div><div class="r-kick">' + esc(t) + ' · ' + DOW[dow(d)] + (next ? '<em>Ближайший</em>' : '') + '</div>' + lines + '</div></div>';
     }).join('');
@@ -895,7 +921,6 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   /* онлайн-таблица: судьи вписывают геймы каждого матча в Google Таблицу (лист «Матчи»),
      сайт перечитывает её каждые 30 секунд. Запасной вариант — data/liga.json (копия, обновляет бот). */
   /* DT 04.12: в таблице 5 вузов + «Вуз определяется»; название из Google Таблицы (лист «Вузы») важнее */
-  const TBL_VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', ''], 'Вуз 6': ['Финансовый университет', 'img/vuz-finu.webp'] };
   /* DT 05.12: Финансовый и Бауманка не играют в 1 туре → они Вуз 6 и Вуз 1 (в 1 туре по регламенту отдыхают Вуз 1 и Вуз 6); при равенстве — по алфавиту, «Вуз определяется» последним */
   const tblName = v => { const n = (TBL_VUZ[v] || [v])[0]; return /определя/.test(n) ? 'яяя' : n; };
   function renderTable(rows) {
