@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol==="http:"&&/studenttennisleague\.ru$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Таблица встреч — Студенческая теннисная лига, сезон 2027</title>
+<link rel="icon" href="../img/favicon-stl.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<style>
+/* Официальная таблица встреч: листы А4 (альбомные) для печати и стенда.
+   Данные — та же Google Таблица, куда пишет пульт судьи (лист «Матчи»). */
+:root{--red:#e3262d;--ink:#111;--soft:#555;--line:#1a1a1a;--thin:#cfc6b6;--beige:#efe7d8;--beige-2:#f7f2e9;--paper:#fffdf8;--disp:'Rubik',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#1b1b1b;color:var(--ink);font:14px/1.35 var(--disp);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* панель (только на экране) */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(16px,calc(50% - 148mm));background:#000;color:#f2f0ec;border-bottom:3px solid var(--red)}
+.bar b{font:800 15px var(--disp);text-transform:uppercase;letter-spacing:.04em;margin-right:auto}
+.bar .st{font-size:12px;color:#bdb8b0}
+.bar .st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8c877f;margin-right:6px;vertical-align:1px}
+.bar .st.on i{background:#3fb950}
+.bar button,.bar select{height:38px;padding:0 14px;border-radius:4px;border:1.5px solid #3a3a3a;background:#161616;cursor:pointer;font-weight:600;font-size:13px}
+.bar button.pr{background:var(--red);border-color:var(--red);color:#fff}
+.bar button[aria-pressed="true"]{border-color:#f2f0ec}
+
+/* лист А4 альбомный */
+.sheet{width:297mm;height:210mm;margin:18px auto;background:var(--paper);padding:9mm 12mm 7mm 14mm;display:flex;flex-direction:column;box-shadow:0 6px 30px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5mm;background:var(--red)}
+.hd{display:flex;align-items:center;gap:6mm;padding-bottom:3mm;border-bottom:1.2mm solid var(--ink)}
+.hd img{height:17mm;width:auto}
+.hd .t{flex:1;min-width:0}
+.hd .kick{font:600 3.2mm var(--disp);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.hd h1{font:800 8.4mm/1 var(--disp);text-transform:uppercase;letter-spacing:.01em;margin-top:1.5mm}
+.hd .sub{font-size:3.4mm;color:var(--soft);margin-top:1.5mm}
+.hd .seal{text-align:right;font:600 3mm/1.35 var(--disp);color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.hd .seal b{display:block;font:800 6mm/1 var(--disp);color:var(--ink);letter-spacing:0}
+h2{font:800 4.4mm var(--disp);text-transform:uppercase;letter-spacing:.06em;margin:3.5mm 0 2mm;display:flex;align-items:baseline;gap:3mm}
+h2 small{font:500 3.1mm var(--disp);letter-spacing:.02em;text-transform:none;color:var(--soft)}
+.ft{margin-top:auto;padding-top:3mm;display:flex;justify-content:space-between;gap:6mm;font-size:2.8mm;color:var(--soft);border-top:.3mm solid var(--thin)}
+
+table{width:100%;border-collapse:collapse}
+th{font:700 2.7mm var(--disp);text-transform:uppercase;letter-spacing:.1em;text-align:left;padding:1.8mm 2mm;background:var(--ink);color:#fff;white-space:nowrap}
+td{padding:.9mm 2mm;border-bottom:.3mm solid var(--thin);vertical-align:middle}
+tbody tr:nth-child(even) td{background:var(--beige-2)}
+.c{text-align:center}.r{text-align:right}
+.num{font:800 4.4mm var(--disp);color:var(--red);width:12mm}
+.tur{font-weight:600;white-space:nowrap}
+.dt{white-space:nowrap}.dt b{font-weight:700}.dt small{color:var(--soft);margin-left:1.2mm}
+.uni{display:flex;align-items:center;gap:2.5mm;font-weight:600;font-size:3.6mm;line-height:1.15}
+.uni.b{justify-content:flex-end;text-align:right}
+.mk{flex:none;width:6.6mm;height:6.6mm;display:grid;place-items:center;border-radius:50%;background:#fff;border:.3mm solid var(--thin);overflow:hidden;font:800 3.4mm var(--disp);color:var(--soft)}
+.mk img{width:78%;height:78%;object-fit:contain}
+.tbd{color:var(--soft);font-style:italic;font-weight:500}
+.score{width:26mm;text-align:center}
+.score span{display:inline-block;min-width:20mm;padding:.8mm 2mm;border:.4mm solid var(--line);font:800 4.4mm/1 var(--disp);letter-spacing:.04em;background:#fff}
+.score span.empty{color:transparent;border-style:dashed;border-color:#b9ae9a}
+.score span.live{background:var(--red);border-color:var(--red);color:#fff}
+.score span.done{background:var(--ink);color:#fff}
+.stat{font:700 2.6mm var(--disp);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;color:var(--soft);width:24mm}
+.stat.live{color:var(--red)}
+.stat.done{color:var(--ink)}
+tr.extra td{background:var(--beige)!important;color:var(--soft);font-weight:500}
+.cal tbody tr:nth-child(even) td{background:none}
+.cal tbody.tg:nth-of-type(even) td{background:var(--beige-2)}
+.cal tbody.tg tr:first-child td{border-top:.7mm solid var(--ink)}
+.cal td{padding:.75mm 2mm}
+.tourc{width:44mm;background:var(--ink)!important;color:#fff;padding:0 3mm!important;white-space:nowrap}
+.tourc .tn{display:inline-block;vertical-align:middle;min-width:11mm;font:800 9mm/1 var(--disp);color:var(--red)}
+.tourc .tt{display:inline-block;vertical-align:middle;font:600 3.2mm/1.2 var(--disp)}
+.tourc .tt small{display:block;font:800 4.6mm/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:#fff;margin-bottom:.6mm}
+.vn{font:700 3.4mm var(--disp);white-space:nowrap;width:22mm}
+.cross td b.tr{font:700 3mm var(--disp);color:var(--ink)}
+tr.extra .num{color:var(--soft)}
+tr.fin td{background:var(--ink)!important;color:#fff;font-weight:700}
+tr.fin .num{color:var(--red)}
+tr.go{cursor:pointer}
+@media (hover:hover){tr.go:hover td{background:#f1e4cf}}
+
+/* турнирная таблица + шахматка */
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:7mm;align-items:start}
+.pos{font:800 5mm var(--disp);width:12mm;text-align:center}
+.sheet.table .two>div:first-child td{padding:3.2mm 2mm}
+tr.po .pos{color:var(--red)}
+.big{font:800 4.6mm var(--disp)}
+.legend{margin-top:2.5mm;font-size:2.9mm;color:var(--soft);line-height:1.45}
+.legend i{display:inline-block;width:3mm;height:3mm;background:var(--red);vertical-align:-.3mm;margin-right:1.5mm}
+.cross th{text-align:center;padding:1.5mm 1mm}
+.cross th .mk{margin:0 auto;width:7mm;height:7mm}
+.cross td{text-align:center;padding:1mm;height:16mm;border:.3mm solid var(--thin);font-size:2.7mm;color:var(--soft);line-height:1.2}
+.cross td.row{text-align:left;font:600 3mm var(--disp);color:var(--ink);white-space:nowrap}
+.cross td.row .uni{font-size:3mm}
+.cross td.self{background:repeating-linear-gradient(135deg,var(--ink) 0 1.2mm,#2c2c2c 1.2mm 2.4mm)!important}
+.cross td b{display:block;font:800 4mm var(--disp);color:var(--ink)}
+.cross td.w b{color:var(--red)}
+.cross tbody tr:nth-child(even) td{background:none}
+.cross tbody tr:nth-child(even) td.self{background:repeating-linear-gradient(135deg,var(--ink) 0 1.2mm,#2c2c2c 1.2mm 2.4mm)!important}
+
+/* протокол встречи */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6mm;margin:3mm 0 3mm;padding:2.2mm 6mm;background:var(--beige);border:.4mm solid var(--line)}
+.vs .side{display:flex;align-items:center;gap:4mm;font:800 5.4mm/1.1 var(--disp);text-transform:uppercase}
+.vs .side.b{justify-content:flex-end;text-align:right}
+.vs .side .mk{width:11mm;height:11mm}
+.vs .tot{text-align:center}
+.vs .tot b{display:block;font:800 10mm/1 var(--disp);letter-spacing:.02em}
+.vs .tot small{font:600 2.8mm var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.proto td{padding:.7mm 2mm}
+.proto .blk td{background:var(--ink)!important;color:#fff;font:700 2.8mm var(--disp);text-transform:uppercase;letter-spacing:.12em;padding:1.2mm 2mm}
+.proto .kort{font:800 4mm var(--disp);width:12mm;text-align:center}
+.proto .who{width:44mm;border-bottom:.3mm solid var(--thin)}
+.proto .who span{display:block;border-bottom:.25mm dotted #9b927f;height:4.6mm}
+.proto .g{width:15mm;text-align:center;font:800 4.2mm/1.1 var(--disp)}
+.proto .g span{display:inline-block;min-width:11mm;padding:.5mm 1mm;border:.35mm solid var(--line);background:#fff}
+.proto .g span.w{background:var(--red);border-color:var(--red);color:#fff}
+.proto .sud{font-size:2.8mm;color:var(--soft);width:22mm}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:7mm;font-size:2.8mm;color:var(--soft)}
+.sign div{border-top:.3mm solid var(--ink);padding-top:1.2mm}
+
+.note{max-width:297mm;margin:0 auto;padding:0 16px 30px;color:#8c877f;font-size:12px}
+
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff}
+  .bar,.note{display:none!important}
+  .sheet{margin:0;box-shadow:none;width:297mm;height:210mm;page-break-after:always;break-after:page}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  body.p-main .sheet.proto-sh{display:none}
+  body.p-one .sheet:not(.cur){display:none}
+  body.p-protos .sheet:not(.proto-sh){display:none}
+  tr.go{cursor:auto}
+}
+@media screen and (max-width:1150px){
+  .sheet{zoom:.72}
+}
+@media screen and (max-width:820px){
+  .sheet{zoom:.42}
+}
+</style>
+</head>
+<body class="p-main">
+<div class="bar">
+  <b>Таблица встреч · сезон 2027</b>
+  <span class="st" id="st"><i></i>Загрузка…</span>
+  <select id="pick" aria-label="Протокол встречи"></select>
+  <button type="button" class="pr" id="print-main">Печать: таблица</button>
+  <button type="button" id="print-one">Печать: протокол</button>
+  <button type="button" id="print-all">Все протоколы</button>
+</div>
+
+<main id="doc"></main>
+<p class="note">Счёт приходит сам из пульта судьи. В игровой день страница обновляется каждые 30 секунд, в другие дни — раз в 5 минут. Нажмите на встречу, чтобы открыть её протокол.</p>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* как на сайте (DT 05.12: Финансовый и Бауманка не играют в 1 туре): Вуз 1…6 → вузы; название с листа «Вузы» Google Таблицы главнее */
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', ''], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.webp'] };
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  let names = {};
+
+  const pick = (r, ...keys) => { for (const k of keys) for (const h in r) if (h.startsWith(k)) return r[h]; return ''; };
+  const num = v => { const m = String(v ?? '').match(/\d+/); return m ? +m[0] : null; };
+  const vuz = v => { const n = num(v); return n ? 'Вуз ' + n : ''; };
+  const normDate = v => {
+    v = String(v ?? '').trim(); let m = v.match(/^Date\((\d+),(\d+),(\d+)/);
+    if (m) return m[1] + '-' + String(+m[2] + 1).padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if ((m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    return null;
+  };
+  const normTime = v => { v = String(v ?? '').trim(); let m = v.match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)/); if (m) return m[1].padStart(2, '0') + ':' + m[2].padStart(2, '0'); m = v.match(/(\d{1,2})[:.](\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : v; };
+  const nowMsk = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+  const dow = d => DOW[new Date(d + 'T12:00:00Z').getUTCDay()];
+  const human = d => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1];
+  const addMin = (t, m) => { const x = (+t.slice(0, 2)) * 60 + +t.slice(3) + m; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+
+  const srt = v => { const n = vName(v); return /определя/i.test(n) ? 'яяя' : n; };
+  const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
+  const vLogo = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]); return own ? '' : (VUZ[v] || [])[1] || ''; };
+  const mark = (v, cls = 'mk') => { const l = vLogo(v); return '<span class="' + cls + '">' + (l ? '<img src="' + l + '" alt="">' : '?') + '</span>'; };
+  const uni = (v, side = '') => { const n = vName(v), tbd = /определя/i.test(n); return '<span class="uni ' + side + '">' + (side ? '' : mark(v)) + '<span class="' + (tbd ? 'tbd' : '') + '">' + esc(n) + '</span>' + (side ? mark(v) : '') + '</span>'; };
+
+  let meets = [], extras = [], updated = '', fromCopy = false, liveDay = false, current = 1;
+
+  function build(vuzy, matchi) {
+    names = {};
+    (vuzy || []).forEach(r => { const k = vuz(pick(r, '№', 'номер')), v = String(pick(r, 'назв') || pick(r, 'вуз') || '').trim(); if (k && v) names[k] = v; });
+    const map = new Map(); extras = [];
+    (matchi || []).forEach(r => {
+      const d = normDate(pick(r, 'дата')); if (!d) return;
+      const time = normTime(pick(r, 'время')), key = d + ' ' + time;
+      let t = String(pick(r, 'тур') || '').trim();
+      const a = vuz(pick(r, 'вуз а')), b = vuz(pick(r, 'вуз б'));
+      if (!a || !b) { extras.push({ d, time, t, note: String(pick(r, 'матч') || '').trim() }); return; }
+      let x = map.get(key);
+      if (!x) map.set(key, x = { d, time, t, a, b, rows: [], ga: 0, gb: 0, n: 0 });
+      const ga = num(pick(r, 'геймы а')), gb = num(pick(r, 'геймы б'));
+      const row = { blok: String(pick(r, 'блок') || '').trim(), kort: String(pick(r, 'корт') || '').trim(), match: String(pick(r, 'матч') || '').trim(), ga, gb, sudya: String(pick(r, 'судья') || '').trim() };
+      x.rows.push(row);
+      if (ga !== null && gb !== null) { x.ga += ga; x.gb += gb; x.n++; }
+    });
+    meets = [...map.values()].sort((p, q) => (p.d + p.time).localeCompare(q.d + q.time));
+    const now = nowMsk(); liveDay = false;
+    meets.forEach((x, i) => {
+      x.no = i + 1; x.vn = x.time < '17:00' ? 1 : 2; x.tl = /^\d+$/.test(x.t) ? 'Тур ' + x.t : x.t;
+      const start = x.d + 'T' + x.time, end = new Date(Date.parse(start + ':00Z') + 3.5 * 3600e3).toISOString().slice(0, 16);
+      x.started = now >= start; x.live = x.started && now <= end; x.over = now > end;
+      x.done = x.n === x.rows.length && x.n > 0;
+      if (x.d === now.slice(0, 10)) liveDay = true;
+      x.rows.sort((p, q) => (+p.blok || 9) - (+q.blok || 9) || (+p.kort || 9) - (+q.kort || 9));
+    });
+    return meets.length > 0;
+  }
+
+  const head = (kick, title, sub, right) => '<header class="hd"><img src="../img/logo-stl-big.webp" alt="СТЛ" width="560" height="401"><div class="t"><div class="kick">' + kick + '</div><h1>' + title + '</h1><div class="sub">' + sub + '</div></div><div class="seal">' + right + '</div></header>';
+  const foot = left => '<footer class="ft"><span>' + left + '</span><span>Счёт вносит судья через пульт · ' + esc(updated) + '</span></footer>';
+  const shown = x => x.started && x.n > 0;
+  const scoreBox = x => {
+    if (!shown(x)) return '<span class="empty">0:0</span>';
+    return '<span class="' + (x.done && x.over ? 'done' : x.live ? 'live' : '') + '">' + x.ga + ':' + x.gb + '</span>';
+  };
+  const status = x => !x.started ? '<td class="stat"></td>' : x.live ? '<td class="stat live">● Идёт</td>' : x.done ? '<td class="stat done">Завершена</td>' : '<td class="stat">' + (x.n ? 'Матчей ' + x.n + ' из ' + x.rows.length : '') + '</td>';
+
+  function sheetMain() {
+    /* DT 05.12: в каждом туре «Встреча 1» (15:00) и «Встреча 2» (18:30), туры — крупно */
+    const groups = new Map();
+    meets.forEach(x => { if (!groups.has(x.d)) groups.set(x.d, { d: x.d, t: x.t, items: [] }); groups.get(x.d).items.push(x); });
+    extras.forEach(e => { if (!groups.has(e.d)) groups.set(e.d, { d: e.d, t: e.t, items: [] }); groups.get(e.d).items.push(e); });
+    const tcell = (g, n) => { const fin = /финал/i.test(g.t); return '<td class="tourc' + (fin ? ' fin' : '') + '" rowspan="' + n + '"><span class="tn">' + (fin ? '★' : esc(String(g.t).replace(/\D/g, '') || g.t)) + '</span><span class="tt"><small>' + (fin ? 'Финал' : 'Тур') + '</small>' + human(g.d) + ', ' + dow(g.d) + '</span></td>'; };
+    let rows = [...groups.values()].sort((p, q) => p.d.localeCompare(q.d)).map(g => {
+      g.items.sort((p, q) => p.time.localeCompare(q.time));
+      return '<tbody class="tg">' + g.items.map((x, k) => {
+        const tc = k === 0 ? tcell(g, g.items.length) : '';
+        if (!x.a) {
+          const fin = /финал/i.test(x.t + x.note);
+          return '<tr class="' + (fin ? 'fin' : 'extra') + '">' + tc + '<td class="vn">' + (fin ? 'Финал' : 'Встреча 2') + '</td><td class="dt"><b>' + x.time + '–' + (fin ? '22:00' : addMin(x.time, 210)) + '</b></td><td colspan="4">' + (fin ? 'Финал за переходящий кубок. Полуфиналы: 1-е место — 4-е, 2-е — 3-е' : esc(/резерв/i.test(x.note) ? 'Резерв для переноса встреч' : x.note)) + '</td></tr>';
+        }
+        return '<tr class="go" data-no="' + x.no + '">' + tc + '<td class="vn">Встреча ' + x.vn + '</td><td class="dt"><b>' + x.time + '–' + addMin(x.time, 210) + '</b></td><td>' + uni(x.a) + '</td><td class="score">' + scoreBox(x) + '</td><td>' + uni(x.b, 'b') + '</td>' + status(x) + '</tr>';
+      }).join('') + '</tbody>';
+    }).join('');
+    const first = meets[0], last = meets[meets.length - 1];
+    return '<section class="sheet main">' +
+      head('Студенческая теннисная лига · сезон 2027', 'Календарь встреч', '6 вузов · 8 туров по субботам · в каждом туре встреча 1 в 15:00 и встреча 2 в 18:30', '<b>8</b>туров · ' + meets.length + ' встреч<br>' + (first ? human(first.d) + ' — ' + human(last.d) : '')) +
+      '<h2>Расписание <small>Встреча — 3 блока на 4 кортах, в каждом блоке 15 мин разминки и 55 мин игры</small></h2>' +
+      '<table class="cal"><thead><tr><th>Тур</th><th>Встреча</th><th>Время</th><th>Вуз</th><th class="c">Счёт геймов</th><th class="r">Вуз</th><th>Статус</th></tr></thead>' + rows + '</table>' +
+      foot('Места в таблице — по сумме выигранных геймов, при равенстве — жребий (регламент)') + '</section>';
+  }
+
+  function sheetTable() {
+    const st = {};
+    [1, 2, 3, 4, 5, 6].forEach(i => st['Вуз ' + i] = { v: 'Вуз ' + i, i: 0, w: 0, l: 0 });
+    const cross = {};
+    meets.forEach(x => {
+      cross[x.a + '|' + x.b] = [x, x.ga, x.gb]; cross[x.b + '|' + x.a] = [x, x.gb, x.ga];
+      if (!shown(x)) return;
+      [[x.a, x.ga, x.gb], [x.b, x.gb, x.ga]].forEach(([v, my, th]) => { const s = st[v] || (st[v] = { v, i: 0, w: 0, l: 0 }); s.i++; s.w += my; s.l += th; });
+    });
+    const order = Object.values(st).sort((p, q) => q.w - p.w || (q.w - q.l) - (p.w - p.l) || srt(p.v).localeCompare(srt(q.v), 'ru'));
+    const anyPlayed = order.some(s => s.i);
+    const rows = order.map((s, i) => '<tr class="' + (i < 4 && anyPlayed ? 'po' : '') + '"><td class="pos">' + (anyPlayed ? i + 1 : '—') + '</td><td>' + uni(s.v) + '</td><td class="c">' + s.i + ' / 5</td><td class="c big">' + s.w + '</td><td class="c">' + s.l + '</td><td class="c">' + (s.w - s.l > 0 ? '+' : '') + (s.w - s.l) + '</td></tr>').join('');
+    const vs = order.map(x => x.v).slice().sort((p, q) => srt(p).localeCompare(srt(q), 'ru'));
+    const cr = '<table class="cross"><thead><tr><th></th>' + vs.map((v, i) => '<th>' + mark(v) + '</th>').join('') + '</tr></thead><tbody>' + vs.map(r => '<tr><td class="row">' + uni(r) + '</td>' + vs.map(c => {
+      if (r === c) return '<td class="self"></td>';
+      const z = cross[r + '|' + c]; if (!z) return '<td></td>';
+      const [x, my, th] = z;
+      return shown(x) ? '<td class="' + (my > th ? 'w' : '') + '"><b>' + my + ':' + th + '</b>' + esc(x.tl) + '</td>' : '<td><b class="tr">' + esc(x.tl) + '</b>' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '</td>';
+    }).join('') + '</tr>').join('') + '</tbody></table>';
+    return '<section class="sheet table">' +
+      head('Студенческая теннисная лига · сезон 2027', 'Турнирная таблица', 'Считается сама по геймам из протоколов встреч. После 8 тура четыре лучших вуза выходят в плей-офф.', '<b>Финал</b>12 июня 2027') +
+      '<div class="two"><div><h2>Места</h2><table><thead><tr><th class="c">Место</th><th>Вуз</th><th class="c">Встреч</th><th class="c">Геймы +</th><th class="c">Геймы −</th><th class="c">Разница</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="legend"><i></i>Места 1–4 — плей-офф: полуфиналы 1–4 и 2–3, финал 12.06.2027.<br>Место определяет сумма выигранных геймов за 5 встреч; при равенстве — жребий.</p></div>' +
+      '<div><h2>Шахматка <small>счёт со стороны вуза в строке · тур и дата</small></h2>' + cr + '</div></div>' +
+      foot('Студенческая теннисная лига · регулярный сезон 2027') + '</section>';
+  }
+
+  function sheetProto(x) {
+    const times = [0, 1, 2].map(k => addMin(x.time, 15 + k * 70));
+    let lastB = null, body = '';
+    x.rows.forEach(r => {
+      if (r.blok !== lastB) { lastB = r.blok; const k = (+r.blok || 1) - 1; body += '<tr class="blk"><td colspan="7">Блок ' + esc(r.blok || '—') + (times[k] ? ' · разминка ' + addMin(times[k], -15) + ', игра ' + times[k] + '–' + addMin(times[k], 55) : '') + '</td></tr>'; }
+      const has = r.ga !== null && r.gb !== null && x.started;
+      const g = (m, o) => '<td class="g"><span class="' + (has && m > o ? 'w' : '') + '">' + (has ? m : '&nbsp;') + '</span></td>';
+      body += '<tr><td class="kort">' + esc(r.kort) + '</td><td>' + esc(r.match) + '</td><td class="who"><span></span></td>' + g(r.ga, r.gb) + g(r.gb, r.ga) + '<td class="who"><span></span></td><td class="sud">' + esc(has ? r.sudya : '') + '</td></tr>';
+    });
+    return '<section class="sheet proto-sh' + (x.no === current ? ' cur' : '') + '" data-proto="' + x.no + '">' +
+      head('Протокол встречи', esc(x.tl) + ' · Встреча ' + x.vn, human(x.d) + ' 2027, ' + dow(x.d) + ' · ' + x.time + '–' + addMin(x.time, 210) + ' · 12 матчей на время, засчитываются только завершённые геймы', '<b>' + esc(x.tl) + '</b>встреча ' + x.vn + ' из 2') +
+      '<div class="vs"><div class="side">' + mark(x.a) + '<span>' + esc(vName(x.a)) + '</span></div><div class="tot"><b>' + (shown(x) ? x.ga + ' : ' + x.gb : '— : —') + '</b><small>сумма геймов</small></div><div class="side b"><span>' + esc(vName(x.b)) + '</span>' + mark(x.b) + '</div></div>' +
+      '<table class="proto"><thead><tr><th class="c">Корт</th><th>Матч</th><th>Игроки · ' + esc(vName(x.a)) + '</th><th class="c">Геймы</th><th class="c">Геймы</th><th>Игроки · ' + esc(vName(x.b)) + '</th><th>Судья</th></tr></thead><tbody>' + body + '</tbody></table>' +
+      '<div class="sign"><div>Главный судья</div><div>Капитан · ' + esc(vName(x.a)) + '</div><div>Капитан · ' + esc(vName(x.b)) + '</div></div>' +
+      foot('Протест — в течение 24 часов после встречи (регламент)') + '</section>';
+  }
+
+  function render() {
+    const keep = window.scrollY;
+    $('#doc').innerHTML = sheetMain() + sheetTable() + meets.map(sheetProto).join('');
+    const sel = $('#pick');
+    sel.innerHTML = meets.map(x => '<option value="' + x.no + '"' + (x.no === current ? ' selected' : '') + '>' + esc(x.tl) + ' · Встреча ' + x.vn + ' · ' + human(x.d) + ' · ' + esc(vName(x.a)) + ' — ' + esc(vName(x.b)) + '</option>').join('');
+    window.scrollTo(0, keep);
+    const s = $('#st'); s.className = 'st' + (fromCopy ? '' : ' on');
+    s.innerHTML = '<i></i>' + (fromCopy ? 'Копия таблицы' : 'Онлайн') + ' · ' + esc(updated);
+  }
+
+  document.addEventListener('click', e => {
+    const tr = e.target.closest('tr.go'); if (!tr) return;
+    current = +tr.dataset.no; $('#pick').value = current;
+    document.querySelectorAll('.proto-sh').forEach(s => s.classList.toggle('cur', +s.dataset.proto === current));
+    const t = $('[data-proto="' + current + '"]'); if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+  $('#pick').addEventListener('change', e => {
+    current = +e.target.value;
+    document.querySelectorAll('.proto-sh').forEach(s => s.classList.toggle('cur', +s.dataset.proto === current));
+    const t = $('[data-proto="' + current + '"]'); if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+  const printAs = cls => { document.body.className = cls; window.print(); };
+  $('#print-main').addEventListener('click', () => printAs('p-main'));
+  $('#print-one').addEventListener('click', () => printAs('p-one'));
+  $('#print-all').addEventListener('click', () => printAs('p-protos'));
+  /* ссылка ?print=main|all|N — сразу нужный вид (для PDF) */
+  const q = new URLSearchParams(location.search).get('print');
+
+  /* чтение Google Таблицы (как на сайте): JSONP gviz, запасной вариант — data/liga.json */
+  let jsonpN = 0;
+  function sheet(id, name) {
+    return new Promise((ok, bad) => {
+      const cb = '__vs' + (++jsonpN), sc = document.createElement('script');
+      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
+      window[cb] = res => {
+        done();
+        if (!res || res.status === 'error' || !res.table) return bad(new Error('sheet'));
+        const heads = res.table.cols.map(c => String(c.label || '').trim().toLowerCase());
+        ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
+      };
+      sc.onerror = () => { done(); bad(new Error('load')); };
+      sc.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
+      document.head.appendChild(sc);
+    });
+  }
+  const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const stamp = () => { const n = nowMsk(); return 'обновлено ' + human(n.slice(0, 10)) + ' ' + n.slice(0, 4) + ', ' + n.slice(11, 16) + ' МСК'; };
+  (async () => {
+    const cfg = await getJson('../data/istochniki.json') || {};
+    const id = q === 'copy' ? '' : (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const cached = async () => { const L = await getJson('../data/liga.json'); if (L && build(L.vuzy, L.matchi)) { fromCopy = true; updated = stamp(); render(); } };
+    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => { if (build(v, m)) { fromCopy = false; updated = stamp(); render(); } });
+    if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
+    const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
+    loop();
+  })();
+})();
+</script>
+</body>
+</html>

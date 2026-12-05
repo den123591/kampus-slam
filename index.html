@@ -892,8 +892,10 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 
   /* онлайн-таблица: судьи вписывают геймы каждого матча в Google Таблицу (лист «Матчи»),
      сайт перечитывает её каждые 30 секунд. Запасной вариант — data/liga.json (копия, обновляет бот). */
-  /* DT 04.12: в таблице 5 вузов по алфавиту + «Вуз определяется»; название из Google Таблицы (лист «Вузы») важнее */
-  const TBL_VUZ = { 'Вуз 1': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Финансовый университет', 'img/vuz-finu.webp'], 'Вуз 6': ['Вуз определяется', ''] };
+  /* DT 04.12: в таблице 5 вузов + «Вуз определяется»; название из Google Таблицы (лист «Вузы») важнее */
+  const TBL_VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', ''], 'Вуз 6': ['Финансовый университет', 'img/vuz-finu.webp'] };
+  /* DT 05.12: Финансовый и Бауманка не играют в 1 туре → они Вуз 6 и Вуз 1 (в 1 туре по регламенту отдыхают Вуз 1 и Вуз 6); при равенстве — по алфавиту, «Вуз определяется» последним */
+  const tblName = v => { const n = (TBL_VUZ[v] || [v])[0]; return /определя/.test(n) ? 'яяя' : n; };
   function renderTable(rows) {
     $('#standings tbody').innerHTML = rows.map((r, i) => {
       const own = names[r.v] && !/^вуз\s*\d/i.test(names[r.v]) ? names[r.v] : '';
@@ -956,7 +958,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
         s.i++; s.w += my > th ? 1 : 0; s.pts += my; s.diff += my - th;
       });
     });
-    renderTable(Object.values(st).sort((p, q) => q.pts - p.pts || q.w - p.w || q.diff - p.diff || p.v.localeCompare(q.v)));
+    renderTable(Object.values(st).sort((p, q) => q.pts - p.pts || q.w - p.w || q.diff - p.diff || tblName(p.v).localeCompare(tblName(q.v), 'ru')));
     const first = days.find(x => !/Финал/.test(x[1]));
     if (first) {
       const n2 = dayDiff(first[0]), when = +first[0].slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+first[0].slice(5, 7) - 1];
