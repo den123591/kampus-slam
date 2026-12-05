@@ -126,8 +126,8 @@ body>*{max-width:560px;margin-inline:auto}
 </header>
 
 <section id="v-login" class="card">
-  <label for="pin">PIN судьи</label>
-  <input id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="••••">
+  <label for="pin">Код судьи</label>
+  <input id="pin" type="password" autocapitalize="none" spellcheck="false" autocomplete="current-password" placeholder="••••">
   <button class="btn" id="go" type="button">Войти</button>
   <p class="err" id="login-err" role="alert"></p>
   <p class="hint">PIN выдаёт главный судья. Вводится один раз, телефон его запомнит.</p>
@@ -136,6 +136,7 @@ body>*{max-width:560px;margin-inline:auto}
 <section id="v-list" hidden>
   <label for="meet">Встреча</label>
   <select id="meet"></select>
+  <details id="rosters" hidden><summary>Заявки капитанов</summary><div id="roster-text"></div></details>
   <div class="meet-total" id="total"></div>
   <div class="tabs" id="tabs" role="group" aria-label="Блок"></div>
   <div class="courts" id="courts"></div>
@@ -194,13 +195,15 @@ body>*{max-width:560px;margin-inline:auto}
       if (!res.ok) { $('#login-err').textContent = res.error || 'Ошибка'; store.set('liga-pin', null); return; }
       store.set('liga-pin', pin);
       $('#who-name').textContent = res.name; $('#who').hidden = false;
-      setRows(res.rows); show('list');
+      setRows(res.rows, res.entries); show('list');
     } catch (e) { $('#login-err').textContent = 'Нет связи с таблицей. Проверьте интернет и попробуйте ещё раз.'; }
     finally { $('#go').textContent = 'Войти'; }
   }
 
   const meetOf = r => r.data + ' ' + r.vremya;
-  function setRows(list) {
+  let entries = [];
+  function setRows(list, submissions) {
+    entries = submissions || [];
     rows = list.map(r => Object.assign(r, { d: iso(r.data) }));
     const meets = [...new Map(rows.map(r => [meetOf(r), r])).values()].sort((p, q) => (p.d + p.vremya).localeCompare(q.d + q.vremya));
     if (!meets.find(m => meetOf(m) === meetKey)) {
@@ -214,6 +217,14 @@ body>*{max-width:560px;margin-inline:auto}
   function renderList() {
     const ms = rows.filter(r => meetOf(r) === meetKey);
     if (!ms.length) { $('#courts').innerHTML = '<p class="hint">Нет матчей.</p>'; return; }
+    const fixture = JSON.stringify([ms[0].tur, ...[ms[0].a, ms[0].b].sort()]);
+    const found = entries.filter(entry => entry.fixture === fixture);
+    $('#rosters').hidden = !found.length;
+    $('#roster-text').replaceChildren(...[ms[0].a, ms[0].b].map(team => {
+      const line = document.createElement('p'), entry = found.find(e => e.team === team);
+      line.textContent = team + ' — ' + (entry ? entry.players.map(p => p.name).join(', ') : 'ожидаем заявку');
+      return line;
+    }));
     const a = vuz(ms[0].a), b = vuz(ms[0].b);
     const sa = ms.reduce((s, r) => s + (+r.ga || 0), 0), sb = ms.reduce((s, r) => s + (+r.gb || 0), 0);
     $('#total').innerHTML = '<b>' + a + '</b><span>' + sa + ':' + sb + '</span><b>' + b + '</b>';
@@ -328,7 +339,7 @@ body>*{max-width:560px;margin-inline:auto}
 
   async function refresh() {
     if (!pin) return;
-    try { const res = await call({ action: 'list' }); if (res.ok) setRows(res.rows); } catch (e) {}
+    try { const res = await call({ action: 'list' }); if (res.ok) setRows(res.rows, res.entries); } catch (e) {}
   }
   setInterval(() => { if (!document.hidden && !$('#v-list').hidden) refresh(); }, 20000);
 
