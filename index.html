@@ -849,7 +849,9 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   /* названия вузов и счёт приходят из data/liga.json (Google Таблица, обновляет бот) */
   let names = {};
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const nm = v => esc(String(v).replace(/Вуз \d+/g, k => names[k] || k));
+  /* DT 05.12: в расписании названия вузов (номера как в TBL_VUZ ниже); неизвестный вуз пока «Вуз 6» */
+  const SCH_VUZ = { 'Вуз 1': 'МГТУ им. Баумана', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский университет', 'Вуз 4': 'РЭУ им. Плеханова', 'Вуз 5': 'Вуз 6', 'Вуз 6': 'Финансовый университет' };
+  const nm = v => esc(String(v).replace(/Вуз \d+/g, k => (names[k] && !/^вуз\s*\d/i.test(names[k]) ? names[k] : SCH_VUZ[k] || k)));
   const DOW = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
   const DOW_S = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   const dow = d => new Date(d + 'T12:00:00Z').getUTCDay();
