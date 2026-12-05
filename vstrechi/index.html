@@ -59,7 +59,7 @@ tbody tr:nth-child(even) td{background:var(--beige-2)}
 .tbd{color:var(--soft);font-style:italic;font-weight:500}
 .score{width:26mm;text-align:center}
 .score span{display:inline-block;min-width:20mm;padding:.8mm 2mm;border:.4mm solid var(--line);font:800 4.4mm/1 var(--disp);letter-spacing:.04em;background:#fff}
-.score span.empty{color:transparent;border-style:dashed;border-color:#b9ae9a}
+.score span.empty{color:#8a8172;background:var(--beige);border-color:var(--ink)}
 .score span.live{background:var(--red);border-color:var(--red);color:#fff}
 .score span.done{background:var(--ink);color:#fff}
 .stat{font:700 2.6mm var(--disp);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;color:var(--soft);width:24mm}
@@ -229,7 +229,7 @@ tr.po .pos{color:var(--red)}
   const foot = left => '<footer class="ft"><span>' + left + '</span><span>Счёт вносит судья через пульт · ' + esc(updated) + '</span></footer>';
   const shown = x => x.started && x.n > 0;
   const scoreBox = x => {
-    if (!shown(x)) return '<span class="empty">0:0</span>';
+    if (!shown(x)) return '<span class="empty">–&nbsp;:&nbsp;–</span>';
     return '<span class="' + (x.done && x.over ? 'done' : x.live ? 'live' : '') + '">' + x.ga + ':' + x.gb + '</span>';
   };
   const status = x => !x.started ? '<td class="stat"></td>' : x.live ? '<td class="stat live">● Идёт</td>' : x.done ? '<td class="stat done">Завершена</td>' : '<td class="stat">' + (x.n ? 'Матчей ' + x.n + ' из ' + x.rows.length : '') + '</td>';
