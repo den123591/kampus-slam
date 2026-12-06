@@ -158,7 +158,7 @@ tr.po .pos{color:var(--red)}
 </div>
 
 <main id="doc"></main>
-<p class="note">Счёт приходит сам из пульта судьи. В игровой день страница обновляется каждые 30 секунд, в другие дни — раз в 5 минут. Нажмите на встречу, чтобы открыть её протокол.</p>
+<p class="note">Счет приходит сам из пульта судьи. В игровой день страница обновляется каждые 30 секунд, в другие дни — раз в 5 минут. Нажмите на встречу, чтобы открыть ее протокол.</p>
 
 <script>
 (() => {
@@ -226,13 +226,13 @@ tr.po .pos{color:var(--red)}
   }
 
   const head = (kick, title, sub, right) => '<header class="hd"><img src="../img/logo-stl-big.webp" alt="СТЛ" width="560" height="401"><div class="t"><div class="kick">' + kick + '</div><h1>' + title + '</h1><div class="sub">' + sub + '</div></div><div class="seal">' + right + '</div></header>';
-  const foot = left => '<footer class="ft"><span>' + left + '</span><span>Счёт вносит судья через пульт · ' + esc(updated) + '</span></footer>';
+  const foot = left => '<footer class="ft"><span>' + left + '</span><span>Счет вносит судья через пульт · ' + esc(updated) + '</span></footer>';
   const shown = x => x.started && x.n > 0;
   const scoreBox = x => {
     if (!shown(x)) return '<span class="empty">–&nbsp;:&nbsp;–</span>';
     return '<span class="' + (x.done && x.over ? 'done' : x.live ? 'live' : '') + '">' + x.ga + ':' + x.gb + '</span>';
   };
-  const status = x => !x.started ? '<td class="stat"></td>' : x.live ? '<td class="stat live">● Идёт</td>' : x.done ? '<td class="stat done">Завершена</td>' : '<td class="stat">' + (x.n ? 'Матчей ' + x.n + ' из ' + x.rows.length : '') + '</td>';
+  const status = x => !x.started ? '<td class="stat"></td>' : x.live ? '<td class="stat live">● Идет</td>' : x.done ? '<td class="stat done">Завершена</td>' : '<td class="stat">' + (x.n ? 'Матчей ' + x.n + ' из ' + x.rows.length : '') + '</td>';
 
   function sheetMain() {
     /* DT 05.12: в каждом туре «Встреча 1» (15:00) и «Встреча 2» (18:30), туры — крупно */
@@ -255,7 +255,7 @@ tr.po .pos{color:var(--red)}
     return '<section class="sheet main">' +
       head('Студенческая теннисная лига · сезон 2027', 'Календарь встреч', '6 вузов · 8 туров по субботам · в каждом туре встреча 1 в 15:00 и встреча 2 в 18:30', '<b>8</b>туров · ' + meets.length + ' встреч<br>' + (first ? human(first.d) + ' — ' + human(last.d) : '')) +
       '<h2>Расписание <small>Встреча — 3 блока на 4 кортах, в каждом блоке 15 мин разминки и 55 мин игры</small></h2>' +
-      '<table class="cal"><thead><tr><th>Тур</th><th>Встреча</th><th>Время</th><th>Вуз</th><th class="c">Счёт геймов</th><th class="r">Вуз</th><th>Статус</th></tr></thead>' + rows + '</table>' +
+      '<table class="cal"><thead><tr><th>Тур</th><th>Встреча</th><th>Время</th><th>Вуз</th><th class="c">Счет геймов</th><th class="r">Вуз</th><th>Статус</th></tr></thead>' + rows + '</table>' +
       foot('Места в таблице — по сумме выигранных геймов, при равенстве — жребий (регламент)') + '</section>';
   }
 
@@ -274,7 +274,7 @@ tr.po .pos{color:var(--red)}
     const tours = [...new Set(meets.map(x => x.t))].filter(t => /^\d+$/.test(t));
     const vs = order.map(x => x.v).slice().sort((p, q) => srt(p).localeCompare(srt(q), 'ru'));
     const cr = '<table class="cross"><thead><tr><th></th>' + vs.map((v, i) => '<th>' + mark(v) + '</th>').join('') + '</tr></thead><tbody>' + vs.map(r => '<tr><td class="row">' + uni(r) + '</td>' + vs.map(c => {
-      /* DT 05.12: в чёрной клетке — тренировочные дни вуза (туры, где он не играет; корт 5) */
+      /* DT 05.12: в черной клетке — тренировочные дни вуза (туры, где он не играет; корт 5) */
       if (r === c) { const off = tours.filter(t => !meets.some(x => x.t === t && (x.a === r || x.b === r))); return '<td class="self"><b>Тренировочный день</b>' + (off.length ? 'тур' + (off.length > 1 ? 'ы ' : ' ') + off.join(', ') : '') + '</td>'; }
       const z = cross[r + '|' + c]; if (!z) return '<td></td>';
       const [x, my, th] = z;
@@ -284,7 +284,7 @@ tr.po .pos{color:var(--red)}
       head('Студенческая теннисная лига · сезон 2027', 'Турнирная таблица', 'Считается сама по геймам из протоколов встреч. После 8 тура четыре лучших вуза выходят в плей-офф.', '<b>Финал</b>12 июня 2027') +
       '<div class="two"><div><h2>Места</h2><table><thead><tr><th class="c">Место</th><th>Вуз</th><th class="c">Игры</th><th class="c">Очки<br>(геймы)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="legend"><i></i>Места 1–4 — плей-офф: полуфиналы 1–4 и 2–3, финал 12.06.2027.<br>Очки — сумма выигранных геймов за 5 встреч; при равенстве — жребий.<br>Тренировочный день — вуз не играет, тренируется на корте № 5.</p></div>' +
-      '<div><h2>Шахматка <small>счёт со стороны вуза в строке · тур и дата</small></h2>' + cr + '</div></div>' +
+      '<div><h2>Шахматка <small>счет со стороны вуза в строке · тур и дата</small></h2>' + cr + '</div></div>' +
       foot('Студенческая теннисная лига · регулярный сезон 2027') + '</section>';
   }
 
@@ -298,7 +298,7 @@ tr.po .pos{color:var(--red)}
       body += '<tr><td class="kort">' + esc(r.kort) + '</td><td>' + esc(r.match) + '</td><td class="who"><span></span></td>' + g(r.ga, r.gb) + g(r.gb, r.ga) + '<td class="who"><span></span></td><td class="sud">' + esc(has ? r.sudya : '') + '</td></tr>';
     });
     return '<section class="sheet proto-sh' + (x.no === current ? ' cur' : '') + '" data-proto="' + x.no + '">' +
-      head('Протокол встречи', esc(x.tl) + ' · Встреча ' + x.vn, human(x.d) + ' 2027, ' + dow(x.d) + ' · ' + x.time + '–' + addMin(x.time, 210) + ' · 12 матчей на время, засчитываются только завершённые геймы', '<b>' + esc(x.tl) + '</b>встреча ' + x.vn + ' из 2') +
+      head('Протокол встречи', esc(x.tl) + ' · Встреча ' + x.vn, human(x.d) + ' 2027, ' + dow(x.d) + ' · ' + x.time + '–' + addMin(x.time, 210) + ' · 12 матчей на время, засчитываются только завершенные геймы', '<b>' + esc(x.tl) + '</b>встреча ' + x.vn + ' из 2') +
       '<div class="vs"><div class="side">' + mark(x.a) + '<span>' + esc(vName(x.a)) + '</span></div><div class="tot"><b>' + (shown(x) ? x.ga + ' : ' + x.gb : '— : —') + '</b><small>сумма геймов</small></div><div class="side b"><span>' + esc(vName(x.b)) + '</span>' + mark(x.b) + '</div></div>' +
       '<table class="proto"><thead><tr><th class="c">Корт</th><th>Матч</th><th>Игроки · ' + esc(vName(x.a)) + '</th><th class="c">Геймы</th><th class="c">Геймы</th><th>Игроки · ' + esc(vName(x.b)) + '</th><th>Судья</th></tr></thead><tbody>' + body + '</tbody></table>' +
       '<div class="sign"><div>Главный судья</div><div>Капитан · ' + esc(vName(x.a)) + '</div><div>Капитан · ' + esc(vName(x.b)) + '</div></div>' +

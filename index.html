@@ -197,6 +197,8 @@ body.menu-lock{overflow:hidden}
 .pill{position:relative;display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;row-gap:0;min-height:clamp(220px,22vw,290px);padding:clamp(22px,2.4vw,32px);background:var(--card);transition:background-color .35s,color .35s}
 .pill i{margin-bottom:30px;font:700 calc(clamp(54px,6vw,84px) * var(--ds))/.9 var(--disp);font-style:normal;color:var(--red)}
 .pill b{display:block;font:700 calc(clamp(26px,2.8vw,38px) * var(--ds))/1 var(--disp);text-transform:uppercase}
+/* Оптическая поправка для верхнего края букв «Учеба и карьера» в ряду из четырех карточек. */
+@media(min-width:1101px){.pill b.career-title{transform:translateY(-.5px)}}
 .pill span{display:block;margin-top:8px;color:var(--quiet);font-size:15px}
 .pill:hover{background:var(--navy);color:#fff}
 .pill:hover span{color:var(--on-navy-soft)}
@@ -725,7 +727,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
         <img class="m-ball mb2" src="img/myach-3.webp" alt="" aria-hidden="true">
       </figure>
       <div class="m-text reveal">
-        <small>Зачем всё это</small>
+        <small>Зачем все это</small>
         <h2>Цель лиги</h2>
         <p>Мы объединяем теннисные команды московских вузов, чтобы студенты могли выступать за свой университет в регулярных командных матчах.</p>
         <p class="m-quote">Когда ты выходишь на корт, за тебя болеет вся команда.</p>
@@ -733,10 +735,10 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
     </div>
     <div class="sh"><div class="sh-t"><h2>Как это устроено</h2></div></div>
     <div class="goal-grid">
-      <div class="pill reveal"><i>01</i><b>Одна команда</b><span>студенты вуза играют вместе: одиночки, пары и миксты в зачёт команды</span></div>
+      <div class="pill reveal"><i>01</i><b>Одна команда</b><span>студенты вуза играют вместе: одиночки, пары и миксты в зачет команды</span></div>
       <div class="pill reveal"><i>02</i><b>Корты «Спартака»</b><span>все туры проходят в Теннисной академии «Спартак» в Сокольниках</span></div>
       <div class="pill reveal"><i>03</i><b>Бесплатно</b><span>участие бесплатно для вузов и студентов</span></div>
-      <div class="pill reveal"><i>04</i><b>Учёба и карьера</b><span>стажировки у партнёров и призовой фонд</span></div>
+      <div class="pill reveal"><i>04</i><b class="career-title">Учеба и карьера</b><span>стажировки у партнеров и призовой фонд</span></div>
     </div>
   </section>
 
@@ -753,7 +755,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
   <section id="media" class="sec white lt">
     <img class="m-ball md1" src="img/myach-1.webp" alt="" aria-hidden="true"><img class="m-ball md2" src="img/myach-2.webp" alt="" aria-hidden="true"><img class="m-ball md3" src="img/myach-3.webp" alt="" aria-hidden="true">
     <div class="wrap">
-      <div class="sh"><div class="sh-t"><small>Медиа</small><h2>Сезон в кадре</h2></div><div class="sh-r ctrl"><span class="count-t"></span><button type="button" class="prev" aria-label="Назад">←</button><button type="button" class="next" aria-label="Вперёд">→</button></div></div>
+      <div class="sh"><div class="sh-t"><small>Медиа</small><h2>Сезон в кадре</h2></div><div class="sh-r ctrl"><span class="count-t"></span><button type="button" class="prev" aria-label="Назад">←</button><button type="button" class="next" aria-label="Вперед">→</button></div></div>
       <div class="carousel" data-auto="4000" aria-roledescription="галерея" aria-label="Кадры сезона">
         <div class="rail shot-rail" tabindex="0"><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Первый тур</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Капитаны</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Трибуны</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Команда у сетки</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Микст</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Разминка</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Тур 2</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Болельщики</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Полуфинал</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Финал</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Кубок</figcaption></figure><figure><div class="slot"><svg><use href="#cam"/></svg><b>Фото</b>место для кадра</div><figcaption>Командное фото</figcaption></figure></div>
       </div>
@@ -810,9 +812,9 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
     </div>
   </section>
 
-  <section class="partners sec" id="partners" aria-label="Партнёры">
-    <div class="wrap"><div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнёры лиги</h2></div></div></div>
-    <div class="pr-band"><div class="pr-scroll" id="pr-scroll" tabindex="0" aria-label="Партнёры лиги, листайте"><div class="pr-track"><div class="pr-set"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div></div></div></div>
+  <section class="partners sec" id="partners" aria-label="Партнеры">
+    <div class="wrap"><div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнеры лиги</h2></div></div></div>
+    <div class="pr-band"><div class="pr-scroll" id="pr-scroll" tabindex="0" aria-label="Партнеры лиги, листайте"><div class="pr-track"><div class="pr-set"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div></div></div></div>
   </section>
 </main>
 
@@ -868,7 +870,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     ['2027-06-12', 'Финал', [['15:00', 'Финал за кубок']]],
   ];
   const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-  /* названия вузов и счёт приходят из data/liga.json (Google Таблица, обновляет бот) */
+  /* названия вузов и счет приходят из data/liga.json (Google Таблица, обновляет бот) */
   let names = {};
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   /* DT 05.12: в расписании названия вузов (номера как в TBL_VUZ ниже); неизвестный вуз пока «Вуз 6» */
@@ -892,7 +894,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   /* countdown */
   const n = dayDiff('2027-01-30');
   if (n > 0) { $('#cd').textContent = n; $('#cd-t').textContent = plural(n, 'день', 'дня', 'дней') + ' · 30 января, Сокольники'; }
-  else { $('#cd').textContent = 'Идёт'; $('#cd-t').textContent = 'сезон 2027'; }
+  else { $('#cd').textContent = 'Идет'; $('#cd-t').textContent = 'сезон 2027'; }
 
   /* schedule */
   const sched = $('#sched');
@@ -922,7 +924,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   renderSched('all', false);
 
   /* онлайн-таблица: судьи вписывают геймы каждого матча в Google Таблицу (лист «Матчи»),
-     сайт перечитывает её каждые 30 секунд. Запасной вариант — data/liga.json (копия, обновляет бот). */
+     сайт перечитывает ее каждые 30 секунд. Запасной вариант — data/liga.json (копия, обновляет бот). */
   /* DT 04.12: в таблице 5 вузов + «Вуз определяется»; название из Google Таблицы (лист «Вузы») важнее */
   /* DT 05.12: Финансовый и Бауманка не играют в 1 туре → они Вуз 6 и Вуз 1 (в 1 туре по регламенту отдыхают Вуз 1 и Вуз 6); при равенстве — по алфавиту, «Вуз определяется» последним */
   const tblName = v => { const n = (TBL_VUZ[v] || [v])[0]; return /определя/.test(n) ? 'яяя' : n; };
@@ -1083,7 +1085,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   const SIL = '<svg viewBox="0 0 300 560" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="silg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6cfc3"/><stop offset="1" stop-color="#c3baab"/></linearGradient></defs><ellipse cx="150" cy="70" rx="44" ry="52" fill="url(#silg)"/><path fill="url(#silg)" d="M128 116h44l4 24c22 6 44 12 58 26 16 16 20 50 24 92l10 128-34 6-16-120-6 104c4 70 6 120 6 184H82c0-64 2-114 6-184l-6-104-16 120-34-6 10-128c4-42 8-76 24-92 14-14 36-20 58-26z"/></svg>';
   function matchHtml(i, mode) {
     const list = teamGames(i);
-    if (mode === 'last') return '<span class="pp-lp">Студенческая теннисная лига</span><div class="pp-sc"><span class="pp-logo">' + mkOf(i) + '</span><b>–</b><span class="pp-fin">Сезон<br>впереди</span><b>–</b><span class="pp-logo">?</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'встреч ещё не было</span><span>0 – 0</span></div>';
+    if (mode === 'last') return '<span class="pp-lp">Студенческая теннисная лига</span><div class="pp-sc"><span class="pp-logo">' + mkOf(i) + '</span><b>–</b><span class="pp-fin">Сезон<br>впереди</span><b>–</b><span class="pp-logo">?</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'встреч еще не было</span><span>0 – 0</span></div>';
     const g = list.find(x => x.d >= todayMsk) || list[0];
     if (!g) return '<span class="pp-lp">Расписание уточняется</span>';
     const opp = g.m.split(' — ').find(x => !tagRe(i).test(x));
@@ -1120,7 +1122,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
         '<div class="pp-right">' +
           '<div class="pp-mtabs" role="tablist"><button type="button" role="tab" data-mt="last" aria-selected="false">Прошлая встреча</button><button type="button" role="tab" data-mt="next" aria-selected="true">Следующая</button></div>' +
           '<div class="pp-mc r" role="tabpanel">' + matchHtml(i, 'next') + '</div>' +
-          '<div class="pp-arrows"><button type="button" data-v="-1" aria-label="Назад">←</button><button type="button" data-v="1" aria-label="Вперёд">→</button></div>' +
+          '<div class="pp-arrows"><button type="button" data-v="-1" aria-label="Назад">←</button><button type="button" data-v="1" aria-label="Вперед">→</button></div>' +
           '<div class="pp-vids">' + vid('Лучшие розыгрыши — появятся после первого тура', '0:00') + vid('Интервью после встречи', '0:00') + vid('Тренировка на корте 5', '0:00') + '</div>' +
         '</div>' +
         '<dl class="pp-facts l">' + fact('Дата рождения', d.born || '—') + fact('Возраст', d.age || '—') + fact('Факультет', d.fac || '—') + '</dl>' +
