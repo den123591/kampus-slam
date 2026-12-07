@@ -436,7 +436,7 @@ a{color:inherit}
         '</section>' +
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
       '<section class="sec"><h2>Об игроке</h2><div class="facts">' + [['Курс', p.kurs], ['Разряд', p.razr], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Сезон', '2027']].filter(f => f[1]).slice(0, 4).map(f => fact(f[0], f[1])).join('') + (p.fak ? '<div style="grid-column:1/-1"><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div></section>' +
-      '<div class="btns"><button class="btn r" type="button" data-act="home"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>На экран «Домой»</button><button class="btn" type="button" data-act="other">Другой игрок</button></div>' +
+      
       '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
   /* вариант b: по встречам — шапка встречи (соперник, сумма очков игрока) и 3 матча строками */
