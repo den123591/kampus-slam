@@ -608,7 +608,7 @@ a{color:inherit}
       '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
-  const SC = qs.get('sc') || ''; /* цвет блока: beige | red | mix (DT 07.12 выбирает) */
+  const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
   const SV = qs.get('sv') || 'a'; /* DT 07.12 выбрал A */
   function perTour(list) {
     const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
