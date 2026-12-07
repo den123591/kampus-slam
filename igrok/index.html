@@ -403,8 +403,9 @@ a{color:inherit}
   const och = n => n % 10 === 1 && n % 100 !== 11 ? 'очко' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'очка' : 'очков';
   function stats(list) {
     const done = list.filter(m => m.res);
-    const s = { played: done.length, gw: 0 };
-    done.forEach(m => { s.gw += m.my; });
+    const s = { played: done.length, gw: 0, part: 0 };
+    /* вклад (DT 07.12, вариант 2): в паре и миксте геймы делятся пополам между партнерами */
+    done.forEach(m => { s.gw += m.my; s.part += m.sl.kind === 'Одиночка' ? m.my : m.my / 2; });
     s.avg = s.played ? (s.gw / s.played).toFixed(1).replace('.', ',') : '0';
     return s;
   }
@@ -441,7 +442,7 @@ a{color:inherit}
   }
   function viewMe(p) {
     const nm = pName(p), list = myMatches(p), s = stats(list);
-    const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.gw / team * 100) : 0;
+    const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.part / team * 100) : 0;
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
     return '<section class="hero"><span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>' +
