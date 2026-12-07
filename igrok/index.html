@@ -83,15 +83,16 @@ a{color:inherit}
 .facts b{display:block;margin-top:3px;font-weight:600;font-size:14.5px}
 
 /* следующий матч */
-.next{position:relative;padding:16px;border-radius:12px;background:#fff;color:#111;overflow:hidden}
-.next::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--red);opacity:.12}
+.next{position:relative;padding:16px;border-radius:14px;background:#efe7d8;color:#111;overflow:hidden}
+
 .next .k{font:700 11px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
 .next .t{margin-top:6px;font:800 22px/1.1 var(--disp)}
-.next .m{margin-top:4px;font-size:13.5px;color:#555}
-.next .vs{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;font-weight:600;font-size:14px}
-.next .vs .mk{background:#f2efe9}
-.next .cd{position:absolute;right:16px;top:16px;text-align:right;font:800 26px/1 var(--disp)}
-.next .cd small{display:block;font:600 10.5px var(--disp);color:#888;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.next .m{margin-top:4px;font-size:13.5px;color:#5d564b}
+.next .vs{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #d6cbb7;font-weight:700;font-size:14px}
+.next .vs .mk{background:#fff}
+.next .cd{position:absolute;right:14px;top:14px;width:78px;height:78px;border-radius:50%;background:var(--red);display:grid;place-content:center;text-align:center;font:900 26px/1 var(--disp);color:#fff}
+.next .k,.next .t,.next .m{padding-right:88px}
+.next .cd small{display:block;font:700 10px var(--disp);color:#ffd9da;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
 
 /* матчи */
 .seg{display:flex;gap:6px;margin:14px 16px 0;padding:4px;border-radius:10px;background:var(--card)}
@@ -291,20 +292,6 @@ a{color:inherit}
 .ch-l span{flex:1;text-align:center;font-size:10.5px;color:var(--quiet);line-height:1.2;min-width:0}
 .ch-l span small{display:block;font-size:9.5px}
 .ch-n{margin-top:8px;font-size:12px;color:var(--quiet)}
-/* явка на встречу */
-.yv{position:relative;z-index:1;display:flex;gap:8px;margin-top:12px}
-.yv button{flex:1;padding:11px 8px;border-radius:9px;border:1.5px solid #ddd;background:#fff;color:#111;font-weight:700;font-size:14px}
-.yv button[data-yv="буду"][aria-pressed=true]{background:#111;border-color:#111;color:#fff}
-.yv button[data-yv="не смогу"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.yv-n{position:relative;z-index:1;margin-top:7px;font-size:11.5px;color:#777}
-.ya{margin:10px 16px 0;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.ya .h{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.ya .h span{color:var(--quiet);font-weight:500;letter-spacing:0;text-transform:none}
-.ya .n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.ya .n div{font:900 24px/1 var(--disp)}.ya .n small{display:block;margin-top:3px;font:500 11px var(--disp);color:var(--quiet)}
-.ya .g{color:var(--ok)}.ya .r{color:var(--red)}
-.cd .yb{position:absolute;right:7px;top:7px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--disp);color:#fff;background:#111}
-.cd .yb.no{background:var(--red)}
 /* статистика графиками: A кольцо */
 .sa,.sc2{padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .sa-top{display:flex;align-items:center;gap:16px}
@@ -383,6 +370,14 @@ a{color:inherit}
 .sa.t-mix .sa-m{margin:0;padding:0 8px 12px;background:var(--red-2);color:#fff;border-top:1px solid rgba(255,255,255,.2)}.sa.t-mix .sa-m div+div{border-color:rgba(255,255,255,.2)}.sa.t-mix .sa-m small{color:#ffd9da}
 .sa.t-mix .sa-ch{margin:0;padding:14px 16px 12px;border:0}
 .sa.t-mix .sa-ct small,.sa.t-mix .lg2-l span small{color:#6d6556}.sa.t-mix .lg2-l{border-color:#d6cbb7}.sa.t-mix .lg2-l span{color:#111}.sa.t-mix .lg2 .ar{fill:rgba(227,38,45,.16)}.sa.t-mix .lg2 .dt.no{background:#d6cbb7}
+/* DT 07.12: профиль одним целым — блоки встык, без черных промежутков и заголовков */
+.flow .sec{padding:0}.flow .sec>h2{display:none}
+.flow .sa,.flow .next,.flow .rd{border-radius:0;box-shadow:none}
+.flow .sa.t-mix .sa-top{padding-top:20px}
+.flow .sa.t-mix .sa-ch{padding-bottom:16px}
+.flow .next{border-top:1px solid #d6cbb7;padding:18px 16px}
+.flow .empty{background:#efe7d8;color:#5d564b;border-top:1px solid #d6cbb7}
+.flow .rd{padding:20px 16px 18px}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);padding:10px 14px;border-radius:8px;background:#fff;color:#111;font-weight:600;font-size:13px}
 </style>
 </head>
@@ -535,21 +530,6 @@ a{color:inherit}
     l.forEach((r, i) => r.pl = i && r.gw === l[i - 1].gw ? l[i - 1].pl : i + 1);
     return l;
   }
-  /* явка на встречу (DT 07.12, «Я буду / не смогу»): лист «Явка» в Google Таблице + копия на телефоне */
-  let yavka = {}, API = '';
-  const yKey = (id, d, t) => id + '|' + d + '|' + t;
-  const yLocal = { get: () => { try { return JSON.parse(localStorage.getItem('stl-yavka') || '{}'); } catch (e) { return {}; } }, set: o => { try { localStorage.setItem('stl-yavka', JSON.stringify(o)); } catch (e) {} } };
-  const yGet = (id, d, t) => yLocal.get()[yKey(id, d, t)] || yavka[yKey(id, d, t)] || '';
-  /* ближайшая встреча вуза (дата + время сбора) */
-  const nextMeet = v => { const x = rows.find(r => !r.past && (r.a === v || r.b === v)); return x ? { d: x.d, time: x.time, t: x.t, opp: x.a === v ? x.b : x.a } : null; };
-  async function sendYavka(p, d, time, ans) {
-    const L = yLocal.get(); L[yKey(p.id, d, time)] = ans; yLocal.set(L); render();
-    if (!API || DEMO || p.primer) { toast(ans === 'буду' ? 'Отмечено: буду' : 'Отмечено: не смогу'); return; }
-    try {
-      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'yavka', d, time, vuz: num(p.v), nomer: p.nomer, fio: p.last + ' ' + p.first, ans }) }).then(r => r.json());
-      toast(r && r.ok ? 'Капитан увидит: ' + ans : 'Не отправилось, попробуйте позже');
-    } catch (e) { toast('Нет связи, отметка сохранена на телефоне'); }
-  }
 
   /* ---------- экраны ---------- */
   const view = $('#view');
@@ -570,14 +550,9 @@ a{color:inherit}
     return '<div class="next"><div class="k">Следующий матч · ' + tourL(n.t) + '</div><div class="cd">' + cd + '</div>' +
       '<div class="t">' + dow(n.d).replace(/^./, c => c.toUpperCase()) + ', ' + human(n.d) + '</div>' +
       '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ', игра ' + n.start + '–' + n.end + ' · Сокольники</div>' +
-      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div>' + yvBlock(p0(), n) + '</div>';
+      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div></div>';
   }
-  function yvBlock(p, n) {
-    if (!p || p.id !== store.get() || n.live) return '';
-    const a = yGet(p.id, n.d, n.time);
-    return '<div class="yv">' + ['буду', 'не смогу'].map(x => '<button type="button" data-yv="' + x + '" data-yd="' + n.d + '" data-yt="' + n.time + '" aria-pressed="' + (a === x) + '">' + (x === 'буду' ? 'Я буду' : 'Не смогу') + '</button>').join('') + '</div>' +
-      '<div class="yv-n">' + (a ? 'Ответ виден капитану. Можно поменять до встречи.' : 'Отметьтесь, чтобы капитан собрал состав.') + '</div>';
-  }
+
 
   /* «Об игроке» — красная карточка (DT 07.12 выбрал «Красный») */
   function aboutBlock(p) {
@@ -592,7 +567,7 @@ a{color:inherit}
     const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.part / team * 100) : 0;
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
-    return '<section class="hero"><span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>' +
+    return '<div class="flow"><section class="hero"><span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>' +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (p.rk ? RK[p.rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
       '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>' +
@@ -605,7 +580,7 @@ a{color:inherit}
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
       aboutBlock(p) +
       
-      '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
+      '</div><p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
@@ -727,19 +702,13 @@ a{color:inherit}
   /* «Игроки» — 3 вида (DT 07.12 выбирает): a бежевые карточки, b список, c темная сетка */
   const PV = 'a'; /* DT 07.12: только карточки */
   const ptsOf = c => stats(myMatches(c)).gw;
-  const yBadge = c => { const n = nextMeet(c.v), a = n ? yGet(c.id, n.d, n.time) : ''; return a === 'буду' ? '<span class="yb" title="Будет">✓</span>' : a === 'не смогу' ? '<span class="yb no" title="Не сможет">✕</span>' : ''; };
   function plList(list, p) {
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
       const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
       return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span>' + yBadge(c) + '<img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
-  }
-  function yaSum(v, r) {
-    const n = nextMeet(v); if (!n || !r.length) return '';
-    const a = r.map(c => yGet(c.id, n.d, n.time)), yes = a.filter(x => x === 'буду').length, no = a.filter(x => x === 'не смогу').length;
-    return '<div class="ya"><div class="h">Явка на встречу <span>· ' + human(n.d) + ', ' + n.time + ', против ' + esc(SHORT[n.opp] || vName(n.opp)) + '</span></div><div class="n"><div class="g">' + yes + '<small>будут</small></div><div class="r">' + no + '<small>не смогут</small></div><div>' + (r.length - yes - no) + '<small>не ответили</small></div></div></div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
     const v = teamV || p.v, r = roster(v), q = findQ.trim().toLowerCase();
@@ -752,7 +721,7 @@ a{color:inherit}
       return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits, p) : '<div class="empty">Никого не нашли</div>') + '</section>';
     }
     return sw + search + chips +
-      yaSum(v, r) + '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
+      '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
       '<section class="sec">' + (r.length ? plList(r, p) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') +
       (v === p.v ? '<a class="join" href="' + FORM + '" target="_blank" rel="noopener"><b>+</b>Стать игроком команды</a>' : '') + '</section>' +
       '<p class="note">Профиль есть у каждого игрока из заявок всех вузов. Нажмите на игрока, чтобы открыть.</p>';
@@ -813,8 +782,7 @@ a{color:inherit}
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-yv],[data-rp],[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
-    if (t.dataset.yv) { const p = byId(cur); if (p) sendYavka(p, t.dataset.yd, t.dataset.yt, t.dataset.yv); return; }
+    const t = e.target.closest('[data-rp],[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
     if (t.dataset.rp !== undefined) { rPol = t.dataset.rp; render(); return; }
     if (t.dataset.act === 'rating') { tab = 'league'; render(); const el = $('#rating'); if (el) el.scrollIntoView(); return; }
     if (t.dataset.tv) { teamV = t.dataset.tv; findQ = ''; render(); return; }
@@ -868,7 +836,6 @@ a{color:inherit}
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
-    API = String(cfg.pult_api || '').trim();
     const id = qs.has('copy') ? '' : (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     const J = await getJson('../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
@@ -877,9 +844,7 @@ a{color:inherit}
       sheet(id, cfg.list_igroki || 'Игроки').then(list => { if (list.length && Object.keys(list[0]).some(h => /^(фамил|фио)/.test(h))) { setPlayers(list); render(); } }).catch(() => {});
     }
     const cached = async () => { const L = await getJson('../data/liga.json'); if (L) { raw = { v: L.vuzy, m: L.matchi }; loaded = true; reload(); } };
-    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи'), sheet(id, 'Явка').catch(() => [])]).then(([v, m, y]) => {
-      yavka = {}; y.forEach(r => { const d = normDate(pick(r, 'дата')), vz = num(pick(r, 'вуз')), no = num(pick(r, '№', 'номер')), a = String(pick(r, 'ответ') || '').trim().toLowerCase(); if (d && vz && no && a) yavka[yKey(vz + '-' + no, d, normTime(pick(r, 'время')))] = a; });
-      raw = { v, m }; loaded = true; reload(); });
+    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => { raw = { v, m }; loaded = true; reload(); });
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
     const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
     loop();

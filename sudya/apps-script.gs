@@ -9,7 +9,6 @@
  */
 var LIST_MATCHI = 'Матчи';
 var LIST_SUDYI = 'Судьи';
-var LIST_YAVKA = 'Явка';
 var TZ = 'Europe/Moscow';
 
 function doPost(e) {
@@ -66,7 +65,6 @@ function head_(sh) {
 
 function handle_(req) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (req.action === 'yavka') return yavka_(ss, req);
   var name = judges_(ss)[String(req.pin || '').trim()];
   if (!name) return { ok: false, error: 'Неверный PIN' };
   var sh = ss.getSheetByName(LIST_MATCHI);
@@ -111,35 +109,4 @@ function handle_(req) {
     });
   }
   return { ok: true, name: name, rows: rows };
-}
-
-/**
- * Явка на встречу из приложения игрока (studenttennisleague.ru/igrok/): «Я буду» / «Не смогу».
- * Пишет на лист «Явка» (создается сам): одна строка = игрок + встреча, повторный ответ перезаписывает.
- * PIN не нужен: ответ только видит капитан, на счет не влияет.
- */
-function yavka_(ss, req) {
-  var ans = String(req.ans || '').trim().toLowerCase();
-  if (ans !== 'буду' && ans !== 'не смогу') return { ok: false, error: 'Ответ: буду или не смогу' };
-  var d = String(req.d || ''), t = String(req.time || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) return { ok: false, error: 'Нет встречи' };
-  var vuz = Number(req.vuz), nomer = Number(req.nomer);
-  if (!(vuz >= 1 && vuz <= 6) || !(nomer >= 1 && nomer <= 30)) return { ok: false, error: 'Нет игрока' };
-  var fio = String(req.fio || '').replace(/[=+@]/g, '').slice(0, 60);
-  var dd = d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var sh = ss.getSheetByName(LIST_YAVKA);
-    if (!sh) { sh = ss.insertSheet(LIST_YAVKA); sh.appendRow(['Дата', 'Время', 'Вуз', '№', 'Игрок', 'Ответ', 'Обновлено']); sh.getRange('A:B').setNumberFormat('@'); }
-    var vals = sh.getDataRange().getValues(), row = 0;
-    for (var i = 1; i < vals.length; i++) {
-      if (cellText_(vals[i][0]) === dd && timeText_(vals[i][1]) === t && Number(vals[i][2]) === vuz && Number(vals[i][3]) === nomer) { row = i + 1; break; }
-    }
-    var line = [dd, t, vuz, nomer, fio, ans, Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm:ss')];
-    if (row) sh.getRange(row, 1, 1, line.length).setValues([line]); else sh.appendRow(line);
-  } finally {
-    lock.releaseLock();
-  }
-  return { ok: true };
 }
