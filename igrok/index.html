@@ -500,18 +500,42 @@ a{color:inherit}
   const short = p => p.empty ? (p.pol === 'm' ? 'Парень ' : 'Девушка ') + p.rk : p.last + ' ' + (p.first[0] ? p.first[0] + '.' : '');
   const slotOf = (v, pol, rk) => players.find(q => q.v === v && q.pol === pol && q.rk === rk) || { v, pol, rk, empty: true };
 
-  /* матчи игрока: по вузу и номеру ракетки */
+  /* состав на встречу (DT 07.12): судья в пульте отмечает, кто сегодня 1-я, 2-я, 3-я ракетка (лист «Составы»).
+     Ракетки меняются от встречи к встрече, поэтому геймы матча идут тому, кто стоял под этим номером в этот день.
+     Пока состав встречи не отмечен — берем ракетку из заявки. */
+  let sostav = {};
+  function setSostav(list) {
+    sostav = {};
+    (list || []).forEach(r => {
+      const d = normDate(pick(r, 'дата')), v = num(pick(r, 'вуз')), rk = num(pick(r, 'ракетка')), pol = /^ж/i.test(String(pick(r, 'пол'))) ? 'f' : 'm';
+      if (!d || !v || !rk) return;
+      const k = d + '|' + normTime(pick(r, 'время')) + '|' + v;
+      (sostav[k] = sostav[k] || {})[pol + rk] = num(pick(r, '№', 'номер')) || '';
+    });
+  }
+  /* кто стоит на месте (pol, rk) у вуза v во встрече x: номер, '' — не вышел; undefined — состав не отмечен */
+  const lineup = (x, v) => sostav[x.d + '|' + x.time + '|' + num(v)];
+  const slotsAt = (x, v) => ['m', 'f'].flatMap(pol => x.sl[pol].map(rk => ({ pol, rk })));
+  /* матчи игрока */
   function myMatches(p) {
-    if (!p.rk) return [];
-    return rows.filter(x => (x.a === p.v || x.b === p.v) && x.sl[p.pol].includes(p.rk)).map(x => {
-      const home = x.a === p.v, my = home ? x.ga : x.gb, op = home ? x.gb : x.ga;
+    const out = [];
+    rows.forEach(x => {
+      if (x.a !== p.v && x.b !== p.v) return;
+      const L = lineup(x, p.v), home = x.a === p.v, opp = home ? x.b : x.a;
+      let rk;
+      if (L) { const me = slotsAt(x, p.v).find(z => z.pol === p.pol && L[z.pol + z.rk] === p.nomer); if (!me) return; rk = me.rk; }
+      else { if (!p.rk || !x.sl[p.pol].includes(p.rk)) return; rk = p.rk; }
+      /* техпоражение: кто-то из участников не вышел — матч в личную статистику не идет */
+      const LO = lineup(x, opp), tp = (L && slotsAt(x, p.v).some(z => L[z.pol + z.rk] === '')) || (LO && slotsAt(x, opp).some(z => LO[z.pol + z.rk] === ''));
+      const my = home ? x.ga : x.gb, op = home ? x.gb : x.ga;
       let partner = null;
       if (x.sl.kind !== 'Одиночка') {
-        if (x.sl.kind === 'Микст') { const o = p.pol === 'm' ? 'f' : 'm'; partner = slotOf(p.v, o, x.sl[o][0]); }
-        else partner = slotOf(p.v, p.pol, x.sl[p.pol].find(k => k !== p.rk));
+        const z = x.sl.kind === 'Микст' ? { pol: p.pol === 'm' ? 'f' : 'm', rk: x.sl[p.pol === 'm' ? 'f' : 'm'][0] } : { pol: p.pol, rk: x.sl[p.pol].find(k => k !== rk) };
+        partner = L ? (players.find(q => q.v === p.v && q.nomer === L[z.pol + z.rk]) || { v: p.v, pol: z.pol, rk: z.rk, empty: true }) : slotOf(p.v, z.pol, z.rk);
       }
-      return { ...x, opp: home ? x.b : x.a, my, op, partner, res: x.has && x.past ? (my > op ? 'w' : my < op ? 'l' : 'd') : '' };
+      out.push({ ...x, opp, my, op, partner, rk, tp, res: x.has && x.past && !tp ? (my > op ? 'w' : my < op ? 'l' : 'd') : '' });
     });
+    return out;
   }
   const och = n => n % 10 === 1 && n % 100 !== 11 ? 'очко' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'очка' : 'очков';
   function stats(list) {
@@ -525,7 +549,7 @@ a{color:inherit}
 
   /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
   function rating(pol) {
-    const l = players.filter(c => c.rk && (!pol || c.pol === pol)).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played }; })
+    const l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played }; }).filter(r => r.c.rk || r.n)
       .sort((a, b) => b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
     l.forEach((r, i) => r.pl = i && r.gw === l[i - 1].gw ? l[i - 1].pl : i + 1);
     return l;
@@ -555,8 +579,8 @@ a{color:inherit}
 
 
   /* «Об игроке» — красная карточка (DT 07.12 выбрал «Красный») */
-  function aboutBlock(p) {
-    const g = [['Курс', p.kurs], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Ракетка', p.rk ? RK[p.rk - 1] : 'в заявке'], ['Разряд', p.razr]].filter(x => x[1]);
+  function aboutBlock(p, rk) {
+    const g = [['Курс', p.kurs], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Ракетка', rk ? RK[rk - 1] : 'в заявке'], ['Разряд', p.razr]].filter(x => x[1]);
     return '<section class="sec"><h2>Об игроке</h2><div class="rd"><span class="st"></span><span class="w">' + p.nomer + '</span>' +
       '<div class="rd-h">' + mark(p.v, 'mk s') + '<span>Игрок № ' + p.nomer + ' · ' + (p.pol === 'm' ? 'парни' : 'девушки') + '</span></div>' +
       '<div class="rd-g">' + g.map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' +
@@ -564,12 +588,14 @@ a{color:inherit}
   }
   function viewMe(p) {
     const nm = pName(p), list = myMatches(p), s = stats(list);
+    /* ракетки меняются от встречи к встрече: показываем, кем играл в последней встрече */
+    const rk = (list.filter(m => m.res).pop() || {}).rk || p.rk;
     const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.part / team * 100) : 0;
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
     return '<div class="flow"><section class="hero"><span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>' +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
-      '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (p.rk ? RK[p.rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
+      '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
       '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>' +
       (SV ? statsV(p, list, s, share) : '<section class="sec"><h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2><div class="tiles">' +
         '<div class="tile r"><b>' + s.gw + '</b><small>Очки (выигранные геймы)</small></div>' +
@@ -578,7 +604,7 @@ a{color:inherit}
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
         rankStrip(p) + '</section>' + chart(list)) +
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
-      aboutBlock(p) +
+      aboutBlock(p, rk) +
       
       '</div><p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
@@ -739,7 +765,7 @@ a{color:inherit}
   let rPol = '';
   function ratingBlock(p) {
     const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), top = l.slice(0, 10);
-    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + (r.pl === 1 && r.gw ? ' first' : r.pl <= 3 ? ' t3' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + esc(r.c.last + ' ' + r.c.first) + '<small>' + esc((SHORT[r.c.v] || vName(r.c.v)) + ' · ' + (r.c.pol === 'm' ? 'М' : 'Ж') + r.c.rk + ' · матчей ' + r.n) + '</small></span><span class="pt">' + r.gw + '<small>' + och(r.gw) + '</small></span></button>';
+    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + (r.pl === 1 && r.gw ? ' first' : r.pl <= 3 ? ' t3' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + esc(r.c.last + ' ' + r.c.first) + '<small>' + esc((SHORT[r.c.v] || vName(r.c.v)) + ' · ' + (r.c.pol === 'm' ? 'парни' : 'девушки') + ' · матчей ' + r.n) + '</small></span><span class="pt">' + r.gw + '<small>' + och(r.gw) + '</small></span></button>';
     return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>по геймам в своих матчах</small></h2>' +
       '<div class="seg" style="margin:0 0 10px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
       (l.length ? '<div class="rt">' + top.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '<div class="empty">Рейтинг появится, когда в заявках будут ракетки</div>') +
@@ -844,7 +870,9 @@ a{color:inherit}
       sheet(id, cfg.list_igroki || 'Игроки').then(list => { if (list.length && Object.keys(list[0]).some(h => /^(фамил|фио)/.test(h))) { setPlayers(list); render(); } }).catch(() => {});
     }
     const cached = async () => { const L = await getJson('../data/liga.json'); if (L) { raw = { v: L.vuzy, m: L.matchi }; loaded = true; reload(); } };
-    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => { raw = { v, m }; loaded = true; reload(); });
+    /* «Составы» — пишет пульт судьи; если листа еще нет, Google может отдать другой лист — берем только строки с «Ракетка» и «Пол» */
+    const sost = () => sheet(id, 'Составы').then(l => l.filter(r => 'ракетка' in r && 'пол' in r)).catch(() => []);
+    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи'), sost()]).then(([v, m, so]) => { setSostav(so); raw = { v, m }; loaded = true; reload(); });
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
     const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
     loop();

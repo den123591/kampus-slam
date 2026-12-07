@@ -6,9 +6,13 @@
  *
  * Пульт (studenttennisleague.ru/sudya/) присылает сюда PIN судьи и геймы матча.
  * PIN-коды судей — на листе «Судьи» (столбцы «Имя», «PIN»).
+ * Перед встречей судья отмечает состав (3 парня + 3 девушки каждого вуза) — лист «Составы» создается сам.
+ * По составу приложение игрока (studenttennisleague.ru/igrok/) раздает геймы матчей игрокам.
  */
 var LIST_MATCHI = 'Матчи';
 var LIST_SUDYI = 'Судьи';
+var LIST_SOSTAV = 'Составы';
+var LIST_IGROKI = 'Игроки';
 var TZ = 'Europe/Moscow';
 
 function doPost(e) {
@@ -71,6 +75,8 @@ function handle_(req) {
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
 
+  if (req.action === 'sostav') return saveSostav_(ss, req, name);
+
   if (req.action === 'save') {
     var row = Number(req.row);
     var ga = req.ga === '' || req.ga === null ? '' : Number(req.ga);
@@ -108,5 +114,68 @@ function handle_(req) {
       sudya: H.sudya >= 0 ? cellText_(v[H.sudya]) : ''
     });
   }
-  return { ok: true, name: name, rows: rows };
+  return { ok: true, name: name, rows: rows, sostav: readSostav_(ss), igroki: readIgroki_(ss) };
+}
+
+/* ---------- состав на встречу (DT 07.12) ---------- */
+var SOSTAV_HEAD = ['Дата', 'Время', 'Вуз', 'Пол', 'Ракетка', '№', 'Игрок', 'Судья', 'Обновлено'];
+
+function readSostav_(ss) {
+  var sh = ss.getSheetByName(LIST_SOSTAV);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues().map(function (v) {
+    return { data: cellText_(v[0]), vremya: timeText_(v[1]), vuz: Number(v[2]), pol: cellText_(v[3]), rk: Number(v[4]), nomer: cellText_(v[5]), fio: cellText_(v[6]) };
+  });
+}
+
+/* игроки из заявок (лист «Игроки», если он есть): вуз, №, ФИО, пол */
+function readIgroki_(ss) {
+  var sh = ss.getSheetByName(LIST_IGROKI);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var vals = sh.getDataRange().getValues(), h = vals[0].map(function (x) { return String(x).trim().toLowerCase(); });
+  function col(names) { for (var i = 0; i < h.length; i++) for (var j = 0; j < names.length; j++) if (h[i].indexOf(names[j]) === 0) return i; return -1; }
+  var cV = col(['вуз']), cN = col(['№', 'номер']), cF = col(['фио']), cL = col(['фамил']), cI = col(['имя']), cP = col(['пол']);
+  var out = [];
+  for (var r = 1; r < vals.length; r++) {
+    var v = vals[r], fio = cF >= 0 ? cellText_(v[cF]) : (cellText_(v[cL]) + ' ' + (cI >= 0 ? cellText_(v[cI]) : '')).trim();
+    var vuz = Number(String(v[cV]).replace(/\D/g, '')), nomer = Number(String(v[cN]).replace(/\D/g, ''));
+    if (vuz && nomer && fio) out.push({ vuz: vuz, nomer: nomer, fio: fio, pol: /^ж/i.test(cellText_(v[cP])) ? 'ж' : 'м' });
+  }
+  return out;
+}
+
+/* req: { data: 'дд.мм.гггг', vremya: 'чч:мм', vuz: 1..6, slots: [{ pol: 'м'|'ж', rk: 1..3, nomer: '' (не вышел) | число, fio }] } */
+function saveSostav_(ss, req, name) {
+  var d = String(req.data || ''), t = String(req.vremya || ''), vuz = Number(req.vuz), slots = req.slots || [];
+  if (!/^\d{2}\.\d{2}\.\d{4}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) return { ok: false, error: 'Нет встречи' };
+  if (!(vuz >= 1 && vuz <= 6) || slots.length !== 6) return { ok: false, error: 'Нужно 6 мест: 3 парня и 3 девушки' };
+  var seen = {};
+  for (var i = 0; i < slots.length; i++) {
+    var s = slots[i];
+    if ((s.pol !== 'м' && s.pol !== 'ж') || !(s.rk >= 1 && s.rk <= 3)) return { ok: false, error: 'Неверное место в составе' };
+    if (s.nomer !== '' && s.nomer !== null) {
+      if (!(Number(s.nomer) >= 1 && Number(s.nomer) <= 30)) return { ok: false, error: 'Неверный номер игрока' };
+      if (seen[s.nomer]) return { ok: false, error: 'Один игрок стоит на двух местах' };
+      seen[s.nomer] = 1;
+    }
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = ss.getSheetByName(LIST_SOSTAV);
+    if (!sh) { sh = ss.insertSheet(LIST_SOSTAV); sh.appendRow(SOSTAV_HEAD); sh.getRange('A:B').setNumberFormat('@'); sh.setFrozenRows(1); }
+    var vals = sh.getDataRange().getValues();
+    for (var r = vals.length - 1; r >= 1; r--) {
+      if (cellText_(vals[r][0]) === d && timeText_(vals[r][1]) === t && Number(vals[r][2]) === vuz) sh.deleteRow(r + 1);
+    }
+    var now = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm:ss');
+    var lines = slots.map(function (s) {
+      var no = s.nomer === '' || s.nomer === null ? '' : Number(s.nomer);
+      return [d, t, vuz, s.pol, Number(s.rk), no, no === '' ? 'не вышел' : String(s.fio || '').replace(/^[=+@-]+/, '').slice(0, 60), name, now];
+    });
+    sh.getRange(sh.getLastRow() + 1, 1, lines.length, SOSTAV_HEAD.length).setValues(lines);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, sostav: readSostav_(ss) };
 }
