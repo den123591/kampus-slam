@@ -183,6 +183,7 @@ a{color:inherit}
 .tk-d{display:grid;place-content:center;justify-items:center;padding:12px 6px;background:var(--red);color:#fff;text-align:center;border-right:2px dashed rgba(255,255,255,.55)}
 .tk-d b{font:900 34px/1 var(--disp)}
 .tk-d small{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.tk-d em{margin-top:6px;font:700 10px var(--disp);font-style:normal;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .tk-d i{margin-top:8px;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.25);font:700 13px var(--disp);font-style:normal}
 .tk-b{padding:12px 14px}
 .tk-b .k{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
@@ -415,12 +416,12 @@ a{color:inherit}
     }).join('');
   }
   /* вариант c: билеты — красный корешок с датой и временем, бежевый билет */
-  const ticket = m => '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.start + '</i></div>' +
-    '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · корт ' + esc(m.kort) + '</div><div class="h">' + kindLine(m) + '</div>' +
+  const ticket = m => '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.start + '</i><em>Встреча ' + (m.time < '17:00' ? 1 : 2) + '</em></div>' +
+    '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · встреча ' + (m.time < '17:00' ? 1 : 2) + ' · корт ' + esc(m.kort) + ' · блок ' + esc(m.blok || 1) + '</div><div class="h">' + kindLine(m) + '</div>' +
     '<div class="tk-v">' + mark(p0().v) + '<span class="vs">VS</span>' + mark(m.opp) + esc(vName(m.opp)) + (m.has ? '<span class="sc">' + m.my + ':' + m.op + '</span>' : '') + '</div>' +
     '<div class="tk-f">' + (m.res ? '' : '<span>Разминка <b>' + addMin(m.start, -15) + '</b></span>') + '<span>Игра <b>' + m.start + '–' + m.end + '</b></span>' + (m.res ? '<span>Очки <b>+' + m.my + '</b></span>' : '') + '</div></div></div>';
   const p0 = () => byId(cur);
-  let MV = (() => { try { return localStorage.getItem('stl-mv') || 'b'; } catch (e) { return 'b'; } })();
+  let MV = (() => { try { return localStorage.getItem('stl-mv') || 'c'; } catch (e) { return 'c'; } })();
   function viewMatches(p) {
     const list = myMatches(p), up = list.filter(m => !m.past), done = list.filter(m => m.past).reverse();
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
