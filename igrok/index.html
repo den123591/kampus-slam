@@ -321,7 +321,18 @@ a{color:inherit}
 .sa-m,.sb-m{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border-top:1px solid var(--line)}
 .sa-m div,.sb-m div{padding:10px 4px 0;text-align:center}.sa-m div+div,.sb-m div+div{border-left:1px solid var(--line)}
 .sa-m b,.sb-m b{display:block;font:800 22px/1 var(--disp)}.sa-m small,.sb-m small{display:block;margin-top:4px;font-size:11px;color:var(--quiet)}
-.sa-ch{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.sa-ch .ch-b{height:104px}
+.sa-ch{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sa-ct{display:flex;align-items:baseline;gap:8px;font:800 13px var(--disp)}.sa-ct small{margin-left:auto;font:500 11px var(--disp);color:var(--quiet)}
+.lg2{position:relative;height:120px;margin-top:22px}
+.lg2 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lg2 .ar{fill:rgba(227,38,45,.22)}.lg2 .ln{fill:none;stroke:var(--red);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lg2 .dt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--red)}
+.lg2 .dt.no{background:#2a2a2a;box-shadow:none;width:8px;height:8px;margin:-4px 0 0 -4px}
+.lg2 .dt b{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:800 14px var(--disp)}
+.lg2-l{position:relative;height:34px;margin-top:8px;border-top:1px solid var(--line)}
+.lg2-l span{position:absolute;top:6px;transform:translateX(-50%);text-align:center;font:700 11px/1.2 var(--disp);color:var(--soft);white-space:nowrap}
+.lg2-l span small{display:block;font:500 10px var(--disp);color:var(--quiet)}
+.lg2-l span:first-child{transform:none;left:0!important;text-align:left}.lg2-l span:last-child{transform:none;left:auto!important;right:0;text-align:right}
 /* B красная карточка */
 .sb{position:relative;padding:16px;border-radius:14px;background:linear-gradient(155deg,var(--red),var(--red-2));overflow:hidden}
 .sb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -573,7 +584,7 @@ a{color:inherit}
       '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
-  const SV = qs.get('sv') || '';
+  const SV = qs.get('sv') || 'a'; /* DT 07.12 выбрал A */
   function perTour(list) {
     const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
     return [...g.values()];
@@ -590,16 +601,21 @@ a{color:inherit}
     const head = '<h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2>';
     const lbl = c => (/^\d+$/.test(c.m.t) ? 'Т' + c.m.t : '');
     if (SV === 'a') {
-      /* A: кольцо «вклад в вуз» + очки и место рядом, ниже столбики по турам */
+      /* A (DT 07.12): кольцо «доля очков вуза» + очки и место в лиге; ниже — линия очков по турам */
       const C = 2 * Math.PI * 42, off = C * (1 - Math.min(share, 100) / 100);
-      const max = Math.max(...cols.map(c => c.pts), 1);
+      const dn = cols.filter(c => c.has), mx = Math.max(...dn.map(c => c.pts), 1);
+      const W = 300, H = 100, n = Math.max(cols.length - 1, 1), xy = (i, v) => [(i / n * W).toFixed(1), (H - v / mx * (H - 22) - 4).toFixed(1)];
+      const P = cols.map((c, i) => c.has ? xy(i, c.pts) : null), pts = P.filter(Boolean);
+      const graph = pts.length ? '<div class="sa-ch"><div class="sa-ct">Очки по турам<small>сколько геймов взял за встречу</small></div>' +
+        '<div class="lg2"><svg viewBox="-12 -4 ' + (W + 24) + ' ' + (H + 8) + '" preserveAspectRatio="none"><path class="ar" d="M' + pts[0][0] + ',' + H + ' L' + pts.map(q => q.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + H + 'Z"/><polyline class="ln" points="' + pts.map(q => q.join(',')).join(' ') + '"/></svg>' +
+        cols.map((c, i) => { const [x, y] = xy(i, c.has ? c.pts : 0); return c.has ? '<span class="dt" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((+y + 4) / (H + 8)) * 100).toFixed(1) + '%"><b>' + c.pts + '</b></span>' : '<span class="dt no" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((H + 4) / (H + 8)) * 100).toFixed(1) + '%"></span>'; }).join('') + '</div>' +
+        '<div class="lg2-l">' + cols.map((c, i) => '<span style="left:' + ((((i / n * W) + 12) / (W + 24)) * 100).toFixed(1) + '%">' + lbl(c).replace('Т', 'Тур ') + '<small>' + (c.has ? esc(SHORT[c.m.opp] || '') : 'скоро') + '</small></span>').join('') + '</div></div>' : '';
       return '<section class="sec">' + head + '<div class="sa">' +
-        '<div class="sa-top"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + share + '%</b><small>вклад<br>в вуз</small></div>' +
-        '<div class="sa-r"><div class="pts">' + s.gw + '<small>' + och(s.gw) + '</small></div>' +
-        (pl ? '<button type="button" class="rkp" data-act="rating"><b>' + pl + '</b><span>место в лиге<small>' + R.mg.pl + '-е ' + ord(p) + ' · из ' + R.all.length + '</small></span></button>' : '') + '</div></div>' +
-        '<div class="sa-m"><div><b>' + s.played + '</b><small>матчей</small></div><div><b>' + s.avg + '</b><small>очков за матч</small></div><div><b>' + done.length + '</b><small>встреч</small></div></div>' +
-        (cols.length ? '<div class="sa-ch"><div class="ch-b">' + cols.map(c => '<div class="ch-c' + (c.has ? '' : ' no') + '"><b>' + (c.has ? c.pts : '·') + '</b><i style="height:' + (c.has ? Math.max(4, Math.round(c.pts / max * 80)) : 4) + 'px"></i></div>').join('') + '</div><div class="ch-l">' + cols.map(c => '<span>' + lbl(c) + '<small>' + esc(SHORT[c.m.opp] || '') + '</small></span>').join('') + '</div></div>' : '') +
-        '</div></section>';
+        '<div class="sa-top"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + share + '%</b><small>очков вуза<br>принес игрок</small></div>' +
+        '<div class="sa-r"><div class="pts">' + s.gw + '<small>' + och(s.gw) + ' за сезон<br>(выигранные геймы)</small></div>' +
+        (pl ? '<button type="button" class="rkp" data-act="rating"><b>' + pl + '</b><span>место в лиге<small>среди всех ' + R.all.length + ' игроков ›</small></span></button>' : '') + '</div></div>' +
+        '<div class="sa-m"><div><b>' + s.played + '</b><small>сыграно матчей</small></div><div><b>' + s.avg + '</b><small>очков в среднем за матч</small></div><div><b>' + (R.mg ? R.mg.pl : '—') + '</b><small>место ' + ord(p) + '</small></div></div>' +
+        graph + '</div></section>';
     }
     if (SV === 'b') {
       /* B: красная карточка сезона — очки, медаль места, линия набора очков по турам */
