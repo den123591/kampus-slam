@@ -262,7 +262,6 @@ a{color:inherit}
     <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
     <b>Мой профиль<small>Студенческая теннисная лига · 2027</small></b>
     <span class="sp"></span>
-    <button class="ic" id="b-share" type="button" aria-label="Поделиться профилем"><svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
   </header>
   <div id="demo" class="demo" hidden></div>
   <main id="view"></main>
@@ -530,7 +529,6 @@ a{color:inherit}
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
     $('#tabs').hidden = !p;
-    $('#b-share').hidden = !p;
     if (!p) { view.innerHTML = viewPick(pickVuz); return; }
     document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
     view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
@@ -554,6 +552,7 @@ a{color:inherit}
     if (t.dataset.pv) { PV = t.dataset.pv; try { localStorage.setItem('stl-pv', PV); } catch (e) {} render(); return; }
     if (t.dataset.tv) { teamV = t.dataset.tv; findQ = ''; render(); return; }
     if (t.dataset.mv) { MV = t.dataset.mv; try { localStorage.setItem('stl-mv', MV); } catch (e) {} render(); return; }
+    if (t.dataset.tab === 'me' && store.get() && store.get() !== cur && byId(store.get())) { go(store.get(), true); return; }
     if (t.dataset.tab) { tab = t.dataset.tab; render(); scrollTo(0, 0); }
     else if (t.dataset.seg) { viewMatches.w = t.dataset.seg; render(); }
     else if (t.dataset.id) { go(t.dataset.id, true); }
@@ -571,11 +570,7 @@ a{color:inherit}
     }
   });
   document.addEventListener('input', e => { if (e.target.id !== 'find') return; findQ = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#find'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (er) {} } });
-  $('#b-share').addEventListener('click', async () => {
-    const p = byId(cur); if (!p) return;
-    const url = location.origin + location.pathname + '?id=' + encodeURIComponent(p.id), text = pName(p).join(' ') + ' — профиль игрока СТЛ';
-    try { if (navigator.share) await navigator.share({ title: text, url }); else { await navigator.clipboard.writeText(url); toast('Ссылка скопирована'); } } catch (e) {}
-  });
+;
 
   /* ---------- данные: Google Таблица (как на сайте), запасной вариант — data/liga.json ---------- */
   let jsonpN = 0;
