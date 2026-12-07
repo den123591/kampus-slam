@@ -265,6 +265,46 @@ a{color:inherit}
 .sheet h3{font:800 18px var(--disp)}
 .sheet ol{margin:12px 0 0 18px;color:var(--soft);font-size:14px;line-height:1.55}
 .sheet .btn{margin-top:16px;width:100%}
+/* рейтинг игроков (DT 07.12: по геймам, где игрок участвовал) */
+.rk-me{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border-radius:10px;background:#efe7d8;color:#111;text-align:left;width:100%}
+.rk-me .pl1{font:900 34px/1 var(--disp);color:var(--red);min-width:44px}
+.rk-me .tx{flex:1;font-size:13px;color:#5d564b}.rk-me .tx b{display:block;font:800 15px var(--disp);color:#111}
+.rk-me .ar{font:700 20px var(--disp);color:var(--red)}
+.rt{display:flex;flex-direction:column;gap:6px}
+.rr{display:grid;grid-template-columns:34px auto 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.rr .p{font:900 20px var(--disp);text-align:center;color:var(--soft)}
+.rr.t3 .p{color:var(--red)}
+.rr .nm{min-width:0;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr .nm small{display:block;font-weight:500;font-size:11.5px;color:var(--quiet)}
+.rr .pt{text-align:right;font:900 20px/1 var(--disp)}.rr .pt small{display:block;font:600 9.5px var(--disp);color:var(--quiet);text-transform:uppercase;letter-spacing:.05em}
+.rr.me{background:#2a1213;border-color:#5a1d20}
+.rr.first{background:#efe7d8;color:#111;border-color:transparent}.rr.first .p{color:var(--red)}
+#rating{scroll-margin-top:70px}.rr.first .nm small,.rr.first .pt small{color:#5d564b}
+.rgap{text-align:center;color:var(--quiet);font-size:12px;line-height:1}
+/* очки по турам */
+.ch{padding:14px 12px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ch-b{display:flex;align-items:flex-end;gap:6px;height:120px}
+.ch-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ch-c b{font:800 13px var(--disp);margin-bottom:4px}
+.ch-c i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:var(--red)}
+.ch-c.no i{background:#2c2c2c}.ch-c.no b{color:var(--quiet)}
+.ch-l{display:flex;gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.ch-l span{flex:1;text-align:center;font-size:10.5px;color:var(--quiet);line-height:1.2;min-width:0}
+.ch-l span small{display:block;font-size:9.5px}
+.ch-n{margin-top:8px;font-size:12px;color:var(--quiet)}
+/* явка на встречу */
+.yv{position:relative;z-index:1;display:flex;gap:8px;margin-top:12px}
+.yv button{flex:1;padding:11px 8px;border-radius:9px;border:1.5px solid #ddd;background:#fff;color:#111;font-weight:700;font-size:14px}
+.yv button[data-yv="буду"][aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.yv button[data-yv="не смогу"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.yv-n{position:relative;z-index:1;margin-top:7px;font-size:11.5px;color:#777}
+.ya{margin:10px 16px 0;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ya .h{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.ya .h span{color:var(--quiet);font-weight:500;letter-spacing:0;text-transform:none}
+.ya .n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.ya .n div{font:900 24px/1 var(--disp)}.ya .n small{display:block;margin-top:3px;font:500 11px var(--disp);color:var(--quiet)}
+.ya .g{color:var(--ok)}.ya .r{color:var(--red)}
+.cd .yb{position:absolute;right:7px;top:7px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--disp);color:#fff;background:#111}
+.cd .yb.no{background:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);padding:10px 14px;border-radius:8px;background:#fff;color:#111;font-weight:600;font-size:13px}
 </style>
 </head>
@@ -410,6 +450,29 @@ a{color:inherit}
     return s;
   }
 
+  /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
+  function rating(pol) {
+    const l = players.filter(c => c.rk && (!pol || c.pol === pol)).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played }; })
+      .sort((a, b) => b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
+    l.forEach((r, i) => r.pl = i && r.gw === l[i - 1].gw ? l[i - 1].pl : i + 1);
+    return l;
+  }
+  /* явка на встречу (DT 07.12, «Я буду / не смогу»): лист «Явка» в Google Таблице + копия на телефоне */
+  let yavka = {}, API = '';
+  const yKey = (id, d, t) => id + '|' + d + '|' + t;
+  const yLocal = { get: () => { try { return JSON.parse(localStorage.getItem('stl-yavka') || '{}'); } catch (e) { return {}; } }, set: o => { try { localStorage.setItem('stl-yavka', JSON.stringify(o)); } catch (e) {} } };
+  const yGet = (id, d, t) => yLocal.get()[yKey(id, d, t)] || yavka[yKey(id, d, t)] || '';
+  /* ближайшая встреча вуза (дата + время сбора) */
+  const nextMeet = v => { const x = rows.find(r => !r.past && (r.a === v || r.b === v)); return x ? { d: x.d, time: x.time, t: x.t, opp: x.a === v ? x.b : x.a } : null; };
+  async function sendYavka(p, d, time, ans) {
+    const L = yLocal.get(); L[yKey(p.id, d, time)] = ans; yLocal.set(L); render();
+    if (!API || DEMO || p.primer) { toast(ans === 'буду' ? 'Отмечено: буду' : 'Отмечено: не смогу'); return; }
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'yavka', d, time, vuz: num(p.v), nomer: p.nomer, fio: p.last + ' ' + p.first, ans }) }).then(r => r.json());
+      toast(r && r.ok ? 'Капитан увидит: ' + ans : 'Не отправилось, попробуйте позже');
+    } catch (e) { toast('Нет связи, отметка сохранена на телефоне'); }
+  }
+
   /* ---------- экраны ---------- */
   const view = $('#view');
   const withP = q => q.empty ? (q.pol === 'm' ? 'парнем' : 'девушкой') + ' №' + q.rk : esc(short(q));
@@ -429,7 +492,13 @@ a{color:inherit}
     return '<div class="next"><div class="k">Следующий матч · ' + tourL(n.t) + '</div><div class="cd">' + cd + '</div>' +
       '<div class="t">' + dow(n.d).replace(/^./, c => c.toUpperCase()) + ', ' + human(n.d) + '</div>' +
       '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ', игра ' + n.start + '–' + n.end + ' · Сокольники</div>' +
-      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div></div>';
+      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div>' + yvBlock(p0(), n) + '</div>';
+  }
+  function yvBlock(p, n) {
+    if (!p || p.id !== store.get() || n.live) return '';
+    const a = yGet(p.id, n.d, n.time);
+    return '<div class="yv">' + ['буду', 'не смогу'].map(x => '<button type="button" data-yv="' + x + '" data-yd="' + n.d + '" data-yt="' + n.time + '" aria-pressed="' + (a === x) + '">' + (x === 'буду' ? 'Я буду' : 'Не смогу') + '</button>').join('') + '</div>' +
+      '<div class="yv-n">' + (a ? 'Ответ виден капитану. Можно поменять до встречи.' : 'Отметьтесь, чтобы капитан собрал состав.') + '</div>';
   }
 
   /* «Об игроке» — красная карточка (DT 07.12 выбрал «Красный») */
@@ -454,11 +523,27 @@ a{color:inherit}
         '<div class="tile"><b>' + s.played + '</b><small>Сыграно матчей</small></div>' +
         '<div class="tile"><b>' + s.avg + '</b><small>Очков за матч</small></div>' +
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
-        '</section>' +
+        rankStrip(p) + '</section>' + chart(list) +
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
       aboutBlock(p) +
       
       '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
+  }
+  function rankStrip(p) {
+    if (!p.rk) return '';
+    const all = rating(), me = all.find(r => r.c.id === p.id), g = rating(p.pol), mg = g.find(r => r.c.id === p.id);
+    if (!me || !me.n) return '';
+    return '<button type="button" class="rk-me" data-act="rating"><span class="pl1">' + me.pl + '</span><span class="tx"><b>Место в рейтинге лиги</b>из ' + all.length + ' игроков · среди ' + (p.pol === 'm' ? 'парней' : 'девушек') + ' ' + mg.pl + '-е</span><span class="ar">›</span></button>';
+  }
+  /* очки по турам: столбик = геймы игрока за встречу */
+  function chart(list) {
+    const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
+    const cols = [...g.values()]; if (!cols.some(c => c.has)) return '';
+    const max = Math.max(...cols.map(c => c.pts), 1), done = cols.filter(c => c.has), best = done.reduce((a, c) => c.pts > a.pts ? c : a, done[0]);
+    return '<section class="sec"><h2>Очки по турам<small>геймы за встречу</small></h2><div class="ch"><div class="ch-b">' +
+      cols.map(c => '<div class="ch-c' + (c.has ? '' : ' no') + '"><b>' + (c.has ? c.pts : '·') + '</b><i style="height:' + (c.has ? Math.max(4, Math.round(c.pts / max * 92)) : 4) + 'px"></i></div>').join('') + '</div>' +
+      '<div class="ch-l">' + cols.map(c => '<span>' + (/^\d+$/.test(c.m.t) ? 'Т' + c.m.t : '') + '<small>' + esc(SHORT[c.m.opp] || '') + '</small></span>').join('') + '</div>' +
+      '<div class="ch-n">Лучший тур — ' + tourL(best.m.t) + ' против ' + esc(SHORT[best.m.opp] || vName(best.m.opp)) + ': ' + best.pts + ' ' + och(best.pts) + '</div></div></section>';
   }
   /* вариант b: по встречам — шапка встречи (соперник, сумма очков игрока) и 3 матча строками */
   function meetBlocks(show) {
@@ -501,13 +586,19 @@ a{color:inherit}
   /* «Игроки» — 3 вида (DT 07.12 выбирает): a бежевые карточки, b список, c темная сетка */
   const PV = 'a'; /* DT 07.12: только карточки */
   const ptsOf = c => stats(myMatches(c)).gw;
+  const yBadge = c => { const n = nextMeet(c.v), a = n ? yGet(c.id, n.d, n.time) : ''; return a === 'буду' ? '<span class="yb" title="Будет">✓</span>' : a === 'не смогу' ? '<span class="yb no" title="Не сможет">✕</span>' : ''; };
   function plList(list, p) {
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
       const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
       return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span>' + yBadge(c) + '<img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+  }
+  function yaSum(v, r) {
+    const n = nextMeet(v); if (!n || !r.length) return '';
+    const a = r.map(c => yGet(c.id, n.d, n.time)), yes = a.filter(x => x === 'буду').length, no = a.filter(x => x === 'не смогу').length;
+    return '<div class="ya"><div class="h">Явка на встречу <span>· ' + human(n.d) + ', ' + n.time + ', против ' + esc(SHORT[n.opp] || vName(n.opp)) + '</span></div><div class="n"><div class="g">' + yes + '<small>будут</small></div><div class="r">' + no + '<small>не смогут</small></div><div>' + (r.length - yes - no) + '<small>не ответили</small></div></div></div>';
   }
   function viewTeam(p) {
     const v = teamV || p.v, r = roster(v), q = findQ.trim().toLowerCase();
@@ -520,7 +611,7 @@ a{color:inherit}
       return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits, p) : '<div class="empty">Никого не нашли</div>') + '</section>';
     }
     return sw + search + chips +
-      '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
+      yaSum(v, r) + '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
       '<section class="sec">' + (r.length ? plList(r, p) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') +
       (v === p.v ? '<a class="join" href="' + FORM + '" target="_blank" rel="noopener"><b>+</b>Стать игроком команды</a>' : '') + '</section>' +
       '<p class="note">Профиль есть у каждого игрока из заявок всех вузов. Нажмите на игрока, чтобы открыть.</p>';
@@ -532,7 +623,17 @@ a{color:inherit}
     return '<section class="sec"><h2>Турнирная таблица<small>по сумме геймов</small></h2><table class="tb"><thead><tr><th class="c">#</th><th>Вуз</th><th class="c">Игры</th><th class="c">Геймы</th></tr></thead><tbody>' +
       list.map((s, i) => '<tr class="' + (s.v === p.v ? 'me ' : '') + (i < 4 ? 'po' : '') + '"><td class="p">' + (i + 1) + '</td><td><span class="u">' + mark(s.v, 'mk s') + esc(vName(s.v)) + '</span></td><td class="c">' + s.n.size + '</td><td class="c"><b>' + s.g + '</b></td></tr>').join('') +
       '</tbody></table><p class="legend">Места 1–4 — плей-офф. Финал 12 июня 2027. Ваш вуз выделен.</p></section>' +
+      ratingBlock(p) +
       '<div class="btns"><a class="btn" href="../vstrechi/">Все встречи</a><a class="btn" href="../">Сайт лиги</a></div>';
+  }
+  let rPol = '';
+  function ratingBlock(p) {
+    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), top = l.slice(0, 10);
+    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + (r.pl === 1 && r.gw ? ' first' : r.pl <= 3 ? ' t3' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + esc(r.c.last + ' ' + r.c.first) + '<small>' + esc((SHORT[r.c.v] || vName(r.c.v)) + ' · ' + (r.c.pol === 'm' ? 'М' : 'Ж') + r.c.rk + ' · матчей ' + r.n) + '</small></span><span class="pt">' + r.gw + '<small>' + och(r.gw) + '</small></span></button>';
+    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>по геймам в своих матчах</small></h2>' +
+      '<div class="seg" style="margin:0 0 10px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      (l.length ? '<div class="rt">' + top.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '<div class="empty">Рейтинг появится, когда в заявках будут ракетки</div>') +
+      '<p class="legend">Очки = геймы, выигранные в матчах, где игрок участвовал (одиночка и пары). При равенстве места делятся.</p></section>';
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt="" loading="lazy"><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   function viewPick(v) {
@@ -571,7 +672,10 @@ a{color:inherit}
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
+    const t = e.target.closest('[data-yv],[data-rp],[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
+    if (t.dataset.yv) { const p = byId(cur); if (p) sendYavka(p, t.dataset.yd, t.dataset.yt, t.dataset.yv); return; }
+    if (t.dataset.rp !== undefined) { rPol = t.dataset.rp; render(); return; }
+    if (t.dataset.act === 'rating') { tab = 'league'; render(); const el = $('#rating'); if (el) el.scrollIntoView(); return; }
     if (t.dataset.tv) { teamV = t.dataset.tv; findQ = ''; render(); return; }
     if (t.dataset.tab === 'me' && store.get() && store.get() !== cur && byId(store.get())) { go(store.get(), true); return; }
     if (t.dataset.tab) { tab = t.dataset.tab; render(); scrollTo(0, 0); }
@@ -623,6 +727,7 @@ a{color:inherit}
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
+    API = String(cfg.pult_api || '').trim();
     const id = qs.has('copy') ? '' : (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     const J = await getJson('../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
@@ -631,7 +736,9 @@ a{color:inherit}
       sheet(id, cfg.list_igroki || 'Игроки').then(list => { if (list.length && Object.keys(list[0]).some(h => /^(фамил|фио)/.test(h))) { setPlayers(list); render(); } }).catch(() => {});
     }
     const cached = async () => { const L = await getJson('../data/liga.json'); if (L) { raw = { v: L.vuzy, m: L.matchi }; loaded = true; reload(); } };
-    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => { raw = { v, m }; loaded = true; reload(); });
+    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи'), sheet(id, 'Явка').catch(() => [])]).then(([v, m, y]) => {
+      yavka = {}; y.forEach(r => { const d = normDate(pick(r, 'дата')), vz = num(pick(r, 'вуз')), no = num(pick(r, '№', 'номер')), a = String(pick(r, 'ответ') || '').trim().toLowerCase(); if (d && vz && no && a) yavka[yKey(vz + '-' + no, d, normTime(pick(r, 'время')))] = a; });
+      raw = { v, m }; loaded = true; reload(); });
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
     const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
     loop();
