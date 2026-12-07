@@ -241,6 +241,25 @@ a{color:inherit}
 .join{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:13px;border-radius:10px;border:1.5px dashed #3a3a3a;color:var(--soft);font-weight:600;font-size:14px;text-decoration:none}
 .join b{color:var(--red);font-size:20px}
 
+/* «Об игроке» */
+.ank{border-radius:12px;overflow:hidden;background:#efe7d8;color:#111}
+.ank-h{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;background:var(--red);color:#fff}
+.ank-h span{font:700 11px var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.ank-h b{font:900 20px var(--disp)}
+.ank-r{display:flex;justify-content:space-between;gap:16px;padding:11px 14px;border-top:1px solid #d9cfbd}
+.ank-r:nth-child(2){border-top:0}
+.ank-r small{font-size:13px;color:#5d564b}
+.ank-r b{font-weight:700;font-size:14.5px;text-align:right}
+.nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-radius:12px;overflow:hidden;background:#efe7d8;color:#111}
+.nums div{padding:14px 6px 12px;text-align:center;border-left:2px solid var(--red)}
+.nums div:first-child{border-left:0}
+.nums b{display:block;font:900 32px/1 var(--disp)}
+.nums small{display:block;margin-top:5px;font:600 10.5px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:#5d564b}
+.nums-f{margin-top:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.nums-f div{padding:11px 14px;border-top:1px solid var(--line);font-weight:600;font-size:14.5px}
+.nums-f div:first-child{border-top:0}
+.nums-f small{display:block;font-weight:400;font-size:11px;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+
 /* нижнее меню */
 .tabs{position:fixed;left:50%;bottom:0;z-index:30;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(8,8,8,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #1d1d1d}
 .tabs button{display:grid;justify-items:center;gap:3px;padding:6px 0;font:600 10.5px var(--disp);color:var(--quiet)}
@@ -419,6 +438,20 @@ a{color:inherit}
       '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div></div>';
   }
 
+  /* «Об игроке» — 3 вида (DT 07.12 выбирает): a сетка, b анкета, c полоса цифр */
+  let AV = (() => { try { return localStorage.getItem('stl-av') || 'b'; } catch (e) { return 'b'; } })();
+  function aboutBlock(p) {
+    const f = [['Курс', p.kurs], ['Разряд', p.razr], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Вуз', SHORT[p.v] || vName(p.v)], ['Факультет', p.fak], ['Номер в заявке', String(p.nomer)], ['Ракетка', p.rk ? RK[p.rk - 1] : ''], ['Сезон', '2027']].filter(x => x[1]);
+    const sw = SHOWA ? '<div class="vsw" style="margin:0 0 10px"><b>Вид:</b>' + [['a', 'Сетка'], ['b', 'Анкета'], ['c', 'Цифры']].map(x => '<button type="button" data-av="' + x[0] + '" aria-pressed="' + (AV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '';
+    let body;
+    if (AV === 'b') body = '<div class="ank"><div class="ank-h"><span>Анкета игрока</span><b>№ ' + p.nomer + '</b></div>' + f.map(x => '<div class="ank-r"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>';
+    else if (AV === 'c') {
+      const big = [['Рост', p.rost, 'см'], ['Курс', num(p.kurs), 'курс'], ['Рука', p.ruka ? (/лев/i.test(p.ruka) ? 'Л' : 'П') : '', p.ruka ? p.ruka.toLowerCase() : ''], ['Ракетка', p.rk, 'ракетка']].filter(x => x[1]);
+      body = '<div class="nums">' + big.map(x => '<div><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>').join('') + '</div>' +
+        '<div class="nums-f">' + [['Вуз', vName(p.v)], ['Факультет', p.fak], ['Разряд', p.razr]].filter(x => x[1]).map(x => '<div><small>' + x[0] + '</small>' + esc(x[1]) + '</div>').join('') + '</div>';
+    } else body = '<div class="facts">' + f.filter(x => x[0] !== 'Факультет' && x[0] !== 'Вуз' && x[0] !== 'Номер в заявке').slice(0, 4).map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + (p.fak ? '<div style="grid-column:1/-1"><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div>';
+    return '<section class="sec"><h2>Об игроке</h2>' + sw + body + '</section>';
+  }
   function viewMe(p) {
     const nm = pName(p), list = myMatches(p), s = stats(list);
     const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.gw / team * 100) : 0;
@@ -435,7 +468,7 @@ a{color:inherit}
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
         '</section>' +
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
-      '<section class="sec"><h2>Об игроке</h2><div class="facts">' + [['Курс', p.kurs], ['Разряд', p.razr], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Сезон', '2027']].filter(f => f[1]).slice(0, 4).map(f => fact(f[0], f[1])).join('') + (p.fak ? '<div style="grid-column:1/-1"><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div></section>' +
+      aboutBlock(p) +
       
       '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
@@ -523,7 +556,7 @@ a{color:inherit}
   /* ---------- навигация ---------- */
   const store = { get: () => { try { return localStorage.getItem('stl-me'); } catch (e) { return null; } }, set: v => { try { localStorage.setItem('stl-me', v); } catch (e) {} } };
   let pickVuz = '';
-  const SHOWV = false;
+  const SHOWV = false, SHOWA = qs.has('vid');
   function render() {
     const id = cur;
     const p = id && byId(id);
@@ -548,7 +581,8 @@ a{color:inherit}
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
+    const t = e.target.closest('[data-av],[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
+    if (t.dataset.av) { AV = t.dataset.av; try { localStorage.setItem('stl-av', AV); } catch (e) {} render(); return; }
     if (t.dataset.tv) { teamV = t.dataset.tv; findQ = ''; render(); return; }
     if (t.dataset.tab === 'me' && store.get() && store.get() !== cur && byId(store.get())) { go(store.get(), true); return; }
     if (t.dataset.tab) { tab = t.dataset.tab; render(); scrollTo(0, 0); }
