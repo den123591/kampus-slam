@@ -416,8 +416,8 @@ a{color:inherit}
     }).join('');
   }
   /* вариант c: билеты — красный корешок с датой и временем, бежевый билет */
-  const ticket = m => '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.start + '</i><em>Встреча ' + (m.time < '17:00' ? 1 : 2) + '</em></div>' +
-    '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · встреча ' + (m.time < '17:00' ? 1 : 2) + ' · корт ' + esc(m.kort) + ' · блок ' + esc(m.blok || 1) + '</div><div class="h">' + kindLine(m) + '</div>' +
+  const ticket = m => '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.start + '</i><em>' + m.time + '–' + addMin(m.time, 210) + '</em></div>' +
+    '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · корт ' + esc(m.kort) + '</div><div class="h">' + kindLine(m) + '</div>' +
     '<div class="tk-v">' + mark(p0().v) + '<span class="vs">VS</span>' + mark(m.opp) + esc(vName(m.opp)) + (m.has ? '<span class="sc">' + m.my + ':' + m.op + '</span>' : '') + '</div>' +
     '<div class="tk-f">' + (m.res ? '' : '<span>Разминка <b>' + addMin(m.start, -15) + '</b></span>') + '<span>Игра <b>' + m.start + '–' + m.end + '</b></span>' + (m.res ? '<span>Очки <b>+' + m.my + '</b></span>' : '') + '</div></div></div>';
   const p0 = () => byId(cur);
