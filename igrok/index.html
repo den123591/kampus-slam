@@ -260,6 +260,30 @@ a{color:inherit}
 .nums-f div:first-child{border-top:0}
 .nums-f small{display:block;font-weight:400;font-size:11px;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
 
+.vsw.w{flex-wrap:wrap}
+.vsw.w b{width:100%;padding:2px 6px}
+.vsw.w button{flex:1 1 30%}
+.ps{display:grid;grid-template-columns:78px minmax(0,1fr);border-radius:12px;overflow:hidden;background:#efe7d8;color:#111}
+.ps-s{display:grid;place-content:center;justify-items:center;gap:2px;padding:12px 4px;background:var(--red);color:#fff;border-right:2px dashed rgba(255,255,255,.55);text-align:center}
+.ps-s b{font:900 44px/1 var(--disp)}
+.ps-s small{font:700 10px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.ps-b{padding:12px 14px}
+.ps-h{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.ps-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px}
+.ps-g .w{grid-column:1/-1;padding-top:9px;border-top:1px solid #d9cfbd}
+.ps-g small{display:block;font-size:11px;color:#5d564b}
+.ps-g b{display:block;margin-top:1px;font-weight:800;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{padding:9px 13px;border-radius:999px;background:#efe7d8;color:#111;font-weight:700;font-size:14px}
+.tags span.r{background:var(--red);color:#fff}
+.ics{border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.ics div{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.ics div:first-child{border-top:0}
+.ics .i{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#2a1213}
+.ics svg{width:20px;height:20px;fill:none;stroke:var(--red);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ics .t{font-weight:700;font-size:15px}
+.ics .t small{display:block;font-weight:400;font-size:11.5px;color:var(--quiet)}
+
 /* нижнее меню */
 .tabs{position:fixed;left:50%;bottom:0;z-index:30;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(8,8,8,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #1d1d1d}
 .tabs button{display:grid;justify-items:center;gap:3px;padding:6px 0;font:600 10.5px var(--disp);color:var(--quiet)}
@@ -442,13 +466,23 @@ a{color:inherit}
   let AV = (() => { try { return localStorage.getItem('stl-av') || 'b'; } catch (e) { return 'b'; } })();
   function aboutBlock(p) {
     const f = [['Курс', p.kurs], ['Разряд', p.razr], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Вуз', SHORT[p.v] || vName(p.v)], ['Факультет', p.fak], ['Номер в заявке', String(p.nomer)], ['Ракетка', p.rk ? RK[p.rk - 1] : ''], ['Сезон', '2027']].filter(x => x[1]);
-    const sw = SHOWA ? '<div class="vsw" style="margin:0 0 10px"><b>Вид:</b>' + [['a', 'Сетка'], ['b', 'Анкета'], ['c', 'Цифры']].map(x => '<button type="button" data-av="' + x[0] + '" aria-pressed="' + (AV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '';
+    const sw = SHOWA ? '<div class="vsw w" style="margin:0 0 10px"><b>Вид:</b>' + [['a', 'Сетка'], ['b', 'Анкета'], ['c', 'Цифры'], ['d', 'Пропуск'], ['e', 'Метки'], ['f', 'Значки']].map(x => '<button type="button" data-av="' + x[0] + '" aria-pressed="' + (AV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '';
     let body;
     if (AV === 'b') body = '<div class="ank"><div class="ank-h"><span>Анкета игрока</span><b>№ ' + p.nomer + '</b></div>' + f.map(x => '<div class="ank-r"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>';
     else if (AV === 'c') {
       const big = [['Рост', p.rost, 'см'], ['Курс', num(p.kurs), 'курс'], ['Рука', p.ruka ? (/лев/i.test(p.ruka) ? 'Л' : 'П') : '', p.ruka ? p.ruka.toLowerCase() : ''], ['Ракетка', p.rk, 'ракетка']].filter(x => x[1]);
       body = '<div class="nums">' + big.map(x => '<div><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>').join('') + '</div>' +
         '<div class="nums-f">' + [['Вуз', vName(p.v)], ['Факультет', p.fak], ['Разряд', p.razr]].filter(x => x[1]).map(x => '<div><small>' + x[0] + '</small>' + esc(x[1]) + '</div>').join('') + '</div>';
+    } else if (AV === 'd') {
+      body = '<div class="ps"><div class="ps-s"><small>Игрок</small><b>' + p.nomer + '</b><small>' + (p.pol === 'm' ? 'парни' : 'девушки') + '</small></div><div class="ps-b"><div class="ps-h">Пропуск игрока · сезон 2027</div><div class="ps-g">' +
+        f.filter(x => !['Номер в заявке', 'Сезон', 'Вуз'].includes(x[0])).sort((x, y) => (x[0] === 'Факультет') - (y[0] === 'Факультет')).map(x => '<div' + (x[0] === 'Факультет' ? ' class="w"' : '') + '><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div></div></div>';
+    } else if (AV === 'e') {
+      const tags = [p.kurs, p.rost ? p.rost + ' см' : '', p.ruka ? p.ruka.toLowerCase() + ' рука' : '', p.rk ? RK[p.rk - 1] + ' ракетка' : '', p.razr ? 'разряд ' + p.razr : '', p.fak].filter(Boolean);
+      body = '<div class="tags"><span class="r">№ ' + p.nomer + '</span>' + tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>';
+    } else if (AV === 'f') {
+      const I = { kurs: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>', rost: '<path d="M8 3v18M8 3l-3 3M8 3l3 3M8 21l-3-3M8 21l3-3M14 6h6M14 10h4M14 14h6M14 18h4"/>', ruka: '<path d="M7 11V5a1.5 1.5 0 013 0v5M10 10V4a1.5 1.5 0 013 0v6M13 10V5a1.5 1.5 0 013 0v7M16 12V8a1.5 1.5 0 013 0v6c0 4-3 7-7 7-3 0-5-2-6.5-4L3 13a1.5 1.5 0 012.5-1.5L7 13"/>', rk: '<ellipse cx="9" cy="9" rx="5.5" ry="6.5" transform="rotate(-40 9 9)"/><path d="M13 13l7 7"/>', fak: '<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>', razr: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>' };
+      const rowsF = [['kurs', 'Курс', p.kurs], ['rost', 'Рост', p.rost ? p.rost + ' см' : ''], ['ruka', 'Игровая рука', p.ruka], ['rk', 'Ракетка', p.rk ? RK[p.rk - 1] : ''], ['razr', 'Разряд', p.razr], ['fak', 'Факультет', p.fak]].filter(x => x[2]);
+      body = '<div class="ics">' + rowsF.map(x => '<div><span class="i"><svg viewBox="0 0 24 24">' + I[x[0]] + '</svg></span><span class="t"><small>' + x[1] + '</small>' + esc(x[2]) + '</span></div>').join('') + '</div>';
     } else body = '<div class="facts">' + f.filter(x => x[0] !== 'Факультет' && x[0] !== 'Вуз' && x[0] !== 'Номер в заявке').slice(0, 4).map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + (p.fak ? '<div style="grid-column:1/-1"><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div>';
     return '<section class="sec"><h2>Об игроке</h2>' + sw + body + '</section>';
   }
