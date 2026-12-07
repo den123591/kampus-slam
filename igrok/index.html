@@ -188,10 +188,12 @@ a{color:inherit}
 .tk-b{padding:12px 14px}
 .tk-b .k{font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
 .tk-b .h{margin-top:3px;font:800 17px/1.15 var(--disp)}
-.tk-v{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:13.5px}
-.tk-v .mk{width:30px;height:30px}
+.tk-v{display:flex;align-items:center;gap:7px;margin-top:10px;font-weight:700;font-size:16px;line-height:1.15}
+.tk-v .on{flex:1;min-width:0;font-size:15px}
+.tk-v .sc small{display:block;font:600 10px var(--disp);text-transform:uppercase;letter-spacing:.06em;color:#5d564b;text-align:right}
+.tk-v .mk{width:38px;height:38px}
 .tk-v .vs{font:900 12px var(--disp);color:var(--red)}
-.tk-v .sc{margin-left:auto;font:900 22px var(--disp)}
+.tk-v .sc{margin-left:auto;font:900 26px/1 var(--disp);text-align:right}
 .tk-f{display:flex;flex-wrap:wrap;gap:4px 12px;white-space:nowrap;margin-top:10px;padding-top:9px;border-top:1px solid #d9cfbd;font-size:12px;color:#5d564b}
 .tk-f b{color:#111}
 
@@ -415,19 +417,27 @@ a{color:inherit}
           (m.has ? '<div class="r">' + m.my + ':' + m.op + (m.res ? '<small>+' + m.my + '</small>' : '<small style="color:var(--red)">● идет</small>') + '</div>' : '<div class="r no">' + m.end + '</div>') + '</div>').join('') + '</div>';
     }).join('');
   }
-  /* вариант c: билеты — красный корешок с датой и временем, бежевый билет */
-  const ticket = m => '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.start + '</i></div>' +
-    '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · корт ' + esc(m.kort) + '</div><div class="h">' + kindLine(m) + '</div>' +
-    '<div class="tk-v">' + mark(p0().v) + '<span class="vs">VS</span>' + mark(m.opp) + esc(vName(m.opp)) + (m.has ? '<span class="sc">' + m.my + ':' + m.op + '</span>' : '') + '</div>' +
-    '<div class="tk-f">' + (m.res ? '' : '<span>Разминка <b>' + addMin(m.start, -15) + '</b></span>') + '<span>Игра <b>' + m.start + '–' + m.end + '</b></span>' + (m.res ? '<span>Очки <b>+' + m.my + '</b></span>' : '') + '</div></div></div>';
+  /* вариант c: билеты — один билет на встречу (DT 07.12): дата и время встречи, соперник, очки игрока */
+  function tickets(show) {
+    const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
+    return [...g.values()].map(ms => {
+      const m = ms[0], any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
+      const first = ms.map(x => x.start).sort()[0];
+      return '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.time + '</i></div>' +
+        '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · Сокольники</div>' +
+        '<div class="tk-v">' + mark(p0().v) + '<span class="vs">VS</span>' + mark(m.opp) + '<span class="on">' + esc(SHORT[m.opp] && !(names[m.opp] && !/^вуз\s*\d/i.test(names[m.opp])) ? SHORT[m.opp].replace('Вуз 5', 'Вуз ?') : vName(m.opp)) + '</span>' + (any ? '<span class="sc">' + tot + '<small>' + och(tot) + '</small></span>' : '') + '</div>' +
+        '<div class="tk-f">' + (done ? '<span>Сыграно матчей <b>' + ms.length + '</b></span>' : any ? '<span style="color:var(--red)"><b style="color:inherit">● Идет</b></span>' : '<span>Сбор <b>' + m.time + '</b></span><span>Первый матч <b>' + first + '</b></span>') + '</div></div></div>';
+    }).join('');
+  }
   const p0 = () => byId(cur);
   let MV = (() => { try { return localStorage.getItem('stl-mv') || 'c'; } catch (e) { return 'c'; } })();
   function viewMatches(p) {
     const list = myMatches(p), up = list.filter(m => !m.past), done = list.filter(m => m.past).reverse();
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
-    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? show.map(ticket).join('') : meetBlocks(show);
+    const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
+    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show) : meetBlocks(show);
     return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
-      '<div class="seg"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + up.length + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + done.length + '</button></div>' +
+      '<div class="seg"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
       '<section class="sec">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
   }
   /* «Игроки»: все игроки лиги — вузы кнопками сверху и поиск по фамилии (DT 07.12) */
