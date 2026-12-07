@@ -486,7 +486,9 @@ a{color:inherit}
   const p0 = () => byId(cur);
   const MV = 'c'; /* DT 07.12: билеты, один на встречу */
   function viewMatches(p) {
-    const list = myMatches(p), up = list.filter(m => !m.past), done = list.filter(m => m.past).reverse();
+    const list = myMatches(p), done = list.filter(m => m.past).reverse();
+    /* DT 07.12: в предстоящих — только 3 ближайшие встречи */
+    const near = [...new Set(list.filter(m => !m.past).map(m => m.d + m.time))].slice(0, 3), up = list.filter(m => !m.past && near.includes(m.d + m.time));
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
     const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
     const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show) : meetBlocks(show);
