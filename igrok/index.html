@@ -329,10 +329,13 @@ a{color:inherit}
 .lg2 .dt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--red)}
 .lg2 .dt.no{background:#2a2a2a;box-shadow:none;width:8px;height:8px;margin:-4px 0 0 -4px}
 .lg2 .dt b{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:800 14px var(--disp)}
-.lg2-l{position:relative;height:34px;margin-top:8px;border-top:1px solid var(--line)}
-.lg2-l span{position:absolute;top:6px;transform:translateX(-50%);text-align:center;font:700 11px/1.2 var(--disp);color:var(--soft);white-space:nowrap}
+.lg2-l{position:relative;height:72px;margin-top:8px;border-top:1px solid var(--line)}
+.lg2-l .mk{margin:0 auto 5px;border:1px solid var(--line)}
+.lg2-l>span:first-child .mk{margin-left:0}.lg2-l>span:last-child .mk{margin-right:0}
+.sa.t-red .lg2 .dt.no{box-shadow:none}
+.lg2-l>span{position:absolute;top:8px;transform:translateX(-50%);text-align:center;font:700 11px/1.2 var(--disp);color:var(--soft);white-space:nowrap}
 .lg2-l span small{display:block;font:500 10px var(--disp);color:var(--quiet)}
-.lg2-l span:first-child{transform:none;left:0!important;text-align:left}.lg2-l span:last-child{transform:none;left:auto!important;right:0;text-align:right}
+.lg2-l>span:first-child{transform:none;left:0!important;text-align:left}.lg2-l>span:last-child{transform:none;left:auto!important;right:0;text-align:right}
 /* B красная карточка */
 .sb{position:relative;padding:16px;border-radius:14px;background:linear-gradient(155deg,var(--red),var(--red-2));overflow:hidden}
 .sb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -359,6 +362,27 @@ a{color:inherit}
 .cb-t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--red)}
 .cb-t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
 .cb-a{margin-top:5px;font-size:11px;color:var(--quiet)}
+/* цвета блока статистики */
+.sa.t-beige{background:#efe7d8;border-color:transparent;color:#111}
+.sa.t-beige .ring .bg{stroke:#ddd2bf}.sa.t-beige .ring small,.sa.t-beige .pts small,.sa.t-beige .sa-m small,.sa.t-beige .sa-ct small,.sa.t-beige .lg2-l span small{color:#6d6556}
+.sa.t-beige .rkp{background:#111;color:#fff}.sa.t-beige .rkp small{color:#bdb8b0}
+.sa.t-beige .sa-m,.sa.t-beige .sa-ch,.sa.t-beige .lg2-l{border-color:#d6cbb7}.sa.t-beige .sa-m div+div{border-color:#d6cbb7}
+.sa.t-beige .lg2-l span{color:#111}.sa.t-beige .lg2 .ar{fill:rgba(227,38,45,.16)}.sa.t-beige .lg2 .dt.no{background:#d6cbb7}
+.sa.t-red{background:linear-gradient(160deg,var(--red),var(--red-2));border-color:transparent}
+.sa.t-red .ring .bg{stroke:rgba(255,255,255,.22)}.sa.t-red .ring .fg{stroke:#efe7d8}
+.sa.t-red .ring small,.sa.t-red .pts small,.sa.t-red .sa-m small,.sa.t-red .sa-ct small,.sa.t-red .lg2-l span small{color:#ffd9da}
+.sa.t-red .rkp b{background:#111}
+.sa.t-red .sa-m,.sa.t-red .sa-ch,.sa.t-red .lg2-l,.sa.t-red .sa-m div+div{border-color:rgba(255,255,255,.25)}
+.sa.t-red .lg2-l>span{color:#fff}.sa.t-red .lg2 .ln{stroke:#fff}.sa.t-red .lg2 .ar{fill:rgba(255,255,255,.16)}.sa.t-red .lg2 .dt{box-shadow:0 0 0 3px #111}.sa.t-red .lg2 .dt.no{background:rgba(255,255,255,.3)}
+.sa.t-red .mk{border-color:transparent}
+/* mix: красный верх, бежевый низ */
+.sa.t-mix{padding:0;overflow:hidden;border-color:transparent;background:#efe7d8;color:#111}
+.sa.t-mix .sa-top{padding:16px;background:linear-gradient(160deg,var(--red),var(--red-2));color:#fff}
+.sa.t-mix .ring .bg{stroke:rgba(255,255,255,.22)}.sa.t-mix .ring .fg{stroke:#efe7d8}.sa.t-mix .ring small,.sa.t-mix .pts small{color:#ffd9da}
+.sa.t-mix .rkp b{background:#111}
+.sa.t-mix .sa-m{margin:0;padding:0 8px 12px;background:var(--red-2);color:#fff;border-top:1px solid rgba(255,255,255,.2)}.sa.t-mix .sa-m div+div{border-color:rgba(255,255,255,.2)}.sa.t-mix .sa-m small{color:#ffd9da}
+.sa.t-mix .sa-ch{margin:0;padding:14px 16px 12px;border:0}
+.sa.t-mix .sa-ct small,.sa.t-mix .lg2-l span small{color:#6d6556}.sa.t-mix .lg2-l{border-color:#d6cbb7}.sa.t-mix .lg2-l span{color:#111}.sa.t-mix .lg2 .ar{fill:rgba(227,38,45,.16)}.sa.t-mix .lg2 .dt.no{background:#d6cbb7}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);padding:10px 14px;border-radius:8px;background:#fff;color:#111;font-weight:600;font-size:13px}
 </style>
 </head>
@@ -584,6 +608,7 @@ a{color:inherit}
       '<p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
+  const SC = qs.get('sc') || ''; /* цвет блока: beige | red | mix (DT 07.12 выбирает) */
   const SV = qs.get('sv') || 'a'; /* DT 07.12 выбрал A */
   function perTour(list) {
     const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
@@ -609,8 +634,8 @@ a{color:inherit}
       const graph = pts.length ? '<div class="sa-ch"><div class="sa-ct">Очки по турам<small>сколько геймов взял за встречу</small></div>' +
         '<div class="lg2"><svg viewBox="-12 -4 ' + (W + 24) + ' ' + (H + 8) + '" preserveAspectRatio="none"><path class="ar" d="M' + pts[0][0] + ',' + H + ' L' + pts.map(q => q.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + H + 'Z"/><polyline class="ln" points="' + pts.map(q => q.join(',')).join(' ') + '"/></svg>' +
         cols.map((c, i) => { const [x, y] = xy(i, c.has ? c.pts : 0); return c.has ? '<span class="dt" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((+y + 4) / (H + 8)) * 100).toFixed(1) + '%"><b>' + c.pts + '</b></span>' : '<span class="dt no" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((H + 4) / (H + 8)) * 100).toFixed(1) + '%"></span>'; }).join('') + '</div>' +
-        '<div class="lg2-l">' + cols.map((c, i) => '<span style="left:' + ((((i / n * W) + 12) / (W + 24)) * 100).toFixed(1) + '%">' + lbl(c).replace('Т', 'Тур ') + '<small>' + (c.has ? esc(SHORT[c.m.opp] || '') : 'скоро') + '</small></span>').join('') + '</div></div>' : '';
-      return '<section class="sec">' + head + '<div class="sa">' +
+        '<div class="lg2-l">' + cols.map((c, i) => '<span style="left:' + ((((i / n * W) + 12) / (W + 24)) * 100).toFixed(1) + '%">' + mark(c.m.opp, 'mk s') + lbl(c).replace('Т', 'Тур ') + '<small>' + (c.has ? esc(SHORT[c.m.opp] || '') : 'скоро') + '</small></span>').join('') + '</div></div>' : '';
+      return '<section class="sec">' + head + '<div class="sa' + (SC ? ' t-' + SC : '') + '">' +
         '<div class="sa-top"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + share + '%</b><small>очков вуза<br>принес игрок</small></div>' +
         '<div class="sa-r"><div class="pts">' + s.gw + '<small>' + och(s.gw) + ' за сезон<br>(выигранные геймы)</small></div>' +
         (pl ? '<button type="button" class="rkp" data-act="rating"><b>' + pl + '</b><span>место в лиге<small>среди всех ' + R.all.length + ' игроков ›</small></span></button>' : '') + '</div></div>' +
