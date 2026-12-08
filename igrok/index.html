@@ -66,6 +66,7 @@ a{color:inherit}
 .hero.hv-b .big{color:#e0d4bf}
 .hero .wm{position:absolute;left:-14%;top:4%;width:78%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,255,255,.45)}
 .hero .wm img{width:66%;opacity:.9}
+.hero .wm b{font:900 120px var(--disp);color:#d6cbb7}
 .hero .wt{position:absolute;left:0;right:0;top:6%;text-align:center;font:900 min(46vw,215px)/.85 var(--disp);letter-spacing:-.03em;color:#fff;user-select:none}
 .uni{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 14px/1.2 var(--disp)}
 .mk{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font:800 13px var(--disp);overflow:hidden}
@@ -599,7 +600,8 @@ a{color:inherit}
     const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.part / team * 100) : 0;
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
-    const wm = HV === 'c' ? '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '') + '</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
+    const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + '</span>';
+    const wm = HV === 'c' ? lg : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     return '<div class="flow"><section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
@@ -618,7 +620,7 @@ a{color:inherit}
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
   const SV = qs.get('sv') || 'a';
-  const HV = qs.get('hv') || ''; /* фон за фото: a контур, b бледная, c логотип вуза, d «СТЛ» (DT 08.12 выбирает) */ /* DT 07.12 выбрал A */
+  const HV = qs.get('hv') || 'c'; /* фон за фото (DT 08.12): логотип вуза в белом круге; a контур, b бледная цифра, d «СТЛ» */ /* DT 07.12 выбрал A */
   function perTour(list) {
     const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
     return [...g.values()];
