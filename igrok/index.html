@@ -103,6 +103,12 @@ a{color:inherit}
 .next .vs .mk{background:#fff}
 .next .cd{position:absolute;right:14px;top:14px;width:78px;height:78px;border-radius:50%;background:var(--red);display:grid;place-content:center;text-align:center;font:900 26px/1 var(--disp);color:#fff}
 .next .k,.next .t,.next .m{padding-right:88px}
+.nx{margin-top:12px;border-top:1px solid #d6cbb7}
+.nx-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e0d6c4}
+.nx-r:last-child{border-bottom:0;padding-bottom:0}
+.nx-r .d{width:44px;text-align:center;flex:none}.nx-r .d b{display:block;font:900 22px/1 var(--disp);color:var(--red)}.nx-r .d small{font:700 10px var(--disp);text-transform:uppercase;color:#5d564b}
+.nx-r .o{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}.nx-r .o .mk{background:#fff}
+.nx-r .o small{display:block;font-weight:500;font-size:12px;color:#5d564b}
 .next .cd small{display:block;font:700 10px var(--disp);color:#ffd9da;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
 
 /* матчи */
@@ -585,7 +591,15 @@ a{color:inherit}
     return '<div class="next"><div class="k">Следующий матч · ' + tourL(n.t) + '</div><div class="cd">' + cd + '</div>' +
       '<div class="t">' + dow(n.d).replace(/^./, c => c.toUpperCase()) + ', ' + human(n.d) + '</div>' +
       '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ', игра ' + n.start + '–' + n.end + ' · Сокольники</div>' +
-      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div></div>';
+      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div>' + moreMeets(list, n) + '</div>';
+  }
+  /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
+  function moreMeets(list, n) {
+    const seen = new Set([n.d + n.time]), more = [];
+    list.forEach(m => { const k = m.d + m.time; if (!m.past && !seen.has(k) && more.length < 2) { seen.add(k); more.push(m); } });
+    if (!more.length) return '';
+    return '<div class="nx">' + more.map(m => '<div class="nx-r"><div class="d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + '</small></div>' +
+      '<div class="o">' + mark(m.opp, 'mk s') + '<span>против ' + esc(SHORT[m.opp] && !(names[m.opp] && !/^вуз\s*\d/i.test(names[m.opp])) ? SHORT[m.opp].replace('Вуз 5', 'Вуз ?') : vName(m.opp)) + '<small>' + tourL(m.t) + ' · ' + dow(m.d) + ', сбор ' + m.time + '</small></span></div></div>').join('') + '</div>';
   }
 
 
