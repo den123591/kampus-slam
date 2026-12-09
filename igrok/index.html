@@ -294,14 +294,31 @@ a{color:inherit}
 .rk-me .tx{flex:1;font-size:13px;color:#5d564b}.rk-me .tx b{display:block;font:800 15px var(--disp);color:#111}
 .rk-me .ar{font:700 20px var(--disp);color:var(--red)}
 .rt{display:flex;flex-direction:column;gap:6px}
-.rr{display:grid;grid-template-columns:34px auto 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;align-items:end;padding:16px 10px 0;border-radius:14px 14px 0 0;background:linear-gradient(160deg,var(--red),var(--red-2))}
+.pd{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;min-width:0}
+.pd .ph{position:relative;width:68px;height:68px;border-radius:50%;background:#efe7d8;border:3px solid #fff;overflow:visible}
+.pd .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;border-radius:50%}
+.pd .ph .mk{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pd.p1 .ph{width:86px;height:86px;border-color:#f3d27a}
+.pd .nm{margin-top:8px;font:800 13.5px/1.15 var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd>small{font-size:10.5px;opacity:.8;margin-top:2px}
+.pd .st{margin-top:8px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 0 10px;border-radius:10px 10px 0 0;background:#efe7d8;color:#111}
+.pd .st i{font:900 34px/1 var(--disp);color:var(--red);font-style:normal}
+.pd .st em{font:900 18px/1.1 var(--disp);font-style:normal;margin-top:4px}.pd .st em small{display:block;font:600 9px var(--disp);color:#5d564b;text-transform:uppercase;letter-spacing:.06em}
+.pd.p1 .st{min-height:112px}.pd.p2 .st{min-height:88px}.pd.p3 .st{min-height:72px}
+.pd.p1 .st i{font-size:44px}
+.pd.me .nm{text-decoration:underline;text-underline-offset:3px}
+.rme{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 14px;background:#efe7d8;color:#111;border-top:1px dashed #cfc5b3;border-radius:0 0 14px 14px;font-size:13px;font-weight:600}
+.rme b{font:900 30px/1 var(--disp);color:var(--red)}.rme em{margin-left:auto;font-style:normal;color:#5d564b;font-size:12px}
+.podium+.rt{margin-top:0}.podium{margin-bottom:0}
+.rt{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rr{display:grid;grid-template-columns:30px auto 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
 .rr .p{font:900 20px var(--disp);text-align:center;color:var(--soft)}
-.rr.t3 .p{color:var(--red)}
-.rr .nm{min-width:0;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr .nm small{display:block;font-weight:500;font-size:11.5px;color:var(--quiet)}
-.rr .pt{text-align:right;font:900 20px/1 var(--disp)}.rr .pt small{display:block;font:600 9.5px var(--disp);color:var(--quiet);text-transform:uppercase;letter-spacing:.05em}
+.rr .nm{min-width:0;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:#2b2b2b;overflow:hidden}.rr .bar i{display:block;height:100%;border-radius:3px;background:var(--red)}
+.rr .pt{text-align:right;font:900 22px/1 var(--disp);min-width:34px}
 .rr.me{background:#2a1213;border-color:#5a1d20}
-.rr.first{background:#efe7d8;color:#111;border-color:transparent}.rr.first .p{color:var(--red)}
-#rating{scroll-margin-top:70px}.rr.first .nm small,.rr.first .pt small{color:#5d564b}
+#rating{scroll-margin-top:70px}
 .rgap{text-align:center;color:var(--quiet);font-size:12px;line-height:1}
 /* очки по турам */
 .ch{padding:14px 12px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
@@ -455,7 +472,7 @@ a{color:inherit}
   const qs = new URLSearchParams(location.search);
   let DEMO = qs.has('primer');
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
-  const nowMsk = () => DEMO ? '2027-04-20T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+  const nowMsk = () => DEMO ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
   let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'me', cur = null;
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
@@ -766,10 +783,10 @@ a{color:inherit}
   function plList(list, p) {
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
-      const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
+      const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
       return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
     const v = teamV || p.v, r = roster(v), q = findQ.trim().toLowerCase();
@@ -798,15 +815,23 @@ a{color:inherit}
       '<div class="btns"><a class="btn" href="../vstrechi/">Все встречи</a><a class="btn" href="../">Сайт лиги</a></div>';
   }
   let rPol = '';
+  /* DT 10.12: рейтинг ярче — пьедестал топ-3 с фото, ниже места с полосой от лидера */
   function ratingBlock(p) {
-    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), top = l.slice(0, 10);
-    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + (r.pl === 1 && r.gw ? ' first' : r.pl <= 3 ? ' t3' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + esc(r.c.last + ' ' + r.c.first) + '<small>' + esc((SHORT[r.c.v] || vName(r.c.v)) + ' · ' + (r.c.pol === 'm' ? 'парни' : 'девушки') + ' · матчей ' + r.n) + '</small></span><span class="pt">' + r.gw + '<small>' + och(r.gw) + '</small></span></button>';
-    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>по геймам в своих матчах</small></h2>' +
-      '<div class="seg" style="margin:0 0 10px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-      (l.length ? '<div class="rt">' + top.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '<div class="empty">Рейтинг появится, когда в заявках будут ракетки</div>') +
-      '<p class="legend">Очки = геймы, выигранные в матчах, где игрок участвовал (одиночка и пары). При равенстве места делятся.</p></section>';
+    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), max = Math.max(1, ...l.map(r => r.gw));
+    const nm = r => esc(r.c.last + ' ' + r.c.first.charAt(0) + '.');
+    const ph = c => '<span class="ph"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="">' + mark(c.v, 'mk s') + '</span>';
+    const pod = r => r ? '<button type="button" class="pd p' + r.pl + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '">' + ph(r.c) + '<b class="nm">' + nm(r) + '</b><small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small><span class="st"><i>' + r.pl + '</i><em>' + r.gw + '<small>' + och(r.gw) + '</small></em></span></button>' : '<span></span>';
+    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + nm(r) + '<span class="bar"><i style="width:' + Math.max(3, Math.round(r.gw / max * 100)) + '%"></i></span></span><span class="pt">' + r.gw + '</span></button>';
+    const t3 = l.slice(0, 3), rest = l.slice(3, 10);
+    const up = i > 0 ? l.filter(r => r.gw > l[i].gw).pop() : null, gap = up ? up.gw - l[i].gw : 0;
+    const me = i >= 0 ? '<div class="rme"><span>Ваше место</span><b>' + l[i].pl + '</b><span>из ' + l.length + '</span>' + (gap ? '<em>до ' + up.pl + '-го места ' + gap + ' ' + och(gap) + '</em>' : l[i].pl === 1 ? '<em>вы лидер</em>' : '') + '</div>' : '';
+    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>очки = выигранные геймы</small></h2>' +
+      '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      (l.length ? '<div class="podium">' + pod(t3[1]) + pod(t3[0]) + pod(t3[2]) + '</div>' + me +
+        (rest.length ? '<div class="rt">' + rest.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '') : '<div class="empty">Рейтинг появится после первых матчей</div>') +
+      '<p class="legend">Очки — геймы, которые игрок выиграл в своих матчах: одиночке и парах. Полоса показывает отставание от лидера.</p></section>';
   }
-  const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt="" loading="lazy"><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
+  const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   function viewPick(v) {
     if (!v) return '<section class="pick"><h1>Найдите<br>себя</h1><p>Выберите вуз, потом себя в составе. Профиль запомнится на этом телефоне.</p>' +
       VUZY.map(k => '<button class="vz" type="button" data-vz="' + k + '">' + mark(k) + esc(vName(k)) + '</button>').join('') +
@@ -831,7 +856,7 @@ a{color:inherit}
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
     d.hidden = !(DEMO || p.primer || other);
-    d.innerHTML = other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 20 апреля 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
+    d.innerHTML = other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 1 марта 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
   }
   function go(id, push) {
     cur = id; tab = 'me'; viewMatches.w = '';
