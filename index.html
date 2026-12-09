@@ -1040,7 +1040,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     loop();
   })();
 
-  const DEMO = { '0-3': { last: 'Иванов', first: 'Иван Иванович', h: '190', hs: '/ 1,90 м', hand: 'Правая', hands: '/ двуручный бэкхенд', born: '14.03.2005', age: '21 год', fac: 'Финансовый факультет', course: '3-й курс', gpg: '5.5', won: '4', played: '6' } };
+  const DEMO = { '0-3': { last: 'Иванов', first: 'Иван Иванович', h: '190', hs: '/ 1,90 м', hand: 'Правая', hands: '/ двуручный бэкхенд', born: '14.03.2005', age: '21 год', fac: 'Финансовый факультет', course: '3-й курс' } };
   const demoOf = (i, k) => DEMO[i + '-' + k];
   const pname = (k, i) => { const d = i !== undefined && demoOf(i, k); return d ? [d.last, d.first] : k === 0 ? ['Капитан', 'команды'] : ['Игрок', String(k)]; };
   /* teams */
@@ -1127,7 +1127,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
         '</div>' +
         '<dl class="pp-facts l">' + fact('Дата рождения', d.born || '—') + fact('Возраст', d.age || '—') + fact('Факультет', d.fac || '—') + '</dl>' +
         '<dl class="pp-facts r">' + fact('Дебют в лиге', '2027') + fact('Сезонов', '1') + fact('Ракетка', ['первая', 'вторая', 'третья'][racket - 1] + (male ? ', мужская' : ', женская')) + fact('Курс', d.course || '—') + '</dl>' +
-        '<div class="pp-stats">' + stat('Геймов за встречу', d.gpg || '0.0') + stat('Выиграно матчей', d.won || '0', true) + stat('Сыграно матчей', d.played || '0') + '</div>' +
+        '<div class="pp-stats">' + stat('Вклад в очки команды', d.share || '0%') + stat('Сыграно матчей', d.played || '0', true) + stat('Геймов в среднем за матч', d.avg || '0.0') + '</div>' +
       '</div>';
     ppCur = { i, k };
   }
