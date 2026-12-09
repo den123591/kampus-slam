@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=1080">
+<title>Таблица после тура — картинка для соцсетей</title>
+<!-- Картинка 1080×1350 для Telegram и Instagram. Ее снимает бот (scripts/kartinka.py) после каждого тура.
+     Данные — data/liga.json (копия Google Таблицы, куда пишет пульт судьи).
+     Параметры: ?tur=N — таблица после тура N (по умолчанию последний сыгранный), ?primer — придуманный счет для проверки. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&display=swap">
+<style>
+:root{--red:#e3262d;--red-2:#b5171d;--beige:#efe7d8;--ink:#111;--soft:#6b6457;--disp:'Rubik',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0b0b0b;font-family:var(--disp);color:#fff}
+.card{position:relative;width:1080px;height:1350px;padding:64px 64px 0;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 100% 0,#2a0d0e 0,#0b0b0b 60%)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--red)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:30px}
+.kick{font:800 26px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+h1{margin-top:14px;font:900 92px/.92 var(--disp);text-transform:uppercase;letter-spacing:-.01em}
+h1 span{color:var(--red)}
+.logo{width:210px;flex:none;margin-top:-6px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.rs{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;gap:10px;padding:16px 18px;border-radius:18px;background:#1a1a1a;border:2px solid #262626}
+.rs .sc{text-align:center;font:900 54px/1 var(--disp)}
+.rs .sc i{font-style:normal;color:#6c6c6c;margin:0 6px}
+.rs .sc b{color:#fff}.rs .sc b.lo{color:#8b8b8b}
+.rs small{display:block;margin-top:6px;font:700 17px var(--disp);color:#9b9b9b;text-transform:uppercase;letter-spacing:.08em}
+.mk{width:76px;height:76px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font:900 30px var(--disp);color:#111;flex:none}
+.mk img{width:84%;height:84%;object-fit:contain}
+.tb{margin-top:34px;border-radius:26px;background:var(--beige);color:var(--ink);overflow:hidden}
+.th{display:grid;grid-template-columns:96px 1fr 130px 170px;padding:20px 30px 12px;font:800 19px var(--disp);text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.th span:nth-child(3),.th span:nth-child(4){text-align:right}
+.tr{display:grid;grid-template-columns:96px 1fr 130px 170px;align-items:center;padding:0 30px;height:112px;border-top:2px solid #d9cfbd;position:relative}
+.tr.po::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:8px;border-radius:0 6px 6px 0;background:var(--red)}
+.tr .p{font:900 60px/1 var(--disp);color:var(--red)}
+.tr:not(.po) .p{color:#a59b88}
+.tr .u{display:flex;align-items:center;gap:20px;min-width:0}
+.tr .u .mk{width:72px;height:72px;box-shadow:0 0 0 2px #d9cfbd}
+.tr .n{font:800 34px/1.05 var(--disp);min-width:0}
+.tr .n.tbd{color:#8d8474;font-weight:700}
+.tr .g{text-align:right;font:700 40px var(--disp);color:#4b463d}
+.tr .o{text-align:right;font:900 62px/1 var(--disp)}
+.tr.first{background:#fff8ea}
+.ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:30px 0 40px;font:700 23px var(--disp);color:#bdbdbd}
+.ft b{color:#fff}
+.ft .po{display:flex;align-items:center;gap:12px}
+.ft .po i{display:inline-block;width:10px;height:34px;border-radius:4px;background:var(--red)}
+.err{padding:80px;font:700 36px var(--disp)}
+</style>
+</head>
+<body>
+<div id="out" class="card"></div>
+<script>
+(function () {
+  'use strict';
+  const Q = new URLSearchParams(location.search);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* как на сайте и в vstrechi/: Вуз N → вуз; название с листа «Вузы» главнее */
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', 'Бауманка', '../img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', 'МГИМО', '../img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', 'Губкинский', '../img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'РЭУ', '../img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', '?', ''], 'Вуз 6': ['Финансовый университет', 'Финансовый', '../img/vuz-finu.webp'] };
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  let names = {};
+  const pick = (r, ...keys) => { for (const k of keys) for (const h in r) if (h.startsWith(k)) return r[h]; return ''; };
+  const num = v => { const m = String(v ?? '').match(/\d+/); return m ? +m[0] : null; };
+  const vuz = v => { const n = num(v); return n ? 'Вуз ' + n : ''; };
+  const normDate = v => {
+    v = String(v ?? '').trim(); let m;
+    if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if ((m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    return null;
+  };
+  const own = v => names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : '';
+  const vName = v => own(v) || (VUZ[v] || [v])[0];
+  const vLogo = v => own(v) ? '' : (VUZ[v] || [])[2] || '';
+  const mark = v => '<span class="mk">' + (vLogo(v) ? '<img src="' + vLogo(v) + '" alt="">' : '?') + '</span>';
+  const srt = v => /определя/i.test(vName(v)) ? 'яяя' : vName(v);
+  const och = n => { n = Math.abs(n) % 100; const d = n % 10; return n > 10 && n < 20 ? 'очков' : d === 1 ? 'очко' : d > 1 && d < 5 ? 'очка' : 'очков'; };
+
+  function draw(liga) {
+    names = {};
+    (liga.vuzy || []).forEach(r => { const k = vuz(pick(r, '№', 'номер')), v = String(pick(r, 'назв') || pick(r, 'вуз') || '').trim(); if (k && v) names[k] = v; });
+    const map = new Map();
+    (liga.matchi || []).forEach((r, i) => {
+      const d = normDate(pick(r, 'дата')), t = num(pick(r, 'тур')), a = vuz(pick(r, 'вуз а')), b = vuz(pick(r, 'вуз б'));
+      if (!d || !t || !a || !b) return;
+      const key = d + ' ' + pick(r, 'время');
+      let x = map.get(key); if (!x) map.set(key, x = { d, t, a, b, ga: 0, gb: 0, n: 0, all: 0 });
+      let ga = num(pick(r, 'геймы а')), gb = num(pick(r, 'геймы б'));
+      if (Q.has('primer')) { ga = (i * 7 + 3) % 7; gb = (i * 5 + 2) % 7; }
+      x.all++;
+      if (ga !== null && gb !== null) { x.ga += ga; x.gb += gb; x.n++; }
+    });
+    const meets = [...map.values()].sort((p, q) => p.d.localeCompare(q.d));
+    const played = meets.filter(x => x.n > 0);
+    const tur = num(Q.get('tur')) || Math.max(0, ...played.map(x => x.t));
+    if (!tur) { out.innerHTML = '<div class="err">Сыгранных туров пока нет</div>'; document.body.dataset.ready = '1'; return; }
+    const st = {};
+    [1, 2, 3, 4, 5, 6].forEach(i => st['Вуз ' + i] = { v: 'Вуз ' + i, i: 0, w: 0 });
+    played.filter(x => x.t <= tur).forEach(x => { [[x.a, x.ga], [x.b, x.gb]].forEach(([v, w]) => { const s = st[v] || (st[v] = { v, i: 0, w: 0 }); s.i++; s.w += w; }); });
+    const order = Object.values(st).sort((p, q) => q.w - p.w || srt(p.v).localeCompare(srt(q.v), 'ru'));
+    const tm = meets.filter(x => x.t === tur), day = tm[0] ? +tm[0].d.slice(8) + ' ' + MON[+tm[0].d.slice(5, 7) - 1] : '';
+    const sc = x => '<div class="rs">' + mark(x.a) + '<div class="sc"><b class="' + (x.ga < x.gb ? 'lo' : '') + '">' + x.ga + '</b><i>:</i><b class="' + (x.gb < x.ga ? 'lo' : '') + '">' + x.gb + '</b><small>геймы встречи</small></div>' + mark(x.b) + '</div>';
+    out.innerHTML =
+      '<div class="top"><div><div class="kick">Сезон 2027 · ' + tur + ' тур · ' + esc(day) + '</div><h1>Таблица<br><span>после ' + tur + ' тура</span></h1></div><img class="logo" src="../img/logo-stl-big.webp" alt="СТЛ"></div>' +
+      (tm.length ? '<div class="res">' + tm.map(sc).join('') + '</div>' : '') +
+      '<div class="tb"><div class="th"><span>Место</span><span>Вуз</span><span>Встречи</span><span>Очки</span></div>' +
+      order.map((s, i) => { const n = vName(s.v); return '<div class="tr' + (i < 4 ? ' po' : '') + (i === 0 ? ' first' : '') + '"><span class="p">' + (i + 1) + '</span><span class="u">' + mark(s.v) + '<span class="n' + (/определя/i.test(n) ? ' tbd' : '') + '">' + esc(n) + '</span></span><span class="g">' + s.i + '</span><span class="o">' + s.w + '</span></div>'; }).join('') +
+      '</div>' +
+      '<div class="ft"><span class="po"><i></i><span>Места 1–4 — плей-офф. Финал <b>12 июня</b></span></span><span>Очки = выигранные геймы</span></div>';
+    const imgs = [...document.images];
+    Promise.all([document.fonts.ready, ...imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))]).then(() => { document.body.dataset.ready = '1'; });
+  }
+  const out = document.getElementById('out');
+  fetch(Q.get('data') || '../data/liga.json', { cache: 'no-store' }).then(r => r.json()).then(draw)
+    .catch(e => { out.innerHTML = '<div class="err">Нет данных: ' + esc(e.message) + '</div>'; document.body.dataset.ready = '1'; });
+})();
+</script>
+</body>
+</html>
