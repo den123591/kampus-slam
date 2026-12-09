@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      tur:
+        description: 'Прислать DT картинку таблицы после этого тура заново (номер тура, можно пусто)'
+        required: false
   push:
     branches: [main]
     paths: ['data/istochniki.json', 'scripts/obnovit.py']
@@ -27,6 +31,16 @@ jobs:
         id: run
         continue-on-error: true
         run: python3 scripts/obnovit.py
+
+      - name: Картинка таблицы после тура (DT на «ок»)
+        id: kartinka
+        continue-on-error: true
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_DT_CHAT: ${{ secrets.TG_DT_CHAT }}
+          TUR: ${{ github.event.inputs.tur }}
+        run: |
+          if [ -n "$TUR" ]; then python3 scripts/kartinka.py --tur "$TUR" --force; else python3 scripts/kartinka.py; fi
 
       - name: Сохранить изменения
         id: commit
