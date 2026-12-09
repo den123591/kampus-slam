@@ -293,3 +293,14 @@ function standingsText_() {
     (played ? 'Сыграно туров: ' + played + '. Очки = выигранные геймы.' : 'Сезон стартует 30 января 2027.') + '\n\n' +
     lines.join('\n') + (played ? '\n\n🔴 Места 1–4 — плей-офф, финал 12 июня.' : '');
 }
+
+/* Проверка бота: выбрать «proverkaBota» в списке рядом с «Выполнить» и нажать «Выполнить».
+   В журнале будет видно, есть ли токен и отвечает ли Telegram. */
+function proverkaBota() {
+  var token = PropertiesService.getScriptProperties().getProperty('TG_BOT_TOKEN');
+  if (!token) { console.log('НЕТ токена: Настройки проекта → Свойства скрипта → TG_BOT_TOKEN'); return; }
+  var r = tg_('getMe', {});
+  console.log('Telegram ответил: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+  var w = tg_('getWebhookInfo', {});
+  console.log('Webhook: ' + w.getContentText().replace(/"url":"[^"]*"/, '"url":"…"').slice(0, 300));
+}
