@@ -658,7 +658,7 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="members-in">
     <span>Участники 2027</span>
     <nav class="member-logos" aria-label="Вузы-участники">
-      <a href="#teams" data-go="0" title="Финансовый университет"><img src="img/vuz-finu.webp" alt="Финансовый университет" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="1" title="МГИМО"><img src="img/vuz-mgimo.webp" alt="МГИМО" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="2" title="МГТУ им. Н. Э. Баумана"><img src="img/vuz-bauman.webp" alt="МГТУ им. Н. Э. Баумана" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="3" title="РЭУ им. Г. В. Плеханова"><img src="img/vuz-reu.webp" alt="РЭУ им. Г. В. Плеханова" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="4" title="Губкинский университет"><img src="img/vuz-gubkin.webp" alt="Губкинский университет" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="5" title="Вуз определяется">?</a>
+      <a href="#teams" data-go="0" title="Финансовый университет"><img src="img/vuz-finu.webp" alt="Финансовый университет" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="1" title="МГИМО"><img src="img/vuz-mgimo.webp" alt="МГИМО" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="2" title="МГТУ им. Н. Э. Баумана"><img src="img/vuz-bauman.webp" alt="МГТУ им. Н. Э. Баумана" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="3" title="РЭУ им. Г. В. Плеханова"><img src="img/vuz-reu.webp" alt="РЭУ им. Г. В. Плеханова" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="4" title="Губкинский университет"><img src="img/vuz-gubkin.webp" alt="Губкинский университет" width="22" height="22" loading="lazy"></a><a href="#teams" data-go="5" title="Высшая школа экономики"><img src="img/vuz-hse.webp" alt="Высшая школа экономики" width="22" height="22" loading="lazy"></a>
     </nav>
     <a class="tg-link" href="https://t.me/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.3 1.1 11.8c-1.1-.3-1.1-1.1.2-1.6L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg><span>Telegram</span></a><a class="tg-link ig-link" href="https://instagram.com/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg><span>Instagram</span></a>
   </div>
@@ -777,7 +777,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
           <button type="button" data-team="2" aria-label="МГТУ им. Н. Э. Баумана" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-bauman.webp" alt="" width="28" height="28" loading="lazy"></span></button>
           <button type="button" data-team="3" aria-label="РЭУ им. Г. В. Плеханова" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-reu.webp" alt="" width="28" height="28" loading="lazy"></span></button>
           <button type="button" data-team="4" aria-label="Губкинский университет" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-gubkin.webp" alt="" width="28" height="28" loading="lazy"></span></button>
-          <button type="button" data-team="5" aria-label="Вуз определяется" aria-pressed="false"><span aria-hidden="true">?</span></button>
+          <button type="button" data-team="5" aria-label="Высшая школа экономики" aria-pressed="false"><span aria-hidden="true" class="img"><img src="img/vuz-hse.webp" alt="" width="28" height="28" loading="lazy"></span></button>
         </div>
         <div id="team-panel"></div>
       </div>
@@ -873,9 +873,9 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   /* названия вузов и счет приходят из data/liga.json (Google Таблица, обновляет бот) */
   let names = {};
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  /* DT 05.12: в расписании названия вузов (номера как в TBL_VUZ ниже); неизвестный вуз пока «Вуз 6» */
-  const TBL_VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Вуз определяется', ''], 'Вуз 6': ['Финансовый университет', 'img/vuz-finu.webp'] };
-  const SCH_VUZ = { 'Вуз 1': 'МГТУ им. Баумана', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский университет', 'Вуз 4': 'РЭУ им. Плеханова', 'Вуз 5': 'Вуз 6', 'Вуз 6': 'Финансовый университет' };
+  /* DT 05.12: в расписании названия вузов (номера как в TBL_VUZ ниже); Вуз 5 = ВШЭ (DT 10.12, не подтверждён) */
+  const TBL_VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', 'img/vuz-bauman.webp'], 'Вуз 2': ['МГИМО', 'img/vuz-mgimo.webp'], 'Вуз 3': ['Губкинский университет', 'img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', 'img/vuz-reu.webp'], 'Вуз 5': ['Высшая школа экономики', 'img/vuz-hse.webp'], 'Вуз 6': ['Финансовый университет', 'img/vuz-finu.webp'] };
+  const SCH_VUZ = { 'Вуз 1': 'МГТУ им. Баумана', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский университет', 'Вуз 4': 'РЭУ им. Плеханова', 'Вуз 5': 'НИУ ВШЭ', 'Вуз 6': 'Финансовый университет' };
   const nm = v => esc(String(v).replace(/Вуз \d+/g, k => (names[k] && !/^вуз\s*\d/i.test(names[k]) ? names[k] : SCH_VUZ[k] || k)));
   const DOW = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
   const DOW_S = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -1044,8 +1044,8 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   const demoOf = (i, k) => DEMO[i + '-' + k];
   const pname = (k, i) => { const d = i !== undefined && demoOf(i, k); return d ? [d.last, d.first] : k === 0 ? ['Капитан', 'команды'] : ['Игрок', String(k)]; };
   /* teams */
-  const teams = [['Финансовый университет', 'Пример команды'], ['МГИМО', 'Участник сезона 2027'], ['МГТУ им. Н. Э. Баумана', 'Участник сезона 2027'], ['РЭУ им. Г. В. Плеханова', 'Участник сезона 2027'], ['Губкинский университет', 'Участник сезона 2027'], ['Вуз определяется', 'Шестой участник — скоро']];
-  const LOGO = ['img/vuz-finu.webp', 'img/vuz-mgimo.webp', 'img/vuz-bauman.webp', 'img/vuz-reu.webp', 'img/vuz-gubkin.webp', ''];
+  const teams = [['Финансовый университет', 'Пример команды'], ['МГИМО', 'Участник сезона 2027'], ['МГТУ им. Н. Э. Баумана', 'Участник сезона 2027'], ['РЭУ им. Г. В. Плеханова', 'Участник сезона 2027'], ['Губкинский университет', 'Участник сезона 2027'], ['Высшая школа экономики', 'Участник сезона 2027']];
+  const LOGO = ['img/vuz-finu.webp', 'img/vuz-mgimo.webp', 'img/vuz-bauman.webp', 'img/vuz-reu.webp', 'img/vuz-gubkin.webp', 'img/vuz-hse.webp'];
   const player = (n, k) => '<button type="button" class="player" data-p="' + k + '"><div class="ph">фото</div><div><h4>' + n + '</h4><p>Открыть профиль →</p></div></button>';
   const panel = $('#team-panel'), range = $('#team-range'), ticks = $$('[data-team]'), logos = $('.team-logos');
   let ti = -1;
@@ -1070,8 +1070,8 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   let ppBack = null, ppCur = null;
   const tagRe = i => new RegExp('Вуз ' + (i + 1) + '(?!\\d)');
   const teamGames = i => games.filter(g => !g.f && tagRe(i).test(g.m));
-  const mkOf = i => ['Ф', 'М', 'Б', 'П', 'Г', '?'][i];
-  const WORD = ['Финансовый', 'МГИМО', 'Бауманка', 'Плехановка', 'Губкинский', 'Вуз 6'];
+  const mkOf = i => ['Ф', 'М', 'Б', 'П', 'Г', 'В'][i];
+  const WORD = ['Финансовый', 'МГИМО', 'Бауманка', 'Плехановка', 'Губкинский', 'ВШЭ'];
   const PHOTO = { m: 'img/igrok-m.webp', f: 'img/igrok-zh.webp' };
   const favKey = (i, k) => 'stl-fav-' + i + '-' + k;
   const favGet = id => { try { return localStorage.getItem(id) === '1'; } catch (e) { return false; } };
