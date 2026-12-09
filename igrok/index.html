@@ -41,6 +41,11 @@ a{color:inherit}
 
 /* плашка примера */
 .demo{margin:10px 16px 0;padding:9px 12px;border-radius:8px;background:#2a1213;border:1px solid #5a1d20;color:#f3c9cb;font-size:12.5px;line-height:1.35;display:flex;gap:10px;align-items:center}
+.inst{margin:10px 16px 0;padding:11px 12px;border-radius:10px;background:#efe7d8;color:#111;font-size:13px;line-height:1.35;display:flex;gap:10px;align-items:center}
+.inst img{width:36px;height:36px;border-radius:9px;flex:none}
+.inst b{display:block;font:800 14px var(--disp)}
+.inst .go{margin-left:auto;flex:none;padding:8px 12px;border-radius:7px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
+.inst .x{flex:none;width:28px;height:28px;font-size:18px;color:#5d564b}
 .demo button{margin-left:auto;flex:0 0 auto;padding:6px 10px;border-radius:6px;background:var(--red);color:#fff;font-weight:600;font-size:12px}
 
 /* герой профиля */
@@ -406,6 +411,7 @@ a{color:inherit}
     <span class="sp"></span>
   </header>
   <div id="demo" class="demo" hidden></div>
+  <div id="inst" class="inst" hidden></div>
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Разделы" hidden>
@@ -905,6 +911,21 @@ a{color:inherit}
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
     const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
     loop();
+  })();
+  /* DT 09.12: приложение = иконка на экране «Домой». Подсказка показывается сама, пока не установил или не закрыл */
+  (() => {
+    const box = $('#inst'), off = () => { try { return localStorage.getItem('stl-inst-off'); } catch (e) { return 1; } };
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+    let ev = null;
+    const show = html => { if (standalone || off() || !store.get()) return; box.innerHTML = '<img src="icon-192.png" alt="">' + html + '<button type="button" class="x" aria-label="Закрыть">×</button>'; box.hidden = false; };
+    box.addEventListener('click', async e => {
+      if (e.target.closest('.x')) { try { localStorage.setItem('stl-inst-off', '1'); } catch (er) {} box.hidden = true; }
+      else if (e.target.closest('.go') && ev) { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') box.hidden = true; ev = null; }
+    });
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; show('<span><b>Профиль на экран телефона</b>Открывается как приложение</span><button type="button" class="go">Установить</button>'); });
+    addEventListener('appinstalled', () => { box.hidden = true; });
+    if (ios) setTimeout(() => show('<span><b>Профиль на экран телефона</b>Нажмите «Поделиться» ↑ и «На экран Домой»</span>'), 1500);
   })();
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
