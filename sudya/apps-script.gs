@@ -34,7 +34,96 @@ function doGet(e) {
   var q = (e && e.parameter && e.parameter.q) || '{}';
   var req = {};
   try { req = JSON.parse(q); } catch (err) {}
+  var cb = e && e.parameter && e.parameter.cb;
+  if (req.action === 'sheet') return jsonp_(publicSheet_(req.list), cb);
+  if (req.action === 'kod') return jsonp_(loginKod_(req.kod), cb);
   return json_(handle_(req));
+}
+
+/* ---------- открытые данные для сайта и приложения (DT 10.12: сама таблица закрыта) ----------
+   Сайт, /vstrechi/ и /igrok/ читают листы через скрипт, а не напрямую из таблицы.
+   Отдаются только листы из PUBLIC_LISTS и только открытые столбцы: коды, PIN, телефоны,
+   почта, даты рождения и размеры не уходят никогда. */
+var PUBLIC_LISTS = ['Вузы', 'Матчи', 'Игроки', 'Составы'];
+var HIDDEN_COLS = /^(код|pin|пин|телеф|почт|e-?mail|дата рожд|др$|размер|паспорт|справк)/i;
+
+function jsonp_(obj, cb) {
+  if (cb && /^[\w$.]{1,60}$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + JSON.stringify(obj) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(obj);
+}
+
+function publicCell_(v) {
+  if (v instanceof Date) return v.getFullYear() < 1950 ? Utilities.formatDate(v, TZ, 'HH:mm') : Utilities.formatDate(v, TZ, 'dd.MM.yyyy');
+  return v === null || v === undefined ? '' : v;
+}
+
+/* ответ в том же виде, что у Google (gviz): { status, table: { cols: [{label}], rows: [{c: [{v}]}] } } */
+function publicSheet_(list) {
+  list = String(list || '');
+  if (PUBLIC_LISTS.indexOf(list) < 0) return { status: 'error', error: 'Лист закрыт' };
+  var cache = CacheService.getScriptCache(), key = 'sheet:' + list, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(list);
+  if (!sh || sh.getLastRow() < 1) return { status: 'ok', table: { cols: [], rows: [] } };
+  var vals = sh.getDataRange().getValues(), head = vals[0].map(function (x) { return String(x).trim(); });
+  var keep = [];
+  head.forEach(function (h, i) { if (h && !HIDDEN_COLS.test(h)) keep.push(i); });
+  var out = {
+    status: 'ok',
+    table: {
+      cols: keep.map(function (i) { return { label: head[i] }; }),
+      rows: vals.slice(1).map(function (r) { return { c: keep.map(function (i) { return { v: publicCell_(r[i]) }; }) }; })
+    }
+  };
+  try { cache.put(key, JSON.stringify(out), 15); } catch (err) {}
+  return out;
+}
+
+/* ---------- личные коды игроков (DT 10.12) ----------
+   Лист «Игроки», столбец «Код». Код вводится один раз в приложении — и профиль становится «моим».
+   Коды выдает функция vydatKody (выбрать ее рядом с «Выполнить»): заполняет пустые клетки «Код». */
+function igrokiSheet_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LIST_IGROKI);
+  if (!sh) return null;
+  var vals = sh.getDataRange().getValues(), h = vals[0].map(function (x) { return String(x).trim().toLowerCase(); });
+  function col(names) { for (var i = 0; i < h.length; i++) for (var j = 0; j < names.length; j++) if (h[i].indexOf(names[j]) === 0) return i; return -1; }
+  return { sh: sh, vals: vals, kod: col(['код']), vuz: col(['вуз']), nomer: col(['№', 'номер']) };
+}
+
+function normKod_(k) { return String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+function loginKod_(kod) {
+  kod = normKod_(kod);
+  if (kod.length < 6) return { ok: false, error: 'Код из 6 знаков' };
+  var t = igrokiSheet_();
+  if (!t || t.kod < 0) return { ok: false, error: 'Коды еще не выданы' };
+  for (var r = 1; r < t.vals.length; r++) {
+    if (normKod_(t.vals[r][t.kod]) === kod) {
+      var v = Number(String(t.vals[r][t.vuz]).replace(/\D/g, '')), n = Number(String(t.vals[r][t.nomer]).replace(/\D/g, ''));
+      if (v && n) return { ok: true, id: v + '-' + n };
+    }
+  }
+  Utilities.sleep(800); // медленно на ошибке — подбирать коды бессмысленно
+  return { ok: false, error: 'Такого кода нет. Проверьте или спросите у ответственного вуза' };
+}
+
+function vydatKody() {
+  var t = igrokiSheet_();
+  if (!t) { console.log('Нет листа «' + LIST_IGROKI + '»'); return; }
+  if (t.kod < 0) { t.kod = t.vals[0].length; t.sh.getRange(1, t.kod + 1).setValue('Код'); }
+  var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', used = {}, n = 0;
+  for (var r = 1; r < t.vals.length; r++) used[normKod_(t.vals[r][t.kod])] = 1;
+  for (var r2 = 1; r2 < t.vals.length; r2++) {
+    if (normKod_(t.vals[r2][t.kod]) || !String(t.vals[r2][t.nomer]).trim()) continue;
+    var k;
+    do { k = ''; for (var i = 0; i < 6; i++) k += abc.charAt(Math.floor(Math.random() * abc.length)); } while (used[k]);
+    used[k] = 1;
+    t.sh.getRange(r2 + 1, t.kod + 1).setValue(k.slice(0, 3) + '-' + k.slice(3));
+    n++;
+  }
+  console.log('Выдано новых кодов: ' + n);
 }
 
 function json_(obj) {
