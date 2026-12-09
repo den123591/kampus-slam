@@ -65,15 +65,40 @@ def rows(csv_text):
             for row in r[1:] if any(c.strip() for c in row)]
 
 
+def sheet_api(api, name):
+    """Лист через скрипт pult_api (DT 10.12: таблица закрыта, скрипт отдает только открытые столбцы)."""
+    q = urllib.parse.quote(json.dumps({'action': 'sheet', 'list': name}, ensure_ascii=False))
+    res = json.loads(fetch(api + '?q=' + q))
+    if res.get('status') != 'ok':
+        raise ValueError('скрипт: ' + str(res.get('error') or res))
+    head = [str(c.get('label', '')).strip().lower() for c in res['table']['cols']]
+    out = []
+    for r in res['table']['rows']:
+        vals = [('' if c is None or c.get('v') is None else str(c.get('v'))).strip() for c in r['c']]
+        if any(vals):
+            out.append({head[i]: (vals[i] if i < len(vals) else '') for i in range(len(head))})
+    return out
+
+
+def read_list(cfg, name):
+    api = cfg.get('pult_api', '').strip()
+    if api:
+        try:
+            return sheet_api(api, name)
+        except Exception as e:  # старый скрипт или сбой — пробуем открытую ссылку на таблицу
+            print('Скрипт не отдал «%s» (%s), пробую таблицу напрямую' % (name, e))
+    return rows(sheet_csv(cfg.get('google_tablica', '').strip(), name))
+
+
 def update_liga(cfg, csv_vuzy=None, csv_matchi=None):
-    url = cfg.get('google_tablica', '').strip()
+    url = cfg.get('google_tablica', '').strip() or cfg.get('pult_api', '').strip()
     if not (url or csv_matchi):
         print('Таблица: ссылка на Google Таблицу не указана, пропускаю')
         return False
     lv, lm = cfg.get('list_vuzy', 'Вузы'), cfg.get('list_matchi', 'Матчи')
-    vz = open(csv_vuzy, encoding='utf-8').read() if csv_vuzy else sheet_csv(url, lv)
-    mt = open(csv_matchi, encoding='utf-8').read() if csv_matchi else sheet_csv(url, lm)
-    liga = {'vuzy': rows(vz), 'matchi': rows(mt)}
+    vz = rows(open(csv_vuzy, encoding='utf-8').read()) if csv_vuzy else read_list(cfg, lv)
+    mt = rows(open(csv_matchi, encoding='utf-8').read()) if csv_matchi else read_list(cfg, lm)
+    liga = {'vuzy': vz, 'matchi': mt}
     if not liga['matchi']:
         print('Таблица: лист «%s» пустой, файл не трогаю' % lm)
         return False

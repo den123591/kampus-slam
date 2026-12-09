@@ -169,6 +169,11 @@ a{color:inherit}
 .pick{padding:24px 16px}
 .pick h1{font:900 30px/1.05 var(--disp);text-transform:uppercase}
 .pick p{margin-top:8px;color:var(--soft)}
+.kod{display:flex;gap:8px;margin-top:20px}
+.kod input{flex:1;min-width:0;height:54px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:#fff;font:800 24px var(--disp);letter-spacing:.14em;text-transform:uppercase}
+.kod input:focus{outline:none;border-color:var(--red)}
+.kod .btn{flex:0 0 auto;padding:0 20px}
+.kod-err{color:#ff8a8f!important;font-weight:600}
 .vz{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:left;font-weight:600}
 .vz::after{content:"›";margin-left:auto;font-size:22px;color:var(--quiet)}
 
@@ -832,12 +837,24 @@ a{color:inherit}
       '<p class="legend">Очки — геймы, которые игрок выиграл в своих матчах: одиночке и парах. Полоса показывает отставание от лидера.</p></section>';
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
+  /* DT 10.12: «мой» профиль — только по личному коду (выдает ответственный вуза), как PIN у судей.
+     Без кода профили можно смотреть, но «моим» профиль не станет. */
+  let API = '', kodErr = '';
+  const useKod = () => API && !DEMO;
+  function viewKod() {
+    return '<section class="pick"><h1>Мой<br>профиль</h1><p>Введите личный код игрока. Его выдает ответственный вашего вуза. Вводится один раз, дальше телефон запомнит.</p>' +
+      '<form class="kod" id="kod"><input name="k" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC-123" aria-label="Личный код"><button class="btn r" type="submit">Войти</button></form>' +
+      (kodErr ? '<p class="kod-err">' + esc(kodErr) + '</p>' : '') +
+      '<button class="btn" type="button" data-act="browse" style="margin-top:22px">Посмотреть игроков лиги</button>' +
+      '<p class="note" style="padding:14px 0 0">Еще не в составе? <a href="' + FORM + '" target="_blank" rel="noopener" style="color:var(--red)">Заявка вуза</a></p></section>';
+  }
   function viewPick(v) {
+    if (useKod() && !pickVuz && !viewPick.browse) return viewKod();
     if (!v) return '<section class="pick"><h1>Найдите<br>себя</h1><p>Выберите вуз, потом себя в составе. Профиль запомнится на этом телефоне.</p>' +
       VUZY.map(k => '<button class="vz" type="button" data-vz="' + k + '">' + mark(k) + esc(vName(k)) + '</button>').join('') +
       '<p class="note" style="padding:14px 0 0">Еще не в составе? <a href="' + FORM + '" target="_blank" rel="noopener" style="color:var(--red)">Заявка вуза</a></p></section>';
     return '<section class="pick"><button class="btn" type="button" data-vz="" style="flex:0;padding:8px 12px;margin-bottom:14px">← Вузы</button><h1 style="font-size:24px">' + esc(vName(v)) + '</h1><p>Кто вы?</p></section>' +
-      '<section class="sec" style="padding-top:0">' + (roster(v).length ? '<div class="roster">' + roster(v).map(q => '<button type="button" class="pl" data-me="' + esc(q.id) + '">' + plIn(q) + '</button>').join('') + '</div>' : '<div class="empty">Вуз еще не подал заявку на сезон. Профили появятся, когда придет заявка.</div>') + '</section>';
+      '<section class="sec" style="padding-top:0">' + (roster(v).length ? '<div class="roster">' + roster(v).map(q => '<button type="button" class="pl" ' + (useKod() ? 'data-id' : 'data-me') + '="' + esc(q.id) + '">' + plIn(q) + '</button>').join('') + '</div>' : '<div class="empty">Вуз еще не подал заявку на сезон. Профили появятся, когда придет заявка.</div>') + '</section>';
   }
 
   /* ---------- навигация ---------- */
@@ -855,8 +872,9 @@ a{color:inherit}
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
-    d.hidden = !(DEMO || p.primer || other);
-    d.innerHTML = other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 1 марта 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
+    const guest = useKod() && !mine;
+    d.hidden = !(DEMO || p.primer || other || guest);
+    d.innerHTML = guest ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="login">Войти по коду</button>' : other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 1 марта 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
   }
   function go(id, push) {
     cur = id; tab = 'me'; viewMatches.w = '';
@@ -864,6 +882,33 @@ a{color:inherit}
     history[push ? 'pushState' : 'replaceState'](null, '', u);
     render(); scrollTo(0, 0);
   }
+  function kodCall(kod) {
+    return new Promise((ok, bad) => {
+      const cb = '__kod' + Date.now(), sc = document.createElement('script');
+      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
+      window[cb] = res => { done(); ok(res || {}); };
+      sc.onerror = () => { done(); bad(new Error('load')); };
+      sc.src = API + '?q=' + encodeURIComponent(JSON.stringify({ action: 'kod', kod })) + '&cb=' + cb;
+      document.head.appendChild(sc);
+    });
+  }
+  async function loginKod(kod) {
+    kodErr = '';
+    try {
+      const r = await kodCall(kod);
+      if (r.ok && r.id) { store.set(r.id); viewPick.browse = false; go(r.id, false); return true; }
+      kodErr = r.error || 'Код не подошел';
+    } catch (e) { kodErr = 'Нет связи. Попробуйте еще раз'; }
+    render(); return false;
+  }
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'kod') return;
+    e.preventDefault();
+    const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Проверяю…';
+    loginKod(e.target.k.value);
+  });
+  document.addEventListener('input', e => { if (e.target.name === 'k') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); e.target.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v; } });
   addEventListener('popstate', () => { cur = new URLSearchParams(location.search).get('id') || store.get(); render(); });
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
@@ -880,6 +925,8 @@ a{color:inherit}
     else if (t.dataset.vz !== undefined) { pickVuz = t.dataset.vz; render(); scrollTo(0, 0); }
     else if (t.dataset.act === 'mine') { go(store.get(), true); }
     else if (t.dataset.act === 'other') { cur = null; pickVuz = ''; go(null, true); }
+    else if (t.dataset.act === 'browse') { viewPick.browse = true; render(); }
+    else if (t.dataset.act === 'login') { cur = null; pickVuz = ''; viewPick.browse = false; go(null, true); }
     else if (t.dataset.act === 'demo-on' || t.dataset.act === 'demo-off') { DEMO = t.dataset.act === 'demo-on'; reload(); }
     else if (t.dataset.act === 'home') {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -906,7 +953,9 @@ a{color:inherit}
         ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
       };
       sc.onerror = () => { done(); bad(new Error('load')); };
-      sc.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
+      /* DT 10.12: таблица закрыта — читаем через скрипт (pult_api), он отдает только открытые листы и столбцы */
+      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify({ action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
+        : 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
       document.head.appendChild(sc);
     });
   }
@@ -917,12 +966,18 @@ a{color:inherit}
     liveDay = rows.some(x => x.d === nowMsk().slice(0, 10));
     render();
   }
-  cur = qs.get('id') || store.get();
-  if (qs.get('id') && !store.get()) store.set(qs.get('id'));
+  /* личная ссылка в Telegram: t.me/studenttennisleague_bot?startapp=6-1 → Telegram передает tgWebAppStartParam */
+  const sp = /^\d+-\d+$/.test(qs.get('tgWebAppStartParam') || '') ? qs.get('tgWebAppStartParam') : '';
+  const qid = qs.get('id') || sp;
+  cur = qid || store.get();
+  const claim = () => { if (!useKod() && qid && !store.get()) store.set(qid); };
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
-    const id = qs.has('copy') ? '' : (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const id = qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    API = /^https:\/\/script\.google/.test(id || '') ? id : '';
+    claim();
+    if (API && qs.get('kod')) loginKod(qs.get('kod'));
     const J = await getJson('../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
     if (id) {

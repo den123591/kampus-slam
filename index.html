@@ -999,7 +999,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     return true;
   }
 
-  /* чтение Google Таблицы через JSONP (работает с любого сайта, нужен доступ «все, у кого есть ссылка») */
+  /* чтение таблицы через JSONP: через скрипт pult_api (таблица закрыта), запасной путь — gviz */
   let jsonpN = 0;
   function sheet(id, name) {
     return new Promise((ok, bad) => {
@@ -1013,7 +1013,9 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
         ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
       };
       sc.onerror = () => { done(); bad(new Error('load')); };
-      sc.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
+      /* DT 10.12: таблица закрыта — читаем через скрипт (pult_api), он отдает только открытые листы и столбцы */
+      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify({ action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
+        : 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
       document.head.appendChild(sc);
     });
   }
@@ -1031,7 +1033,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   (async () => {
     const cfg = await getJson('data/istochniki.json') || {};
     try { setupTv(cfg); } catch (e) {}
-    const id = (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const id = String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     const cached = async () => { const L = await getJson('data/liga.json'); if (L) applyLiga(L.vuzy, L.matchi); };
     if (!id) return cached();
     const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => applyLiga(v, m));

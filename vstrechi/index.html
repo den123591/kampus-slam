@@ -347,7 +347,9 @@ tr.po .pos{color:var(--red)}
         ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
       };
       sc.onerror = () => { done(); bad(new Error('load')); };
-      sc.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
+      /* DT 10.12: таблица закрыта — читаем через скрипт (pult_api), он отдает только открытые листы и столбцы */
+      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify({ action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
+        : 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
       document.head.appendChild(sc);
     });
   }
@@ -355,7 +357,7 @@ tr.po .pos{color:var(--red)}
   const stamp = () => { const n = nowMsk(); return 'обновлено ' + human(n.slice(0, 10)) + ' ' + n.slice(0, 4) + ', ' + n.slice(11, 16) + ' МСК'; };
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
-    const id = q === 'copy' ? '' : (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const id = q === 'copy' ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     const cached = async () => { const L = await getJson('../data/liga.json'); if (L && build(L.vuzy, L.matchi)) { fromCopy = true; updated = stamp(); render(); } };
     const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => { if (build(v, m)) { fromCopy = false; updated = stamp(); render(); } });
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }

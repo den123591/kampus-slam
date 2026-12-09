@@ -8,6 +8,10 @@
  * PIN-коды судей — на листе «Судьи» (столбцы «Имя», «PIN»).
  * Перед встречей судья отмечает состав (3 парня + 3 девушки каждого вуза) — лист «Составы» создается сам.
  * По составу приложение игрока (studenttennisleague.ru/igrok/) раздает геймы матчей игрокам.
+ *
+ * Telegram-бот @studenttennisleague_bot (DT 10.12) тоже живет здесь: три кнопки — «Мой профиль»,
+ * «Таблица», «Пульт судьи». Токен бота: Настройки проекта (шестеренка) → Свойства скрипта →
+ * свойство TG_BOT_TOKEN. В код токен не писать.
  */
 var LIST_MATCHI = 'Матчи';
 var LIST_SUDYI = 'Судьи';
@@ -18,6 +22,11 @@ var TZ = 'Europe/Moscow';
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  if (req.update_id) {
+    try { bot_(req); } catch (err) { console.error(err); }
+    // HtmlService отвечает Telegram сразу кодом 200 (ContentService дает 302, и Telegram шлет повторы)
+    return HtmlService.createHtmlOutput('ok');
+  }
   return json_(handle_(req));
 }
 
@@ -25,7 +34,96 @@ function doGet(e) {
   var q = (e && e.parameter && e.parameter.q) || '{}';
   var req = {};
   try { req = JSON.parse(q); } catch (err) {}
+  var cb = e && e.parameter && e.parameter.cb;
+  if (req.action === 'sheet') return jsonp_(publicSheet_(req.list), cb);
+  if (req.action === 'kod') return jsonp_(loginKod_(req.kod), cb);
   return json_(handle_(req));
+}
+
+/* ---------- открытые данные для сайта и приложения (DT 10.12: сама таблица закрыта) ----------
+   Сайт, /vstrechi/ и /igrok/ читают листы через скрипт, а не напрямую из таблицы.
+   Отдаются только листы из PUBLIC_LISTS и только открытые столбцы: коды, PIN, телефоны,
+   почта, даты рождения и размеры не уходят никогда. */
+var PUBLIC_LISTS = ['Вузы', 'Матчи', 'Игроки', 'Составы'];
+var HIDDEN_COLS = /^(код|pin|пин|телеф|почт|e-?mail|дата рожд|др$|размер|паспорт|справк)/i;
+
+function jsonp_(obj, cb) {
+  if (cb && /^[\w$.]{1,60}$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + JSON.stringify(obj) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(obj);
+}
+
+function publicCell_(v) {
+  if (v instanceof Date) return v.getFullYear() < 1950 ? Utilities.formatDate(v, TZ, 'HH:mm') : Utilities.formatDate(v, TZ, 'dd.MM.yyyy');
+  return v === null || v === undefined ? '' : v;
+}
+
+/* ответ в том же виде, что у Google (gviz): { status, table: { cols: [{label}], rows: [{c: [{v}]}] } } */
+function publicSheet_(list) {
+  list = String(list || '');
+  if (PUBLIC_LISTS.indexOf(list) < 0) return { status: 'error', error: 'Лист закрыт' };
+  var cache = CacheService.getScriptCache(), key = 'sheet:' + list, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(list);
+  if (!sh || sh.getLastRow() < 1) return { status: 'ok', table: { cols: [], rows: [] } };
+  var vals = sh.getDataRange().getValues(), head = vals[0].map(function (x) { return String(x).trim(); });
+  var keep = [];
+  head.forEach(function (h, i) { if (h && !HIDDEN_COLS.test(h)) keep.push(i); });
+  var out = {
+    status: 'ok',
+    table: {
+      cols: keep.map(function (i) { return { label: head[i] }; }),
+      rows: vals.slice(1).map(function (r) { return { c: keep.map(function (i) { return { v: publicCell_(r[i]) }; }) }; })
+    }
+  };
+  try { cache.put(key, JSON.stringify(out), 15); } catch (err) {}
+  return out;
+}
+
+/* ---------- личные коды игроков (DT 10.12) ----------
+   Лист «Игроки», столбец «Код». Код вводится один раз в приложении — и профиль становится «моим».
+   Коды выдает функция vydatKody (выбрать ее рядом с «Выполнить»): заполняет пустые клетки «Код». */
+function igrokiSheet_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LIST_IGROKI);
+  if (!sh) return null;
+  var vals = sh.getDataRange().getValues(), h = vals[0].map(function (x) { return String(x).trim().toLowerCase(); });
+  function col(names) { for (var i = 0; i < h.length; i++) for (var j = 0; j < names.length; j++) if (h[i].indexOf(names[j]) === 0) return i; return -1; }
+  return { sh: sh, vals: vals, kod: col(['код']), vuz: col(['вуз']), nomer: col(['№', 'номер']) };
+}
+
+function normKod_(k) { return String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+function loginKod_(kod) {
+  kod = normKod_(kod);
+  if (kod.length < 6) return { ok: false, error: 'Код из 6 знаков' };
+  var t = igrokiSheet_();
+  if (!t || t.kod < 0) return { ok: false, error: 'Коды еще не выданы' };
+  for (var r = 1; r < t.vals.length; r++) {
+    if (normKod_(t.vals[r][t.kod]) === kod) {
+      var v = Number(String(t.vals[r][t.vuz]).replace(/\D/g, '')), n = Number(String(t.vals[r][t.nomer]).replace(/\D/g, ''));
+      if (v && n) return { ok: true, id: v + '-' + n };
+    }
+  }
+  Utilities.sleep(800); // медленно на ошибке — подбирать коды бессмысленно
+  return { ok: false, error: 'Такого кода нет. Проверьте или спросите у ответственного вуза' };
+}
+
+function vydatKody() {
+  var t = igrokiSheet_();
+  if (!t) { console.log('Нет листа «' + LIST_IGROKI + '»'); return; }
+  if (t.kod < 0) { t.kod = t.vals[0].length; t.sh.getRange(1, t.kod + 1).setValue('Код'); }
+  var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', used = {}, n = 0;
+  for (var r = 1; r < t.vals.length; r++) used[normKod_(t.vals[r][t.kod])] = 1;
+  for (var r2 = 1; r2 < t.vals.length; r2++) {
+    if (normKod_(t.vals[r2][t.kod]) || !String(t.vals[r2][t.nomer]).trim()) continue;
+    var k;
+    do { k = ''; for (var i = 0; i < 6; i++) k += abc.charAt(Math.floor(Math.random() * abc.length)); } while (used[k]);
+    used[k] = 1;
+    t.sh.getRange(r2 + 1, t.kod + 1).setValue(k.slice(0, 3) + '-' + k.slice(3));
+    n++;
+  }
+  console.log('Выдано новых кодов: ' + n);
 }
 
 function json_(obj) {
@@ -178,4 +276,120 @@ function saveSostav_(ss, req, name) {
     lock.releaseLock();
   }
   return { ok: true, sostav: readSostav_(ss) };
+}
+
+/* ---------- Telegram-бот (DT 10.12): Мой профиль, Таблица, Пульт судьи ---------- */
+var SITE = 'https://studenttennisleague.ru';
+var VUZ_NAMES = { 'Вуз 1': 'МГТУ им. Н. Э. Баумана', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский университет', 'Вуз 4': 'РЭУ им. Г. В. Плеханова', 'Вуз 5': 'Вуз определяется', 'Вуз 6': 'Финансовый университет' };
+
+function tg_(method, payload) {
+  var token = PropertiesService.getScriptProperties().getProperty('TG_BOT_TOKEN');
+  if (!token) throw new Error('Нет TG_BOT_TOKEN в свойствах скрипта');
+  return UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+}
+
+function botKeyboard_() {
+  // кнопки под сообщением бота (их видно на любом телефоне); «Мой профиль» — первая кнопка и синяя кнопка меню слева (DT 10.12)
+  return {
+    inline_keyboard: [
+      [{ text: '👤 Открыть мой профиль', web_app: { url: SITE + '/igrok/' } }],
+      [{ text: '🏆 Таблица', callback_data: 'tab' }],
+      [{ text: '🎾 Пульт судьи', web_app: { url: SITE + '/sudya/' } }]
+    ]
+  };
+}
+
+function sendTable_(chatId) {
+  tg_('sendMessage', {
+    chat_id: chatId, parse_mode: 'HTML', text: standingsText_(), disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: [[{ text: 'Все встречи и шахматка', url: SITE + '/vstrechi/' }], [{ text: '↩︎ Меню', callback_data: 'menu' }]] }
+  });
+}
+
+function sendMenu_(chatId) {
+  tg_('sendMessage', {
+    chat_id: chatId, parse_mode: 'HTML', reply_markup: botKeyboard_(),
+    text: '<b>Студенческая теннисная лига</b>\n\n' +
+      '👤 <b>Мой профиль</b> — статистика, матчи, рейтинг. Всегда открывается синей кнопкой слева внизу.\n' +
+      '🏆 <b>Таблица</b> — места вузов, счет сразу после матчей.\n' +
+      '🎾 <b>Пульт судьи</b> — для судей, вход по PIN.'
+  });
+}
+
+function bot_(upd) {
+  // Telegram может прислать одно обновление дважды — отвечаем один раз
+  var cache = CacheService.getScriptCache(), key = 'u' + upd.update_id;
+  if (cache.get(key)) return;
+  cache.put(key, '1', 21600);
+  var q = upd.callback_query;
+  if (q && q.message && q.message.chat.type === 'private') {
+    tg_('answerCallbackQuery', { callback_query_id: q.id });
+    if (q.data === 'tab') sendTable_(q.message.chat.id); else sendMenu_(q.message.chat.id);
+    return;
+  }
+  var m = upd.message;
+  if (!m || !m.chat || m.chat.type !== 'private') return;
+  var text = String(m.text || '').trim().toLowerCase();
+  if (text.indexOf('табл') === 0 || text === '/tablica') sendTable_(m.chat.id); else sendMenu_(m.chat.id);
+}
+
+function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function parseStart_(d, t) {
+  var dd = d instanceof Date ? Utilities.formatDate(d, TZ, 'dd.MM.yyyy') : String(d || '').trim();
+  var m = dd.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+  if (!m) return null;
+  var tt = t instanceof Date ? Utilities.formatDate(t, TZ, 'HH:mm') : String(t || '15:00');
+  var h = tt.match(/(\d{1,2})[:.](\d{2})/) || [0, 15, 0];
+  return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) + 'T' + ('0' + h[1]).slice(-2) + ':' + h[2];
+}
+
+function standingsText_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(LIST_MATCHI);
+  var names = {}, vz = ss.getSheetByName('Вузы');
+  if (vz) vz.getDataRange().getValues().slice(1).forEach(function (r) {
+    var k = String(r[0] || '').match(/\d+/), nm = String(r[2] || '').trim();
+    if (k && nm && !/^вуз\s*\d/i.test(nm)) names['Вуз ' + k[0]] = nm;
+  });
+  var nameOf = function (v) { return names[v] || VUZ_NAMES[v] || v; };
+  var st = {}, now = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm"), tours = {};
+  for (var i = 1; i <= 6; i++) st['Вуз ' + i] = { v: 'Вуз ' + i, w: 0, meets: {} };
+  var H = head_(sh), vals = sh.getDataRange().getValues();
+  for (var r = 1; r < vals.length; r++) {
+    var v = vals[r], a = cellText_(v[H.a]), b = cellText_(v[H.b]);
+    var start = parseStart_(v[H.data], v[H.vremya]);
+    if (!a || !b || !start || now < start) continue;
+    var ga = v[H.ga], gb = v[H.gb];
+    if (ga === '' || gb === '' || ga === null || gb === null) continue;
+    [[a, Number(ga)], [b, Number(gb)]].forEach(function (x) {
+      var s = st[x[0]] || (st[x[0]] = { v: x[0], w: 0, meets: {} });
+      s.w += x[1]; s.meets[start] = 1;
+    });
+    tours[cellText_(v[H.tur])] = 1;
+  }
+  var order = Object.keys(st).map(function (k) { return st[k]; }).sort(function (p, q) {
+    var np = /определя/i.test(nameOf(p.v)) ? 'яяя' : nameOf(p.v), nq = /определя/i.test(nameOf(q.v)) ? 'яяя' : nameOf(q.v);
+    return q.w - p.w || np.localeCompare(nq, 'ru');
+  });
+  var played = Object.keys(tours).length;
+  var lines = order.map(function (s, i) {
+    var n = Object.keys(s.meets).length;
+    return (i < 4 && played ? '🔴 ' : '▫️ ') + '<b>' + (i + 1) + '.</b> ' + esc_(nameOf(s.v)) + ' — <b>' + s.w + '</b>' + (n ? ' <i>(' + n + ' встр.)</i>' : '');
+  });
+  return '<b>Таблица СТЛ · сезон 2027</b>\n' +
+    (played ? 'Сыграно туров: ' + played + '. Очки = выигранные геймы.' : 'Сезон стартует 30 января 2027.') + '\n\n' +
+    lines.join('\n') + (played ? '\n\n🔴 Места 1–4 — плей-офф, финал 12 июня.' : '');
+}
+
+/* Проверка бота: выбрать «proverkaBota» в списке рядом с «Выполнить» и нажать «Выполнить».
+   В журнале будет видно, есть ли токен и отвечает ли Telegram. */
+function proverkaBota() {
+  var token = PropertiesService.getScriptProperties().getProperty('TG_BOT_TOKEN');
+  if (!token) { console.log('НЕТ токена: Настройки проекта → Свойства скрипта → TG_BOT_TOKEN'); return; }
+  var r = tg_('getMe', {});
+  console.log('Telegram ответил: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+  var w = tg_('getWebhookInfo', {});
+  console.log('Webhook: ' + w.getContentText().replace(/"url":"[^"]*"/, '"url":"…"').slice(0, 300));
 }
