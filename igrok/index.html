@@ -41,6 +41,11 @@ a{color:inherit}
 
 /* плашка примера */
 .demo{margin:10px 16px 0;padding:9px 12px;border-radius:8px;background:#2a1213;border:1px solid #5a1d20;color:#f3c9cb;font-size:12.5px;line-height:1.35;display:flex;gap:10px;align-items:center}
+.inst{margin:10px 16px 0;padding:11px 12px;border-radius:10px;background:#efe7d8;color:#111;font-size:13px;line-height:1.35;display:flex;gap:10px;align-items:center}
+.inst img{width:36px;height:36px;border-radius:9px;flex:none}
+.inst b{display:block;font:800 14px var(--disp)}
+.inst .go{margin-left:auto;flex:none;padding:8px 12px;border-radius:7px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
+.inst .x{flex:none;width:28px;height:28px;font-size:18px;color:#5d564b}
 .demo button{margin-left:auto;flex:0 0 auto;padding:6px 10px;border-radius:6px;background:var(--red);color:#fff;font-weight:600;font-size:12px}
 
 /* герой профиля */
@@ -61,6 +66,17 @@ a{color:inherit}
 .hero .shade{background:linear-gradient(0deg,#efe7d8 8%,rgba(239,231,216,0))}
 .hero .meta span+span{background:#111;color:#fff}
 .hero .photo-note{background:rgba(255,255,255,.7);color:#555}
+/* варианты фона за фото (DT 08.12: красная единица не нравится) */
+.hero.hv-a .big{color:transparent;-webkit-text-stroke:3px var(--red)}
+.hero.hv-b .big{color:#e0d4bf}
+.hero .wm{position:absolute;left:-14%;top:4%;width:78%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,255,255,.45)}
+.hero .wm img{width:66%;opacity:.9}
+.hero .wm b{font:900 120px var(--disp);color:#d6cbb7}
+.hero .wm i{position:absolute;top:13%;font:900 30px/1 var(--disp);font-style:normal;letter-spacing:.12em;color:var(--red)}
+.hero .stl1{position:absolute;left:14px;top:14px;width:86px;height:auto;z-index:3}
+.hero .stl2{position:absolute;right:-1%;top:4%;font:900 min(30vw,140px)/.85 var(--disp);letter-spacing:-.03em;color:var(--red)}
+.hero .photo{z-index:1}.hero .shade,.hero .who,.hero .photo-note{z-index:2}
+.hero .wt{position:absolute;left:0;right:0;top:6%;text-align:center;font:900 min(46vw,215px)/.85 var(--disp);letter-spacing:-.03em;color:#fff;user-select:none}
 .uni{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 14px/1.2 var(--disp)}
 .mk{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font:800 13px var(--disp);overflow:hidden}
 .mk img{width:78%;height:78%;object-fit:contain}
@@ -92,6 +108,12 @@ a{color:inherit}
 .next .vs .mk{background:#fff}
 .next .cd{position:absolute;right:14px;top:14px;width:78px;height:78px;border-radius:50%;background:var(--red);display:grid;place-content:center;text-align:center;font:900 26px/1 var(--disp);color:#fff}
 .next .k,.next .t,.next .m{padding-right:88px}
+.nx{margin-top:12px;border-top:1px solid #d6cbb7}
+.nx-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e0d6c4}
+.nx-r:last-child{border-bottom:0;padding-bottom:0}
+.nx-r .d{width:44px;text-align:center;flex:none}.nx-r .d b{display:block;font:900 22px/1 var(--disp);color:var(--red)}.nx-r .d small{font:700 10px var(--disp);text-transform:uppercase;color:#5d564b}
+.nx-r .o{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}.nx-r .o .mk{background:#fff}
+.nx-r .o small{display:block;font-weight:500;font-size:12px;color:#5d564b}
 .next .cd small{display:block;font:700 10px var(--disp);color:#ffd9da;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
 
 /* матчи */
@@ -272,14 +294,31 @@ a{color:inherit}
 .rk-me .tx{flex:1;font-size:13px;color:#5d564b}.rk-me .tx b{display:block;font:800 15px var(--disp);color:#111}
 .rk-me .ar{font:700 20px var(--disp);color:var(--red)}
 .rt{display:flex;flex-direction:column;gap:6px}
-.rr{display:grid;grid-template-columns:34px auto 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;align-items:end;padding:16px 10px 0;border-radius:14px 14px 0 0;background:linear-gradient(160deg,var(--red),var(--red-2))}
+.pd{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;min-width:0}
+.pd .ph{position:relative;width:68px;height:68px;border-radius:50%;background:#efe7d8;border:3px solid #fff;overflow:visible}
+.pd .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;border-radius:50%}
+.pd .ph .mk{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pd.p1 .ph{width:86px;height:86px;border-color:#f3d27a}
+.pd .nm{margin-top:8px;font:800 13.5px/1.15 var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd>small{font-size:10.5px;opacity:.8;margin-top:2px}
+.pd .st{margin-top:8px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 0 10px;border-radius:10px 10px 0 0;background:#efe7d8;color:#111}
+.pd .st i{font:900 34px/1 var(--disp);color:var(--red);font-style:normal}
+.pd .st em{font:900 18px/1.1 var(--disp);font-style:normal;margin-top:4px}.pd .st em small{display:block;font:600 9px var(--disp);color:#5d564b;text-transform:uppercase;letter-spacing:.06em}
+.pd.p1 .st{min-height:112px}.pd.p2 .st{min-height:88px}.pd.p3 .st{min-height:72px}
+.pd.p1 .st i{font-size:44px}
+.pd.me .nm{text-decoration:underline;text-underline-offset:3px}
+.rme{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 14px;background:#efe7d8;color:#111;border-top:1px dashed #cfc5b3;border-radius:0 0 14px 14px;font-size:13px;font-weight:600}
+.rme b{font:900 30px/1 var(--disp);color:var(--red)}.rme em{margin-left:auto;font-style:normal;color:#5d564b;font-size:12px}
+.podium+.rt{margin-top:0}.podium{margin-bottom:0}
+.rt{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rr{display:grid;grid-template-columns:30px auto 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
 .rr .p{font:900 20px var(--disp);text-align:center;color:var(--soft)}
-.rr.t3 .p{color:var(--red)}
-.rr .nm{min-width:0;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr .nm small{display:block;font-weight:500;font-size:11.5px;color:var(--quiet)}
-.rr .pt{text-align:right;font:900 20px/1 var(--disp)}.rr .pt small{display:block;font:600 9.5px var(--disp);color:var(--quiet);text-transform:uppercase;letter-spacing:.05em}
+.rr .nm{min-width:0;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:#2b2b2b;overflow:hidden}.rr .bar i{display:block;height:100%;border-radius:3px;background:var(--red)}
+.rr .pt{text-align:right;font:900 22px/1 var(--disp);min-width:34px}
 .rr.me{background:#2a1213;border-color:#5a1d20}
-.rr.first{background:#efe7d8;color:#111;border-color:transparent}.rr.first .p{color:var(--red)}
-#rating{scroll-margin-top:70px}.rr.first .nm small,.rr.first .pt small{color:#5d564b}
+#rating{scroll-margin-top:70px}
 .rgap{text-align:center;color:var(--quiet);font-size:12px;line-height:1}
 /* очки по турам */
 .ch{padding:14px 12px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
@@ -389,6 +428,7 @@ a{color:inherit}
     <span class="sp"></span>
   </header>
   <div id="demo" class="demo" hidden></div>
+  <div id="inst" class="inst" hidden></div>
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Разделы" hidden>
@@ -432,7 +472,7 @@ a{color:inherit}
   const qs = new URLSearchParams(location.search);
   let DEMO = qs.has('primer');
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
-  const nowMsk = () => DEMO ? '2027-04-20T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+  const nowMsk = () => DEMO ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
   let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'me', cur = null;
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
@@ -574,7 +614,15 @@ a{color:inherit}
     return '<div class="next"><div class="k">Следующий матч · ' + tourL(n.t) + '</div><div class="cd">' + cd + '</div>' +
       '<div class="t">' + dow(n.d).replace(/^./, c => c.toUpperCase()) + ', ' + human(n.d) + '</div>' +
       '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ', игра ' + n.start + '–' + n.end + ' · Сокольники</div>' +
-      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div></div>';
+      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div>' + moreMeets(list, n) + '</div>';
+  }
+  /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
+  function moreMeets(list, n) {
+    const seen = new Set([n.d + n.time]), more = [];
+    list.forEach(m => { const k = m.d + m.time; if (!m.past && !seen.has(k) && more.length < 2) { seen.add(k); more.push(m); } });
+    if (!more.length) return '';
+    return '<div class="nx">' + more.map(m => '<div class="nx-r"><div class="d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + '</small></div>' +
+      '<div class="o">' + mark(m.opp, 'mk s') + '<span>против ' + esc(SHORT[m.opp] && !(names[m.opp] && !/^вуз\s*\d/i.test(names[m.opp])) ? SHORT[m.opp].replace('Вуз 5', 'Вуз ?') : vName(m.opp)) + '<small>' + tourL(m.t) + ' · ' + dow(m.d) + ', сбор ' + m.time + '</small></span></div></div>').join('') + '</div>';
   }
 
 
@@ -593,7 +641,9 @@ a{color:inherit}
     const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.part / team * 100) : 0;
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
-    return '<div class="flow"><section class="hero"><span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>' +
+    const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
+    const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
+    return '<div class="flow"><section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
       '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>' +
@@ -610,7 +660,9 @@ a{color:inherit}
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
-  const SV = qs.get('sv') || 'a'; /* DT 07.12 выбрал A */
+  const SV = qs.get('sv') || 'a';
+  const SL = qs.get('sl') || '1'; /* где «СТЛ» (DT 08.12 выбирает): 1 логотип в углу, 2 буквы за головой, 3 в круге */
+  const HV = qs.get('hv') || 'c'; /* фон за фото (DT 08.12): логотип вуза в белом круге; a контур, b бледная цифра, d «СТЛ» */ /* DT 07.12 выбрал A */
   function perTour(list) {
     const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
     return [...g.values()];
@@ -731,10 +783,10 @@ a{color:inherit}
   function plList(list, p) {
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
-      const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
+      const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
       return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy"><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
     const v = teamV || p.v, r = roster(v), q = findQ.trim().toLowerCase();
@@ -763,15 +815,23 @@ a{color:inherit}
       '<div class="btns"><a class="btn" href="../vstrechi/">Все встречи</a><a class="btn" href="../">Сайт лиги</a></div>';
   }
   let rPol = '';
+  /* DT 10.12: рейтинг ярче — пьедестал топ-3 с фото, ниже места с полосой от лидера */
   function ratingBlock(p) {
-    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), top = l.slice(0, 10);
-    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + (r.pl === 1 && r.gw ? ' first' : r.pl <= 3 ? ' t3' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + esc(r.c.last + ' ' + r.c.first) + '<small>' + esc((SHORT[r.c.v] || vName(r.c.v)) + ' · ' + (r.c.pol === 'm' ? 'парни' : 'девушки') + ' · матчей ' + r.n) + '</small></span><span class="pt">' + r.gw + '<small>' + och(r.gw) + '</small></span></button>';
-    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>по геймам в своих матчах</small></h2>' +
-      '<div class="seg" style="margin:0 0 10px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-      (l.length ? '<div class="rt">' + top.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '<div class="empty">Рейтинг появится, когда в заявках будут ракетки</div>') +
-      '<p class="legend">Очки = геймы, выигранные в матчах, где игрок участвовал (одиночка и пары). При равенстве места делятся.</p></section>';
+    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), max = Math.max(1, ...l.map(r => r.gw));
+    const nm = r => esc(r.c.last + ' ' + r.c.first.charAt(0) + '.');
+    const ph = c => '<span class="ph"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="">' + mark(c.v, 'mk s') + '</span>';
+    const pod = r => r ? '<button type="button" class="pd p' + r.pl + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '">' + ph(r.c) + '<b class="nm">' + nm(r) + '</b><small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small><span class="st"><i>' + r.pl + '</i><em>' + r.gw + '<small>' + och(r.gw) + '</small></em></span></button>' : '<span></span>';
+    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + nm(r) + '<span class="bar"><i style="width:' + Math.max(3, Math.round(r.gw / max * 100)) + '%"></i></span></span><span class="pt">' + r.gw + '</span></button>';
+    const t3 = l.slice(0, 3), rest = l.slice(3, 10);
+    const up = i > 0 ? l.filter(r => r.gw > l[i].gw).pop() : null, gap = up ? up.gw - l[i].gw : 0;
+    const me = i >= 0 ? '<div class="rme"><span>Ваше место</span><b>' + l[i].pl + '</b><span>из ' + l.length + '</span>' + (gap ? '<em>до ' + up.pl + '-го места ' + gap + ' ' + och(gap) + '</em>' : l[i].pl === 1 ? '<em>вы лидер</em>' : '') + '</div>' : '';
+    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>очки = выигранные геймы</small></h2>' +
+      '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      (l.length ? '<div class="podium">' + pod(t3[1]) + pod(t3[0]) + pod(t3[2]) + '</div>' + me +
+        (rest.length ? '<div class="rt">' + rest.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '') : '<div class="empty">Рейтинг появится после первых матчей</div>') +
+      '<p class="legend">Очки — геймы, которые игрок выиграл в своих матчах: одиночке и парах. Полоса показывает отставание от лидера.</p></section>';
   }
-  const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt="" loading="lazy"><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
+  const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   function viewPick(v) {
     if (!v) return '<section class="pick"><h1>Найдите<br>себя</h1><p>Выберите вуз, потом себя в составе. Профиль запомнится на этом телефоне.</p>' +
       VUZY.map(k => '<button class="vz" type="button" data-vz="' + k + '">' + mark(k) + esc(vName(k)) + '</button>').join('') +
@@ -796,7 +856,7 @@ a{color:inherit}
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
     d.hidden = !(DEMO || p.primer || other);
-    d.innerHTML = other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 20 апреля 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
+    d.innerHTML = other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 1 марта 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
   }
   function go(id, push) {
     cur = id; tab = 'me'; viewMatches.w = '';
@@ -876,6 +936,21 @@ a{color:inherit}
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
     const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
     loop();
+  })();
+  /* DT 09.12: приложение = иконка на экране «Домой». Подсказка показывается сама, пока не установил или не закрыл */
+  (() => {
+    const box = $('#inst'), off = () => { try { return localStorage.getItem('stl-inst-off'); } catch (e) { return 1; } };
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+    let ev = null;
+    const show = html => { if (standalone || off() || !store.get()) return; box.innerHTML = '<img src="icon-192.png" alt="">' + html + '<button type="button" class="x" aria-label="Закрыть">×</button>'; box.hidden = false; };
+    box.addEventListener('click', async e => {
+      if (e.target.closest('.x')) { try { localStorage.setItem('stl-inst-off', '1'); } catch (er) {} box.hidden = true; }
+      else if (e.target.closest('.go') && ev) { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') box.hidden = true; ev = null; }
+    });
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; show('<span><b>Профиль на экран телефона</b>Открывается как приложение</span><button type="button" class="go">Установить</button>'); });
+    addEventListener('appinstalled', () => { box.hidden = true; });
+    if (ios) setTimeout(() => show('<span><b>Профиль на экран телефона</b>Нажмите «Поделиться» ↑ и «На экран Домой»</span>'), 1500);
   })();
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
