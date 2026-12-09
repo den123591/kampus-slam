@@ -917,8 +917,11 @@ a{color:inherit}
     liveDay = rows.some(x => x.d === nowMsk().slice(0, 10));
     render();
   }
-  cur = qs.get('id') || store.get();
-  if (qs.get('id') && !store.get()) store.set(qs.get('id'));
+  /* личная ссылка в Telegram: t.me/studenttennisleague_bot?startapp=6-1 → Telegram передает tgWebAppStartParam */
+  const sp = /^\d+-\d+$/.test(qs.get('tgWebAppStartParam') || '') ? qs.get('tgWebAppStartParam') : '';
+  const qid = qs.get('id') || sp;
+  cur = qid || store.get();
+  if (qid && !store.get()) store.set(qid);
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
