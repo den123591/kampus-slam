@@ -22,7 +22,11 @@ var TZ = 'Europe/Moscow';
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
-  if (req.update_id) { try { bot_(req); } catch (err) { console.error(err); } return json_({ ok: true }); }
+  if (req.update_id) {
+    try { bot_(req); } catch (err) { console.error(err); }
+    // HtmlService отвечает Telegram сразу кодом 200 (ContentService дает 302, и Telegram шлет повторы)
+    return HtmlService.createHtmlOutput('ok');
+  }
   return json_(handle_(req));
 }
 
