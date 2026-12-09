@@ -198,13 +198,31 @@ function tg_(method, payload) {
 }
 
 function botKeyboard_() {
+  // кнопки прямо под сообщением бота — их видно всегда, на любом телефоне
   return {
-    keyboard: [
-      [{ text: 'Мой профиль', web_app: { url: SITE + '/igrok/' } }],
-      [{ text: 'Таблица' }, { text: 'Пульт судьи', web_app: { url: SITE + '/sudya/' } }]
-    ],
-    resize_keyboard: true, is_persistent: true
+    inline_keyboard: [
+      [{ text: '👤 Мой профиль', web_app: { url: SITE + '/igrok/' } }],
+      [{ text: '🏆 Таблица', callback_data: 'tab' }],
+      [{ text: '🎾 Пульт судьи', web_app: { url: SITE + '/sudya/' } }]
+    ]
   };
+}
+
+function sendTable_(chatId) {
+  tg_('sendMessage', {
+    chat_id: chatId, parse_mode: 'HTML', text: standingsText_(), disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: [[{ text: 'Все встречи и шахматка', url: SITE + '/vstrechi/' }], [{ text: '↩︎ Меню', callback_data: 'menu' }]] }
+  });
+}
+
+function sendMenu_(chatId) {
+  tg_('sendMessage', {
+    chat_id: chatId, parse_mode: 'HTML', reply_markup: botKeyboard_(),
+    text: '<b>Студенческая теннисная лига</b>\n\n' +
+      '👤 <b>Мой профиль</b> — твоя статистика, матчи и рейтинг.\n' +
+      '🏆 <b>Таблица</b> — места вузов, счет сразу после матчей.\n' +
+      '🎾 <b>Пульт судьи</b> — для судей, вход по PIN.'
+  });
 }
 
 function bot_(upd) {
@@ -212,23 +230,16 @@ function bot_(upd) {
   var cache = CacheService.getScriptCache(), key = 'u' + upd.update_id;
   if (cache.get(key)) return;
   cache.put(key, '1', 21600);
+  var q = upd.callback_query;
+  if (q && q.message && q.message.chat.type === 'private') {
+    tg_('answerCallbackQuery', { callback_query_id: q.id });
+    if (q.data === 'tab') sendTable_(q.message.chat.id); else sendMenu_(q.message.chat.id);
+    return;
+  }
   var m = upd.message;
   if (!m || !m.chat || m.chat.type !== 'private') return;
   var text = String(m.text || '').trim().toLowerCase();
-  if (text.indexOf('табл') === 0 || text === '/tablica') {
-    tg_('sendMessage', {
-      chat_id: m.chat.id, parse_mode: 'HTML', text: standingsText_(), disable_web_page_preview: true,
-      reply_markup: { inline_keyboard: [[{ text: 'Все встречи и шахматка', url: SITE + '/vstrechi/' }]] }
-    });
-    return;
-  }
-  tg_('sendMessage', {
-    chat_id: m.chat.id, parse_mode: 'HTML', reply_markup: botKeyboard_(),
-    text: '<b>Студенческая теннисная лига</b>\n\n' +
-      '<b>Мой профиль</b> — твоя статистика, матчи и рейтинг.\n' +
-      '<b>Таблица</b> — места вузов, счет обновляется сразу после матчей.\n' +
-      '<b>Пульт судьи</b> — для судей, вход по PIN.'
-  });
+  if (text.indexOf('табл') === 0 || text === '/tablica') sendTable_(m.chat.id); else sendMenu_(m.chat.id);
 }
 
 function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
