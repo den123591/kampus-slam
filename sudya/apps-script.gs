@@ -8,6 +8,10 @@
  * PIN-коды судей — на листе «Судьи» (столбцы «Имя», «PIN»).
  * Перед встречей судья отмечает состав (3 парня + 3 девушки каждого вуза) — лист «Составы» создается сам.
  * По составу приложение игрока (studenttennisleague.ru/igrok/) раздает геймы матчей игрокам.
+ *
+ * Telegram-бот @studenttennisleague_bot (DT 10.12) тоже живет здесь: три кнопки — «Мой профиль»,
+ * «Таблица», «Пульт судьи». Токен бота: Настройки проекта (шестеренка) → Свойства скрипта →
+ * свойство TG_BOT_TOKEN. В код токен не писать.
  */
 var LIST_MATCHI = 'Матчи';
 var LIST_SUDYI = 'Судьи';
@@ -18,6 +22,7 @@ var TZ = 'Europe/Moscow';
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  if (req.update_id) { try { bot_(req); } catch (err) { console.error(err); } return json_({ ok: true }); }
   return json_(handle_(req));
 }
 
@@ -178,4 +183,98 @@ function saveSostav_(ss, req, name) {
     lock.releaseLock();
   }
   return { ok: true, sostav: readSostav_(ss) };
+}
+
+/* ---------- Telegram-бот (DT 10.12): Мой профиль, Таблица, Пульт судьи ---------- */
+var SITE = 'https://studenttennisleague.ru';
+var VUZ_NAMES = { 'Вуз 1': 'МГТУ им. Н. Э. Баумана', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский университет', 'Вуз 4': 'РЭУ им. Г. В. Плеханова', 'Вуз 5': 'Вуз определяется', 'Вуз 6': 'Финансовый университет' };
+
+function tg_(method, payload) {
+  var token = PropertiesService.getScriptProperties().getProperty('TG_BOT_TOKEN');
+  if (!token) throw new Error('Нет TG_BOT_TOKEN в свойствах скрипта');
+  return UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+}
+
+function botKeyboard_() {
+  return {
+    keyboard: [
+      [{ text: 'Мой профиль', web_app: { url: SITE + '/igrok/' } }],
+      [{ text: 'Таблица' }, { text: 'Пульт судьи', web_app: { url: SITE + '/sudya/' } }]
+    ],
+    resize_keyboard: true, is_persistent: true
+  };
+}
+
+function bot_(upd) {
+  // Telegram может прислать одно обновление дважды — отвечаем один раз
+  var cache = CacheService.getScriptCache(), key = 'u' + upd.update_id;
+  if (cache.get(key)) return;
+  cache.put(key, '1', 21600);
+  var m = upd.message;
+  if (!m || !m.chat || m.chat.type !== 'private') return;
+  var text = String(m.text || '').trim().toLowerCase();
+  if (text.indexOf('табл') === 0 || text === '/tablica') {
+    tg_('sendMessage', {
+      chat_id: m.chat.id, parse_mode: 'HTML', text: standingsText_(), disable_web_page_preview: true,
+      reply_markup: { inline_keyboard: [[{ text: 'Все встречи и шахматка', url: SITE + '/vstrechi/' }]] }
+    });
+    return;
+  }
+  tg_('sendMessage', {
+    chat_id: m.chat.id, parse_mode: 'HTML', reply_markup: botKeyboard_(),
+    text: '<b>Студенческая теннисная лига</b>\n\n' +
+      '<b>Мой профиль</b> — твоя статистика, матчи и рейтинг.\n' +
+      '<b>Таблица</b> — места вузов, счет обновляется сразу после матчей.\n' +
+      '<b>Пульт судьи</b> — для судей, вход по PIN.'
+  });
+}
+
+function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function parseStart_(d, t) {
+  var dd = d instanceof Date ? Utilities.formatDate(d, TZ, 'dd.MM.yyyy') : String(d || '').trim();
+  var m = dd.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+  if (!m) return null;
+  var tt = t instanceof Date ? Utilities.formatDate(t, TZ, 'HH:mm') : String(t || '15:00');
+  var h = tt.match(/(\d{1,2})[:.](\d{2})/) || [0, 15, 0];
+  return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) + 'T' + ('0' + h[1]).slice(-2) + ':' + h[2];
+}
+
+function standingsText_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(LIST_MATCHI);
+  var names = {}, vz = ss.getSheetByName('Вузы');
+  if (vz) vz.getDataRange().getValues().slice(1).forEach(function (r) {
+    var k = String(r[0] || '').match(/\d+/), nm = String(r[2] || '').trim();
+    if (k && nm && !/^вуз\s*\d/i.test(nm)) names['Вуз ' + k[0]] = nm;
+  });
+  var nameOf = function (v) { return names[v] || VUZ_NAMES[v] || v; };
+  var st = {}, now = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm"), tours = {};
+  for (var i = 1; i <= 6; i++) st['Вуз ' + i] = { v: 'Вуз ' + i, w: 0, meets: {} };
+  var H = head_(sh), vals = sh.getDataRange().getValues();
+  for (var r = 1; r < vals.length; r++) {
+    var v = vals[r], a = cellText_(v[H.a]), b = cellText_(v[H.b]);
+    var start = parseStart_(v[H.data], v[H.vremya]);
+    if (!a || !b || !start || now < start) continue;
+    var ga = v[H.ga], gb = v[H.gb];
+    if (ga === '' || gb === '' || ga === null || gb === null) continue;
+    [[a, Number(ga)], [b, Number(gb)]].forEach(function (x) {
+      var s = st[x[0]] || (st[x[0]] = { v: x[0], w: 0, meets: {} });
+      s.w += x[1]; s.meets[start] = 1;
+    });
+    tours[cellText_(v[H.tur])] = 1;
+  }
+  var order = Object.keys(st).map(function (k) { return st[k]; }).sort(function (p, q) {
+    var np = /определя/i.test(nameOf(p.v)) ? 'яяя' : nameOf(p.v), nq = /определя/i.test(nameOf(q.v)) ? 'яяя' : nameOf(q.v);
+    return q.w - p.w || np.localeCompare(nq, 'ru');
+  });
+  var played = Object.keys(tours).length;
+  var lines = order.map(function (s, i) {
+    var n = Object.keys(s.meets).length;
+    return (i < 4 && played ? '🔴 ' : '▫️ ') + '<b>' + (i + 1) + '.</b> ' + esc_(nameOf(s.v)) + ' — <b>' + s.w + '</b>' + (n ? ' <i>(' + n + ' встр.)</i>' : '');
+  });
+  return '<b>Таблица СТЛ · сезон 2027</b>\n' +
+    (played ? 'Сыграно туров: ' + played + '. Очки = выигранные геймы.' : 'Сезон стартует 30 января 2027.') + '\n\n' +
+    lines.join('\n') + (played ? '\n\n🔴 Места 1–4 — плей-офф, финал 12 июня.' : '');
 }
