@@ -645,6 +645,21 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 @media(max-width:600px){.fb{padding-top:36px}.fb-links{display:grid;grid-template-columns:repeat(3,max-content);gap:2px 16px}.fb-links a{font-size:16px;line-height:1.55}.fb-links .fb-soc svg{display:none}.fb-hero{margin-top:22px}.fb-bottom{font-size:12px;margin-top:22px}.fb-bottom nav{gap:2px 16px}}
 @media(max-width:380px){.fb-links{gap:2px 10px}.fb-links a{font-size:15px}}
 </style>
+<style>
+/* WINLINE — генеральный партнёр */
+.gd{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;background:#000;color:#f2f0ec;padding:clamp(18px,2.4vw,28px) clamp(18px,2.6vw,32px);margin:0 0 18px}
+.gd b{display:block;font:900 clamp(24px,3.4vw,46px)/.95 Rubik,Arial;text-transform:uppercase}
+.gd b span{color:#FF6A00}
+.gd small{display:block;margin-top:10px;font:500 clamp(12px,1.2vw,15px)/1.4 Rubik,Arial;color:#b9b4ac}
+.gd .wl{display:flex;align-items:center;gap:12px;font:600 11px Rubik,Arial;letter-spacing:.14em;text-transform:uppercase;color:#8c877f}
+.gd .wl img{width:clamp(110px,12vw,150px);height:auto}
+.pr-wl{flex-direction:column-reverse;justify-content:center;gap:10px!important;background:#000;color:#f2f0ec!important;border-right-color:#000!important}
+.pr-wl img{height:60px!important;width:auto}
+@media(max-width:600px){.pr-wl img{height:44px!important}}
+.pr-wl span{display:flex;flex-direction:column;gap:4px}
+.pr-wl small{font:700 10px Rubik,Arial;letter-spacing:.16em;text-transform:uppercase;color:#FF6A00}
+.pr-wl b{display:none}
+</style>
 </head>
 <body>
 
@@ -711,7 +726,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
         </div>
       </div>
       <div class="count">
-        <div class="cd-in"><small>До первого тура</small><b id="cd">—</b><span id="cd-t">30 января · Сокольники</span></div>
+        <div class="cd-in"><small>До первого тура</small><div style="display:flex;align-items:center;gap:14px"><b id="cd">—</b><img src="img/winline-logo.png" alt="WINLINE" style="width:92px;height:auto"></div><span id="cd-t">30 января · Сокольники</span></div>
         <div class="tv" id="tv"><small id="tv-kick">Трансляция</small><a class="btn red off" id="tv-go" href="#" target="_blank" rel="noopener" aria-disabled="true">Скоро</a></div>
       </div>
     </div>
@@ -788,6 +803,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
     <div class="wrap">
       <div id="standings">
         <div class="sh"><div class="sh-t"><small>Турнирная таблица</small><h2>Таблица</h2></div></div>
+        <div class="gd"><div><b>Каждый гейм делает <span>разницу</span></b><small>Место в таблице — сумма выигранных геймов за сезон</small></div><div class="wl">Генеральный партнёр <img src="img/winline-logo.png" alt="WINLINE"></div></div>
         <div class="tbl-wrap"><table>
           <thead><tr><th>#</th><th>Вуз</th><th>Игры</th><th>Очки</th></tr></thead>
           <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk">Ф</span>Финансовый университет</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk">2</span>Вуз 2</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk">3</span>Вуз 3</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk">4</span>Вуз 4</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk">5</span>Вуз 5</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk">6</span>Вуз 6</span></td><td>0</td><td class="g">0</td></tr></tbody>
@@ -814,7 +830,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
 
   <section class="partners sec" id="partners" aria-label="Партнеры">
     <div class="wrap"><div class="sh"><div class="sh-t"><small>С нами</small><h2>Партнеры лиги</h2></div></div></div>
-    <div class="pr-band"><div class="pr-scroll" id="pr-scroll" tabindex="0" aria-label="Партнеры лиги, листайте"><div class="pr-track"><div class="pr-set"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div></div></div></div>
+    <div class="pr-band"><div class="pr-scroll" id="pr-scroll" tabindex="0" aria-label="Партнеры лиги, листайте"><div class="pr-track"><div class="pr-set"><a class="pr-item pr-wl" href="#partners" draggable="false"><img src="img/winline-logo.png" alt="" draggable="false"><span><small>Генеральный партнёр</small><b>WINLINE</b></span></a><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item pr-wl" href="#partners" draggable="false"><img src="img/winline-logo.png" alt="" draggable="false"><span><small>Генеральный партнёр</small><b>WINLINE</b></span></a><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div><div class="pr-set" aria-hidden="true"><a class="pr-item pr-wl" href="#partners" draggable="false"><img src="img/winline-logo.png" alt="" draggable="false"><span><small>Генеральный партнёр</small><b>WINLINE</b></span></a><a class="pr-item" href="https://sokolniki.academy-spartak.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/spartak-c.png" alt="" draggable="false"><b>Теннисная академия «Спартак»</b></a><a class="pr-item" href="https://mostennis.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/fed.webp" alt="" draggable="false"><b>Федерация тенниса Москвы</b></a><a class="pr-item" href="https://mossport.ru/" target="_blank" rel="noopener" draggable="false"><img src="img/mos.webp" alt="" draggable="false"><b>Москомспорт</b></a><a class="pr-item" href="https://www.lth.pro/company" target="_blank" rel="noopener" draggable="false"><img src="img/lh.webp" alt="" draggable="false"><b>Lighthouse</b></a></div></div></div></div>
   </section>
 </main>
 
