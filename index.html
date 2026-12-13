@@ -660,6 +660,23 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .pr-wl small{font:700 10px Rubik,Arial;letter-spacing:.16em;text-transform:uppercase;color:#FF6A00}
 .pr-wl b{display:none}
 </style>
+<style>
+/* Турниры внутри лиги */
+.nav-dd{position:relative;display:flex}
+.nav-dd>a{gap:6px}.nav-dd>a i{font-style:normal;font-size:.7em;opacity:.7}
+.nav-dd .dd{position:fixed;top:0;left:0;min-width:340px;background:#0b0b0b;border-top:3px solid var(--red);box-shadow:0 20px 40px rgba(0,0,0,.5);z-index:60;padding:8px 0;opacity:0;visibility:hidden;transform:translateY(6px);transition:.2s}
+.nav-dd:hover .dd,.nav-dd:focus-within .dd{opacity:1;visibility:visible;transform:none}
+.nav-dd .dd a{display:flex;flex-direction:column;align-items:flex-start;min-height:0;padding:14px 20px;gap:4px;white-space:normal}
+.nav-dd .dd a::after{display:none}
+.nav-dd .dd a small{font:600 11px var(--disp);letter-spacing:.14em;color:#8c877f}
+.nav-dd .dd a.on{background:var(--red);color:#fff}.nav-dd .dd a.on small{color:#fff}
+.mm-trn{font:600 13px/1.4 var(--disp)!important;letter-spacing:.14em;opacity:.7;margin:10px 0 4px}
+.trn-sel{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.trn-sel span{display:inline-flex;align-items:center;gap:12px;border:2px solid currentColor;padding:10px 16px;font:700 13px var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.trn-sel span::after{content:"▾";font-size:12px}
+.trn-sel span.on{background:#151515;color:#fff;border-color:#151515}
+.dk .trn-sel span.on,.sched-sec .trn-sel span.on{background:#fff;color:#000;border-color:#fff}
+</style>
 </head>
 <body>
 
@@ -683,14 +700,14 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="head-in">
     <a class="logo" href="#top"><img src="img/logo-stl.webp" alt="" width="240" height="171"><span>Студенческая теннисная лига<small>Вузы Москвы · сезон 2027</small></span></a>
     <nav class="nav" aria-label="Разделы">
-      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><span class="nav-dd"><a href="#standings">Турниры <i>▾</i></a><div class="dd"><a class="on" href="#standings">Командное первенство вузов Москвы<small>Сезон 2027</small></a></div></span><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
     </nav>
     <a class="head-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
     <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mmenu"><span><i></i><i></i><i></i></span></button>
   </div>
 </header>
 <nav class="mmenu" id="mmenu" aria-label="Меню">
-  <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+  <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a class="mm-trn" href="#standings">Турнир: Командное первенство вузов Москвы</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
   <a class="mm-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
   <div class="mm-soc"><a href="https://t.me/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.3 1.1 11.8c-1.1-.3-1.1-1.1.2-1.6L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>Telegram</a><a href="https://instagram.com/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Instagram</a></div>
 </nav>
@@ -717,7 +734,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
     <img class="bg" src="img/zal.webp" alt="Крытые корты Теннисной академии «Спартак» в Сокольниках" fetchpriority="high">
     <div class="hero-in wrap">
       <div>
-        <span class="kick">Командное первенство вузов Москвы · 2027</span>
+        <span class="kick">Пилотный сезон 2027</span>
         <h1>Играй<br><em>за своих</em></h1>
         <p>Командный теннис вузов Москвы. Шесть команд, восемь туров, один кубок.</p>
         <div class="actions">
@@ -803,6 +820,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
     <div class="wrap">
       <div id="standings">
         <div class="sh"><div class="sh-t"><small>Турнирная таблица</small><h2>Таблица</h2></div></div>
+        <div class="trn-sel"><span>Сезон 2027</span><span class="on">Командное первенство вузов Москвы</span></div>
         <div class="gd"><div><b>Каждый гейм делает <span>разницу</span></b><small>Место в таблице — сумма выигранных геймов за сезон</small></div><div class="wl">Соорганизатор <img src="img/winline-logo.png" alt="WINLINE"></div></div>
         <div class="tbl-wrap"><table>
           <thead><tr><th>#</th><th>Вуз</th><th>Игры</th><th>Очки</th></tr></thead>
@@ -817,6 +835,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
     <div class="wrap">
       <div id="schedule">
         <div class="sh"><div class="sh-t"><small>Календарь встреч</small><h2>Расписание</h2></div></div>
+        <div class="trn-sel"><span>Сезон 2027</span><span class="on">Командное первенство вузов Москвы</span></div>
         <div class="sched dk">
           <div class="sched-tabs" role="group" aria-label="Месяц">
             <button type="button" data-m="all" aria-pressed="true">Все</button><button type="button" data-m="01" aria-pressed="false">Янв</button><button type="button" data-m="02" aria-pressed="false">Фев</button><button type="button" data-m="03" aria-pressed="false">Мар</button><button type="button" data-m="04" aria-pressed="false">Апр</button><button type="button" data-m="05" aria-pressed="false">Май</button><button type="button" data-m="06" aria-pressed="false">Финал</button>
@@ -1289,6 +1308,11 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   addEventListener('resize',function(){W=set.offsetWidth});
   addEventListener('load',measure);measure();requestAnimationFrame(tick);
 })();
+</script>
+<script>
+(function(){var w=document.querySelector('.nav-dd');if(!w)return;var d=w.querySelector('.dd');
+function pos(){var r=w.getBoundingClientRect();d.style.top=r.bottom+'px';d.style.left=Math.min(r.left,innerWidth-d.offsetWidth-8)+'px'}
+w.addEventListener('mouseenter',pos);w.addEventListener('focusin',pos);})();
 </script>
 </body>
 </html>
