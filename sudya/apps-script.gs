@@ -29,6 +29,7 @@ var TZ = 'Europe/Moscow';
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  if (req.action === 'kod') return json_(loginKod_(req.kod)); // профиль игрока: код в теле запроса, не в адресе
   if (req.update_id) {
     // защита от поддельных сообщений «от Telegram»: в ссылке webhook стоит секрет ?s=… (свойство TG_WEBHOOK_SECRET)
     var sec = PropertiesService.getScriptProperties().getProperty('TG_WEBHOOK_SECRET');
@@ -206,11 +207,53 @@ function audit_(ss, row, H, cur, ga, gb, name) {
     cellText_(cur[H.ga]) + ':' + cellText_(cur[H.gb]), ga + ':' + gb]);
 }
 
+/* ключи входа судей (DT 14.12): после верного PIN судья получает случайный ключ на TOK_HOURS часов.
+   В телефоне хранится ключ, а не PIN. Ключ умирает сам, по кнопке «Выйти» и сразу, если строку судьи
+   убрали с листа «Судьи» или сменили ему PIN. */
+var TOK_HOURS = 16;
+
+function tokGet_(tok) {
+  if (!/^[a-f0-9]{64}$/.test(String(tok || ''))) return null;
+  var v = PropertiesService.getScriptProperties().getProperty('tok:' + tok);
+  if (!v) return null;
+  try { v = JSON.parse(v); } catch (e) { return null; }
+  return v.exp > Date.now() ? v : null;
+}
+
+function tokNew_(pin) {
+  var props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now();
+  var live = [];
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('tok:') !== 0) return;
+    var exp = 0; try { exp = JSON.parse(all[k]).exp; } catch (e) {}
+    if (exp < now) props.deleteProperty(k); else live.push([exp, k]);
+  });
+  // не больше 40 живых ключей: старые удаляются (судей 6, хватит на все телефоны)
+  live.sort(function (x, y) { return x[0] - y[0]; }).slice(0, Math.max(0, live.length - 39)).forEach(function (x) { props.deleteProperty(x[1]); });
+  var tok = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  props.setProperty('tok:' + tok, JSON.stringify({ pin: pin, exp: now + TOK_HOURS * 3600 * 1000 }));
+  return tok;
+}
+
 function handle_(req) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var pin = String(req.pin || '').trim();
-  var name = pin.length >= PIN_MIN ? judges_(ss)[pin] : '';
-  if (!name) { pinFail_(); return { ok: false, error: 'Неверный PIN' }; }
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), name = '', newTok = '';
+  if (req.tok) {
+    var t = tokGet_(req.tok);
+    name = t ? judges_(ss)[t.pin] : '';
+    if (!name) { if (t) PropertiesService.getScriptProperties().deleteProperty('tok:' + req.tok); return { ok: false, relogin: true, error: 'Вход истек. Введите PIN заново' }; }
+    if (req.action === 'logout') { PropertiesService.getScriptProperties().deleteProperty('tok:' + req.tok); return { ok: true }; }
+  } else {
+    var pin = String(req.pin || '').trim();
+    name = pin.length >= PIN_MIN ? judges_(ss)[pin] : '';
+    if (!name) { pinFail_(); return { ok: false, error: 'Неверный PIN' }; }
+    newTok = tokNew_(pin);
+  }
+  var res = handleJudge_(ss, req, name);
+  if (newTok && res.ok) res.tok = newTok;
+  return res;
+}
+
+function handleJudge_(ss, req, name) {
   var sh = ss.getSheetByName(LIST_MATCHI);
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
