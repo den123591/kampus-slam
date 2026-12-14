@@ -15,9 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 <title>Мой профиль — Студенческая теннисная лига</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* «Мой профиль» — приложение игрока. Данные: лист «Матчи» Google Таблицы (пишет пульт судьи),
    игроки — лист «Игроки» (если есть) или data/igroki.json. Цвета сайта: черный, красный, бежевый; Rubik. */
@@ -1010,5 +1008,6 @@ a{color:inherit}
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
 </script>
+<script src="/cookie.js" defer></script>
 </body>
 </html>
