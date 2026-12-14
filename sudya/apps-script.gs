@@ -444,7 +444,9 @@ function proverkaBota() {
 function ustanovitWebhook() {
   var props = PropertiesService.getScriptProperties(), sec = props.getProperty('TG_WEBHOOK_SECRET');
   if (!sec) { sec = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('TG_WEBHOOK_SECRET', sec); }
+  // ссылка веб-приложения, как в data/istochniki.json → pult_api (она не секретная)
   var url = ScriptApp.getService().getUrl();
+  if (!/\/exec$/.test(url || '')) url = 'https://script.google.com/macros/s/AKfycbwd2QwqPAhYcINWqgePahtQIOIFAMPV2NX8jZ5B4nSU9bjYMhNzb3XN2AioHsoLI9wv/exec';
   if (!url || !/\/exec$/.test(url)) { console.log('Сначала разверните веб-приложение (нужна ссылка …/exec). Сейчас: ' + url); return; }
   var r = tg_('setWebhook', { url: url + '?s=' + sec, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] });
   console.log('Telegram: ' + r.getContentText().slice(0, 200));
