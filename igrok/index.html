@@ -884,16 +884,14 @@ a{color:inherit}
     history[push ? 'pushState' : 'replaceState'](null, '', u);
     render(); scrollTo(0, 0);
   }
-  function kodCall(kod) {
-    return new Promise((ok, bad) => {
-      const cb = '__kod' + Date.now(), sc = document.createElement('script');
-      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
-      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
-      window[cb] = res => { done(); ok(res || {}); };
-      sc.onerror = () => { done(); bad(new Error('load')); };
-      sc.src = API + '?q=' + encodeURIComponent(JSON.stringify({ action: 'kod', kod })) + '&cb=' + cb;
-      document.head.appendChild(sc);
-    });
+  /* код уходит в теле POST-запроса, а не в адресе (DT 14.12) */
+  async function kodCall(kod) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'kod', kod }), signal: ctl.signal });
+      if (!r.ok) throw new Error('load');
+      return (await r.json()) || {};
+    } finally { clearTimeout(t); }
   }
   async function loginKod(kod) {
     kodErr = '';
@@ -979,7 +977,12 @@ a{color:inherit}
     const id = qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
     claim();
-    if (API && qs.get('kod')) loginKod(qs.get('kod'));
+    if (API && qs.get('kod')) {
+      const k = qs.get('kod');
+      // код из QR сразу убираем из адресной строки и истории браузера
+      qs.delete('kod'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
+      loginKod(k);
+    }
     const J = await getJson('../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
     if (id) {
