@@ -12,6 +12,13 @@
  * Telegram-бот @studenttennisleague_bot (DT 10.12) тоже живет здесь: три кнопки — «Мой профиль»,
  * «Таблица», «Пульт судьи». Токен бота: Настройки проекта (шестеренка) → Свойства скрипта →
  * свойство TG_BOT_TOKEN. В код токен не писать.
+ *
+ * Безопасность (DT 14.12), свойства скрипта (там же, где TG_BOT_TOKEN):
+ *   TG_WEBHOOK_SECRET — любая длинная случайная строка; ссылка webhook бота должна кончаться на …/exec?s=<эта строка>.
+ *     Без нее кто угодно может слать скрипту «сообщения от Telegram». Пока свойства нет, проверка выключена.
+ *   TG_ADMIN_CHAT — id чата DT с ботом: туда придет тревога, если кто-то подбирает PIN.
+ *   PIN судей на листе «Судьи» — не короче 8 цифр (лучше 10 случайных), иначе вход не пустит.
+ *   Лист «Журнал» создается сам: каждая правка счета (кто, когда, было → стало). Наружу не отдается.
  */
 var LIST_MATCHI = 'Матчи';
 var LIST_SUDYI = 'Судьи';
@@ -23,6 +30,9 @@ function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
   if (req.update_id) {
+    // защита от поддельных сообщений «от Telegram»: в ссылке webhook стоит секрет ?s=… (свойство TG_WEBHOOK_SECRET)
+    var sec = PropertiesService.getScriptProperties().getProperty('TG_WEBHOOK_SECRET');
+    if (sec && (!e.parameter || e.parameter.s !== sec)) return HtmlService.createHtmlOutput('ok');
     try { bot_(req); } catch (err) { console.error(err); }
     // HtmlService отвечает Telegram сразу кодом 200 (ContentService дает 302, и Telegram шлет повторы)
     return HtmlService.createHtmlOutput('ok');
@@ -37,7 +47,8 @@ function doGet(e) {
   var cb = e && e.parameter && e.parameter.cb;
   if (req.action === 'sheet') return jsonp_(publicSheet_(req.list), cb);
   if (req.action === 'kod') return jsonp_(loginKod_(req.kod), cb);
-  return json_(handle_(req));
+  // PIN только через POST: в адресе (GET) он попадает в журналы и историю браузера
+  return json_({ ok: false, error: 'Только POST' });
 }
 
 /* ---------- открытые данные для сайта и приложения (DT 10.12: сама таблица закрыта) ----------
@@ -46,6 +57,9 @@ function doGet(e) {
    почта, даты рождения и размеры не уходят никогда. */
 var PUBLIC_LISTS = ['Вузы', 'Матчи', 'Игроки', 'Составы'];
 var HIDDEN_COLS = /^(код|pin|пин|телеф|почт|e-?mail|дата рожд|др$|размер|паспорт|справк)/i;
+// Лист «Игроки» — личные данные: наружу только эти столбцы (белый список). Новый столбец
+// (Telegram, адрес, студбилет…) сам НЕ откроется, пока его не впишут сюда.
+var IGROKI_OPEN = /^(вуз|№|номер|фио|фамил|имя|пол|курс|разряд|ракетка|факультет|рост|рука|фото|игровой|пример)/i;
 
 function jsonp_(obj, cb) {
   if (cb && /^[\w$.]{1,60}$/.test(cb)) {
@@ -69,7 +83,7 @@ function publicSheet_(list) {
   if (!sh || sh.getLastRow() < 1) return { status: 'ok', table: { cols: [], rows: [] } };
   var vals = sh.getDataRange().getValues(), head = vals[0].map(function (x) { return String(x).trim(); });
   var keep = [];
-  head.forEach(function (h, i) { if (h && !HIDDEN_COLS.test(h)) keep.push(i); });
+  head.forEach(function (h, i) { if (h && !HIDDEN_COLS.test(h) && (list !== LIST_IGROKI || IGROKI_OPEN.test(h))) keep.push(i); });
   var out = {
     status: 'ok',
     table: {
@@ -165,10 +179,38 @@ function head_(sh) {
   };
 }
 
+/* защита PIN от подбора. Apps Script не видит адрес (IP) того, кто стучится, поэтому закрывать вход
+   по счетчику нельзя: злоумышленник закрыл бы его и настоящим судьям в день игры. Поэтому:
+   1) PIN длинный — не короче PIN_MIN цифр (DT: 10 случайных цифр на листе «Судьи»), подбор займет годы;
+   2) каждая ошибка медленная (1,5 с);
+   3) больше 20 ошибок за 10 минут — DT получает сообщение в Telegram (свойство скрипта TG_ADMIN_CHAT = id чата DT). */
+var PIN_MIN = 8;
+
+function pinFail_() {
+  var c = CacheService.getScriptCache(), n = Number(c.get('pin:fails') || 0) + 1;
+  c.put('pin:fails', String(n), 600);
+  if (n >= 20 && !c.get('pin:alert')) {
+    c.put('pin:alert', '1', 3600);
+    var admin = PropertiesService.getScriptProperties().getProperty('TG_ADMIN_CHAT');
+    if (admin) try { tg_('sendMessage', { chat_id: admin, text: '⚠️ Пульт судьи: ' + n + ' неверных PIN за 10 минут. Похоже на подбор. Если это не судьи — смените PIN на листе «Судьи».' }); } catch (err) {}
+  }
+  Utilities.sleep(1500);
+}
+
+function audit_(ss, row, H, cur, ga, gb, name) {
+  // журнал правок: кто, когда, какой матч, было → стало (лист «Журнал» создается сам; наружу не отдается)
+  var sh = ss.getSheetByName('Журнал');
+  if (!sh) { sh = ss.insertSheet('Журнал'); sh.appendRow(['Когда', 'Судья', 'Строка', 'Матч', 'Было', 'Стало']); sh.setFrozenRows(1); }
+  sh.appendRow([Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm:ss'), name, row,
+    cellText_(cur[H.data]) + ' ' + timeText_(cur[H.vremya]) + ' корт ' + cellText_(cur[H.kort]) + ' ' + cellText_(cur[H.match]),
+    cellText_(cur[H.ga]) + ':' + cellText_(cur[H.gb]), ga + ':' + gb]);
+}
+
 function handle_(req) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var name = judges_(ss)[String(req.pin || '').trim()];
-  if (!name) return { ok: false, error: 'Неверный PIN' };
+  var pin = String(req.pin || '').trim();
+  var name = pin.length >= PIN_MIN ? judges_(ss)[pin] : '';
+  if (!name) { pinFail_(); return { ok: false, error: 'Неверный PIN' }; }
   var sh = ss.getSheetByName(LIST_MATCHI);
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
@@ -189,6 +231,7 @@ function handle_(req) {
       if (req.key && req.key !== cellText_(cur[H.data]) + ' ' + timeText_(cur[H.vremya]) + ' ' + cellText_(cur[H.blok]) + '/' + cellText_(cur[H.kort])) {
         return { ok: false, error: 'Таблица изменилась, обновите пульт' };
       }
+      try { audit_(ss, row, H, cur, ga, gb, name); } catch (err) { console.error(err); }
       sh.getRange(row, H.ga + 1).setValue(ga);
       sh.getRange(row, H.gb + 1).setValue(gb);
       if (H.sudya >= 0) sh.getRange(row, H.sudya + 1).setValue(name);
