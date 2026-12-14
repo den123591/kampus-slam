@@ -375,6 +375,7 @@ function bot_(upd) {
   var m = upd.message;
   if (!m || !m.chat || m.chat.type !== 'private') return;
   var text = String(m.text || '').trim().toLowerCase();
+  if (text === '/id') { tg_('sendMessage', { chat_id: m.chat.id, text: 'Ваш id чата: ' + m.chat.id + '\nВпишите его в свойство скрипта TG_ADMIN_CHAT, чтобы получать тревоги.' }); return; }
   if (text.indexOf('табл') === 0 || text === '/tablica') sendTable_(m.chat.id); else sendMenu_(m.chat.id);
 }
 
@@ -435,4 +436,18 @@ function proverkaBota() {
   console.log('Telegram ответил: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
   var w = tg_('getWebhookInfo', {});
   console.log('Webhook: ' + w.getContentText().replace(/"url":"[^"]*"/, '"url":"…"').slice(0, 300));
+}
+
+/* Безопасность (DT 14.12): выбрать «ustanovitWebhook» рядом с «Выполнить» и нажать «Выполнить».
+   Сам придумает секрет (если его нет), запишет в свойство TG_WEBHOOK_SECRET и переставит webhook бота
+   на ссылку с этим секретом. Запускать после каждого «Новое развертывание», если ссылка …/exec поменялась. */
+function ustanovitWebhook() {
+  var props = PropertiesService.getScriptProperties(), sec = props.getProperty('TG_WEBHOOK_SECRET');
+  if (!sec) { sec = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('TG_WEBHOOK_SECRET', sec); }
+  // ссылка веб-приложения, как в data/istochniki.json → pult_api (она не секретная)
+  var url = ScriptApp.getService().getUrl();
+  if (!/\/exec$/.test(url || '')) url = 'https://script.google.com/macros/s/AKfycbwd2QwqPAhYcINWqgePahtQIOIFAMPV2NX8jZ5B4nSU9bjYMhNzb3XN2AioHsoLI9wv/exec';
+  if (!url || !/\/exec$/.test(url)) { console.log('Сначала разверните веб-приложение (нужна ссылка …/exec). Сейчас: ' + url); return; }
+  var r = tg_('setWebhook', { url: url + '?s=' + sec, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] });
+  console.log('Telegram: ' + r.getContentText().slice(0, 200));
 }
