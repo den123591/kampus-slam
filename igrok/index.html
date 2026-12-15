@@ -104,21 +104,11 @@ a{color:inherit}
 .photo-note{position:absolute;right:12px;top:14px;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.5);font-size:10px;color:#ddd}
 
 /* блоки */
-.fc-sec{padding:22px 16px 8px;background:#0b0b0b}
-.fc-wrap{display:flex;justify-content:center}
-.fc{position:relative;width:300px;height:470px;overflow:hidden;color:#fff;clip-path:polygon(12% 0,88% 0,100% 7%,100% 90%,50% 100%,0 90%,0 7%);background:radial-gradient(120% 80% at 70% 18%,#2c2c2c,#0b0b0b 70%)}
-.fc .fr{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-.fc .bgw{position:absolute;left:0;right:0;text-align:center;top:168px;font:italic 900 118px/1 var(--disp);letter-spacing:-.04em;color:var(--red);opacity:.9;white-space:nowrap}
-.fc .ph{position:absolute;right:2px;top:38px;height:262px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-.fc .ovr{position:absolute;left:26px;top:36px;font:900 64px/.85 var(--disp);letter-spacing:-.03em;color:var(--red);z-index:2}
-.fc .pos{position:absolute;left:28px;top:100px;font:800 12px var(--disp);letter-spacing:.14em;z-index:2}
-.fc .vz{position:absolute;left:26px;top:122px;z-index:3;width:42px;height:42px;border-radius:50%;background:#fff;padding:6px;display:grid;place-items:center;color:#111;font:900 18px var(--disp);z-index:2}.fc .vz img{width:100%}
-.fc .nm{position:absolute;left:12px;right:12px;top:290px;text-align:center;font:900 25px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
-.fc .ln{position:absolute;left:32px;right:32px;top:324px;height:2px;background:var(--red)}
-.fc .st{position:absolute;left:38px;right:34px;top:334px;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;row-gap:3px}
-.fc .st div{display:flex;gap:8px;align-items:baseline;font:500 13px var(--disp);letter-spacing:.06em}.fc .st b{font:900 20px var(--disp);width:30px}
-.fc-leg{max-width:340px;margin:12px auto 0;font:400 12px/1.45 var(--disp);color:var(--quiet);text-align:center}
-.fc-leg b{color:var(--soft);font-weight:700}
+.or{display:flex;gap:16px;align-items:center;background:#0b0b0b;padding:18px 16px 14px}
+.or .ov{flex:none;text-align:center}.or .ov b{display:block;font:900 56px/.9 var(--disp);color:var(--red);letter-spacing:-.03em}.or .ov small{font:800 10px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.or .pr{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.or .pr div{display:flex;align-items:baseline;gap:6px;font:600 11px var(--disp);letter-spacing:.06em;color:var(--soft)}.or .pr b{font:900 18px var(--disp);color:#fff;width:26px}
+.or-leg{background:#0b0b0b;padding:0 16px 14px;font:400 11.5px/1.45 var(--disp);color:var(--quiet)}
 .sec{padding:18px 16px 4px}
 .sec h2{display:flex;align-items:baseline;gap:8px;font:800 13px var(--disp);text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin-bottom:10px}
 .sec h2 small{margin-left:auto;font:500 11.5px var(--disp);letter-spacing:0;text-transform:none;color:var(--quiet)}
@@ -667,16 +657,11 @@ a{color:inherit}
     });
     ovrKey = key; return (ovrCache = out);
   }
-  function fifaCard(p) {
+  function ovrBlock(p) {
     const a = ovrAll()[p.id]; if (!a) return '';
-    const z = VUZ[p.v] || [], nm = pName(p);
-    return '<section class="fc-sec"><div class="fc-wrap"><div class="fc"><svg class="fr" viewBox="0 0 300 470" preserveAspectRatio="none" aria-hidden="true"><polygon points="38,8 262,8 292,35 292,421 150,461 8,421 8,35" fill="none" stroke="#ff6a00" stroke-width="2"/></svg><span class="bgw" aria-hidden="true">СТЛ</span>' +
-      '<img class="ph" src="' + esc(p.foto || PHOTO[p.pol]) + '" alt="">' +
-      '<div class="ovr">' + a.ovr + '</div><div class="pos">' + (p.pol === 'm' ? 'ПАРНИ' : 'ДЕВУШКИ') + '</div>' +
-      '<span class="vz">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>' +
-      '<div class="nm">' + esc(nm[0]) + '</div><div class="ln"></div>' +
-      '<div class="st">' + OVR_KEYS.map(k => '<div><b>' + a[k[0]] + '</b>' + k[1] + '</div>').join('') + '</div></div></div>' +
-      '<p class="fc-leg"><b>Рейтинг ' + a.ovr + '</b> из 100' + (a.n ? '' : ' — стартовый, по разряду из заявки') + '. ОДН — одиночки, ПАР — пары, МИК — микст (доля взятых геймов), ГЕЙ — геймов за матч, ВКЛ — вклад в очки вуза, ИГР — сыграно матчей. Считается сам после каждого матча.</p></section>';
+    return '<section class="or"><div class="ov"><b>' + a.ovr + '</b><small>Рейтинг</small></div><div class="pr">' +
+      OVR_KEYS.map(k => '<div><b>' + a[k[0]] + '</b>' + k[1] + '</div>').join('') + '</div></section>' +
+      '<p class="or-leg">Рейтинг от 50 до 100' + (a.n ? '' : ', пока стартовый — по разряду из заявки') + '. ОДН, ПАР, МИК — доля взятых геймов в одиночках, парах, миксте; ГЕЙ — геймов за матч; ВКЛ — вклад в очки вуза; ИГР — сыграно матчей. Меняется сам после каждого матча.</p>';
   }
   /* ---------- экраны ---------- */
   const view = $('#view');
@@ -735,7 +720,7 @@ a{color:inherit}
     return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
-      '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>')) + fifaCard(p) +
+      '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>')) + ovrBlock(p) +
       (SV ? statsV(p, list, s, share) : '<section class="sec"><h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2><div class="tiles">' +
         '<div class="tile r"><b>' + s.gw + '</b><small>Очки (выигранные геймы)</small></div>' +
         '<div class="tile"><b>' + s.played + '</b><small>Сыграно матчей</small></div>' +
