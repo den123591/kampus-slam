@@ -86,8 +86,8 @@ a{color:inherit}
 .hero.ctr .cn small{display:block;font:800 11px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#111;margin-top:6px}
 .hero.ctr .cl{position:absolute;right:14px;top:14px;z-index:3;width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .hero.ctr .cl img{width:72%}.hero.ctr .cl b{font:900 22px var(--disp);color:#111}
-.hero.ctr .rk{position:absolute;right:14px;top:50%;z-index:3;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);font:800 12px/1 var(--disp);letter-spacing:.22em;text-transform:uppercase;color:#111;opacity:.8}
-.hero.ctr .rk:before{content:"";display:inline-block;width:2px;height:26px;background:var(--red);margin-bottom:10px;vertical-align:middle}
+.hero.ctr .rk{display:inline-flex;margin-top:10px;align-items:baseline;gap:6px;background:#111;color:#fff;padding:6px 9px;font:800 10px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.hero.ctr .rk b{font:900 16px/1 var(--disp);color:var(--red);letter-spacing:0}
 .hero.ctr .who{text-align:center}
 .hero.ctr h1{font-size:46px}.hero.ctr .uni{justify-content:center;margin-top:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .hero.ctr .photo-note{right:auto;left:50%;transform:translateX(-50%);top:16px}
@@ -663,13 +663,12 @@ a{color:inherit}
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
     const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
-    const z = VUZ[p.v] || [];
+    const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
     const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="stl3" aria-hidden="true">СТЛ</span>' +
         '<div class="cn">№' + esc(p.nomer) + '<small>' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></div>' +
         '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
-        '<span class="rk">' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span>' +
         '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
-        '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div></div></section>';
+        '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + (rme && rme.n ? '<span class="rk"><b>' + rme.pl + '</b>место в рейтинге лиги</span>' : '') + '</div></section>';
     return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
