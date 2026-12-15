@@ -12,6 +12,13 @@
  * Telegram-бот @studenttennisleague_bot (DT 10.12) тоже живет здесь: три кнопки — «Мой профиль»,
  * «Таблица», «Пульт судьи». Токен бота: Настройки проекта (шестеренка) → Свойства скрипта →
  * свойство TG_BOT_TOKEN. В код токен не писать.
+ *
+ * Безопасность (DT 14.12), свойства скрипта (там же, где TG_BOT_TOKEN):
+ *   TG_WEBHOOK_SECRET — любая длинная случайная строка; ссылка webhook бота должна кончаться на …/exec?s=<эта строка>.
+ *     Без нее кто угодно может слать скрипту «сообщения от Telegram». Пока свойства нет, проверка выключена.
+ *   TG_ADMIN_CHAT — id чата DT с ботом: туда придет тревога, если кто-то подбирает PIN.
+ *   PIN судей на листе «Судьи» — не короче 8 цифр (лучше 10 случайных), иначе вход не пустит.
+ *   Лист «Журнал» создается сам: каждая правка счета (кто, когда, было → стало). Наружу не отдается.
  */
 var LIST_MATCHI = 'Матчи';
 var LIST_SUDYI = 'Судьи';
@@ -22,7 +29,11 @@ var TZ = 'Europe/Moscow';
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  if (req.action === 'kod') return json_(loginKod_(req.kod)); // профиль игрока: код в теле запроса, не в адресе
   if (req.update_id) {
+    // защита от поддельных сообщений «от Telegram»: в ссылке webhook стоит секрет ?s=… (свойство TG_WEBHOOK_SECRET)
+    var sec = PropertiesService.getScriptProperties().getProperty('TG_WEBHOOK_SECRET');
+    if (sec && (!e.parameter || e.parameter.s !== sec)) return HtmlService.createHtmlOutput('ok');
     try { bot_(req); } catch (err) { console.error(err); }
     // HtmlService отвечает Telegram сразу кодом 200 (ContentService дает 302, и Telegram шлет повторы)
     return HtmlService.createHtmlOutput('ok');
@@ -37,7 +48,8 @@ function doGet(e) {
   var cb = e && e.parameter && e.parameter.cb;
   if (req.action === 'sheet') return jsonp_(publicSheet_(req.list), cb);
   if (req.action === 'kod') return jsonp_(loginKod_(req.kod), cb);
-  return json_(handle_(req));
+  // PIN только через POST: в адресе (GET) он попадает в журналы и историю браузера
+  return json_({ ok: false, error: 'Только POST' });
 }
 
 /* ---------- открытые данные для сайта и приложения (DT 10.12: сама таблица закрыта) ----------
@@ -46,6 +58,9 @@ function doGet(e) {
    почта, даты рождения и размеры не уходят никогда. */
 var PUBLIC_LISTS = ['Вузы', 'Матчи', 'Игроки', 'Составы'];
 var HIDDEN_COLS = /^(код|pin|пин|телеф|почт|e-?mail|дата рожд|др$|размер|паспорт|справк)/i;
+// Лист «Игроки» — личные данные: наружу только эти столбцы (белый список). Новый столбец
+// (Telegram, адрес, студбилет…) сам НЕ откроется, пока его не впишут сюда.
+var IGROKI_OPEN = /^(вуз|№|номер|фио|фамил|имя|пол|курс|разряд|ракетка|факультет|рост|рука|фото|игровой|пример)/i;
 
 function jsonp_(obj, cb) {
   if (cb && /^[\w$.]{1,60}$/.test(cb)) {
@@ -69,7 +84,7 @@ function publicSheet_(list) {
   if (!sh || sh.getLastRow() < 1) return { status: 'ok', table: { cols: [], rows: [] } };
   var vals = sh.getDataRange().getValues(), head = vals[0].map(function (x) { return String(x).trim(); });
   var keep = [];
-  head.forEach(function (h, i) { if (h && !HIDDEN_COLS.test(h)) keep.push(i); });
+  head.forEach(function (h, i) { if (h && !HIDDEN_COLS.test(h) && (list !== LIST_IGROKI || IGROKI_OPEN.test(h))) keep.push(i); });
   var out = {
     status: 'ok',
     table: {
@@ -165,10 +180,80 @@ function head_(sh) {
   };
 }
 
+/* защита PIN от подбора. Apps Script не видит адрес (IP) того, кто стучится, поэтому закрывать вход
+   по счетчику нельзя: злоумышленник закрыл бы его и настоящим судьям в день игры. Поэтому:
+   1) PIN длинный — не короче PIN_MIN цифр (DT: 10 случайных цифр на листе «Судьи»), подбор займет годы;
+   2) каждая ошибка медленная (1,5 с);
+   3) больше 20 ошибок за 10 минут — DT получает сообщение в Telegram (свойство скрипта TG_ADMIN_CHAT = id чата DT). */
+var PIN_MIN = 8;
+
+function pinFail_() {
+  var c = CacheService.getScriptCache(), n = Number(c.get('pin:fails') || 0) + 1;
+  c.put('pin:fails', String(n), 600);
+  if (n >= 20 && !c.get('pin:alert')) {
+    c.put('pin:alert', '1', 3600);
+    var admin = PropertiesService.getScriptProperties().getProperty('TG_ADMIN_CHAT');
+    if (admin) try { tg_('sendMessage', { chat_id: admin, text: '⚠️ Пульт судьи: ' + n + ' неверных PIN за 10 минут. Похоже на подбор. Если это не судьи — смените PIN на листе «Судьи».' }); } catch (err) {}
+  }
+  Utilities.sleep(1500);
+}
+
+function audit_(ss, row, H, cur, ga, gb, name) {
+  // журнал правок: кто, когда, какой матч, было → стало (лист «Журнал» создается сам; наружу не отдается)
+  var sh = ss.getSheetByName('Журнал');
+  if (!sh) { sh = ss.insertSheet('Журнал'); sh.appendRow(['Когда', 'Судья', 'Строка', 'Матч', 'Было', 'Стало']); sh.setFrozenRows(1); }
+  sh.appendRow([Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm:ss'), name, row,
+    cellText_(cur[H.data]) + ' ' + timeText_(cur[H.vremya]) + ' корт ' + cellText_(cur[H.kort]) + ' ' + cellText_(cur[H.match]),
+    cellText_(cur[H.ga]) + ':' + cellText_(cur[H.gb]), ga + ':' + gb]);
+}
+
+/* ключи входа судей (DT 14.12): после верного PIN судья получает случайный ключ на TOK_HOURS часов.
+   В телефоне хранится ключ, а не PIN. Ключ умирает сам, по кнопке «Выйти» и сразу, если строку судьи
+   убрали с листа «Судьи» или сменили ему PIN. */
+var TOK_HOURS = 16;
+
+function tokGet_(tok) {
+  if (!/^[a-f0-9]{64}$/.test(String(tok || ''))) return null;
+  var v = PropertiesService.getScriptProperties().getProperty('tok:' + tok);
+  if (!v) return null;
+  try { v = JSON.parse(v); } catch (e) { return null; }
+  return v.exp > Date.now() ? v : null;
+}
+
+function tokNew_(pin) {
+  var props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now();
+  var live = [];
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('tok:') !== 0) return;
+    var exp = 0; try { exp = JSON.parse(all[k]).exp; } catch (e) {}
+    if (exp < now) props.deleteProperty(k); else live.push([exp, k]);
+  });
+  // не больше 40 живых ключей: старые удаляются (судей 6, хватит на все телефоны)
+  live.sort(function (x, y) { return x[0] - y[0]; }).slice(0, Math.max(0, live.length - 39)).forEach(function (x) { props.deleteProperty(x[1]); });
+  var tok = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  props.setProperty('tok:' + tok, JSON.stringify({ pin: pin, exp: now + TOK_HOURS * 3600 * 1000 }));
+  return tok;
+}
+
 function handle_(req) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var name = judges_(ss)[String(req.pin || '').trim()];
-  if (!name) return { ok: false, error: 'Неверный PIN' };
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), name = '', newTok = '';
+  if (req.tok) {
+    var t = tokGet_(req.tok);
+    name = t ? judges_(ss)[t.pin] : '';
+    if (!name) { if (t) PropertiesService.getScriptProperties().deleteProperty('tok:' + req.tok); return { ok: false, relogin: true, error: 'Вход истек. Введите PIN заново' }; }
+    if (req.action === 'logout') { PropertiesService.getScriptProperties().deleteProperty('tok:' + req.tok); return { ok: true }; }
+  } else {
+    var pin = String(req.pin || '').trim();
+    name = pin.length >= PIN_MIN ? judges_(ss)[pin] : '';
+    if (!name) { pinFail_(); return { ok: false, error: 'Неверный PIN' }; }
+    newTok = tokNew_(pin);
+  }
+  var res = handleJudge_(ss, req, name);
+  if (newTok && res.ok) res.tok = newTok;
+  return res;
+}
+
+function handleJudge_(ss, req, name) {
   var sh = ss.getSheetByName(LIST_MATCHI);
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
@@ -189,6 +274,7 @@ function handle_(req) {
       if (req.key && req.key !== cellText_(cur[H.data]) + ' ' + timeText_(cur[H.vremya]) + ' ' + cellText_(cur[H.blok]) + '/' + cellText_(cur[H.kort])) {
         return { ok: false, error: 'Таблица изменилась, обновите пульт' };
       }
+      try { audit_(ss, row, H, cur, ga, gb, name); } catch (err) { console.error(err); }
       sh.getRange(row, H.ga + 1).setValue(ga);
       sh.getRange(row, H.gb + 1).setValue(gb);
       if (H.sudya >= 0) sh.getRange(row, H.sudya + 1).setValue(name);
@@ -332,6 +418,7 @@ function bot_(upd) {
   var m = upd.message;
   if (!m || !m.chat || m.chat.type !== 'private') return;
   var text = String(m.text || '').trim().toLowerCase();
+  if (text === '/id') { tg_('sendMessage', { chat_id: m.chat.id, text: 'Ваш id чата: ' + m.chat.id + '\nВпишите его в свойство скрипта TG_ADMIN_CHAT, чтобы получать тревоги.' }); return; }
   if (text.indexOf('табл') === 0 || text === '/tablica') sendTable_(m.chat.id); else sendMenu_(m.chat.id);
 }
 
@@ -392,4 +479,18 @@ function proverkaBota() {
   console.log('Telegram ответил: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
   var w = tg_('getWebhookInfo', {});
   console.log('Webhook: ' + w.getContentText().replace(/"url":"[^"]*"/, '"url":"…"').slice(0, 300));
+}
+
+/* Безопасность (DT 14.12): выбрать «ustanovitWebhook» рядом с «Выполнить» и нажать «Выполнить».
+   Сам придумает секрет (если его нет), запишет в свойство TG_WEBHOOK_SECRET и переставит webhook бота
+   на ссылку с этим секретом. Запускать после каждого «Новое развертывание», если ссылка …/exec поменялась. */
+function ustanovitWebhook() {
+  var props = PropertiesService.getScriptProperties(), sec = props.getProperty('TG_WEBHOOK_SECRET');
+  if (!sec) { sec = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('TG_WEBHOOK_SECRET', sec); }
+  // ссылка веб-приложения, как в data/istochniki.json → pult_api (она не секретная)
+  var url = ScriptApp.getService().getUrl();
+  if (!/\/exec$/.test(url || '')) url = 'https://script.google.com/macros/s/AKfycbwd2QwqPAhYcINWqgePahtQIOIFAMPV2NX8jZ5B4nSU9bjYMhNzb3XN2AioHsoLI9wv/exec';
+  if (!url || !/\/exec$/.test(url)) { console.log('Сначала разверните веб-приложение (нужна ссылка …/exec). Сейчас: ' + url); return; }
+  var r = tg_('setWebhook', { url: url + '?s=' + sec, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] });
+  console.log('Telegram: ' + r.getContentText().slice(0, 200));
 }

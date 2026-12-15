@@ -2,14 +2,16 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com https://docs.google.com https://telegram.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; img-src 'self' data: blob: https:; media-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://forms.yandex.ru">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* защита от встраивания сайта в чужие страницы (кликджекинг) */if(top!==self){var ok=false;try{}catch(e){}if(!ok){document.documentElement.style.display='none';try{top.location=location.href}catch(e){}}}</script>
+
 <script>if(location.protocol==="http:"&&/studenttennisleague\.ru$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Таблица встреч — Студенческая теннисная лига, сезон 2027</title>
 <link rel="icon" href="../img/favicon-stl.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* Официальная таблица встреч: листы А4 (альбомные) для печати и стенда.
    Данные — та же Google Таблица, куда пишет пульт судьи (лист «Матчи»). */
@@ -366,5 +368,6 @@ tr.po .pos{color:var(--red)}
   })();
 })();
 </script>
+<script src="/cookie.js" defer></script>
 </body>
 </html>

@@ -2,6 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com https://docs.google.com https://telegram.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; img-src 'self' data: blob: https:; media-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://forms.yandex.ru">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* защита от встраивания сайта в чужие страницы (кликджекинг), кроме веб-версии Telegram */if(top!==self){var ok=false;try{var a=location.ancestorOrigins,o=(a&&a.length?a[a.length-1]:document.referrer)||'';ok=/^https:\/\/([a-z0-9-]+\.)*telegram\.org(\/|$)/.test(o)}catch(e){}if(!ok){document.documentElement.style.display='none';try{top.location=location.href}catch(e){}}}</script>
+
 <script>if(location.protocol==="http:"&&/studenttennisleague\.ru$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -15,9 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 <title>Мой профиль — Студенческая теннисная лига</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* «Мой профиль» — приложение игрока. Данные: лист «Матчи» Google Таблицы (пишет пульт судьи),
    игроки — лист «Игроки» (если есть) или data/igroki.json. Цвета сайта: черный, красный, бежевый; Rubik. */
@@ -882,16 +884,14 @@ a{color:inherit}
     history[push ? 'pushState' : 'replaceState'](null, '', u);
     render(); scrollTo(0, 0);
   }
-  function kodCall(kod) {
-    return new Promise((ok, bad) => {
-      const cb = '__kod' + Date.now(), sc = document.createElement('script');
-      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
-      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
-      window[cb] = res => { done(); ok(res || {}); };
-      sc.onerror = () => { done(); bad(new Error('load')); };
-      sc.src = API + '?q=' + encodeURIComponent(JSON.stringify({ action: 'kod', kod })) + '&cb=' + cb;
-      document.head.appendChild(sc);
-    });
+  /* код уходит в теле POST-запроса, а не в адресе (DT 14.12) */
+  async function kodCall(kod) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'kod', kod }), signal: ctl.signal });
+      if (!r.ok) throw new Error('load');
+      return (await r.json()) || {};
+    } finally { clearTimeout(t); }
   }
   async function loginKod(kod) {
     kodErr = '';
@@ -977,7 +977,12 @@ a{color:inherit}
     const id = qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
     claim();
-    if (API && qs.get('kod')) loginKod(qs.get('kod'));
+    if (API && qs.get('kod')) {
+      const k = qs.get('kod');
+      // код из QR сразу убираем из адресной строки и истории браузера
+      qs.delete('kod'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
+      loginKod(k);
+    }
     const J = await getJson('../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
     if (id) {
@@ -1010,5 +1015,6 @@ a{color:inherit}
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
 </script>
+<script src="/cookie.js" defer></script>
 </body>
 </html>
