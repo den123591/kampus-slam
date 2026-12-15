@@ -78,6 +78,24 @@ a{color:inherit}
 .hero .stl1{position:absolute;left:14px;top:14px;width:86px;height:auto;z-index:3}
 .hero .stl2{position:absolute;right:-1%;top:4%;font:900 min(30vw,140px)/.85 var(--disp);letter-spacing:-.03em;color:var(--red)}
 .hero .photo{z-index:1}.hero .shade,.hero .who,.hero .photo-note{z-index:2}
+.hero .stl3{position:absolute;left:0;right:0;top:7%;text-align:center;font:italic 900 min(42vw,190px)/1 var(--disp);letter-spacing:-.04em;color:var(--red);user-select:none;white-space:nowrap}
+.hero.ctr{height:min(128vw,560px)}
+.hero.ctr .photo{right:auto;left:50%;transform:translateX(-50%);height:86%}
+.hero.ctr .stl3{top:16%}
+.hero.ctr .cn{position:absolute;left:14px;top:14px;z-index:3;color:var(--red);font:900 44px/.9 var(--disp);letter-spacing:-.02em}
+.hero.ctr .cn small{display:block;font:800 11px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#111;margin-top:6px}
+.hero.ctr .cl{position:absolute;right:14px;top:14px;z-index:3;width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.hero.ctr .cl img{width:72%}.hero.ctr .cl b{font:900 22px var(--disp);color:#111}
+.hero.ctr .rk{display:inline-flex;margin-top:10px;align-items:baseline;gap:6px;background:#111;color:#fff;padding:6px 9px;font:800 10px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.hero.ctr .rk b{font:900 16px/1 var(--disp);color:var(--red);letter-spacing:0}
+.hero.ctr .who{text-align:center}
+.hero.ctr h1{font-size:46px}.hero.ctr .uni{justify-content:center;margin-top:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.hero.ctr .photo-note{right:auto;left:50%;transform:translateX(-50%);top:16px}
+.hero.ctr .st2{position:absolute;left:0;right:0;top:15%;text-align:center;white-space:nowrap;font:italic 900 min(40vw,170px)/1 var(--disp);letter-spacing:-.03em;color:var(--red);user-select:none}
+.hero.ctr .st2 i{position:absolute;font-style:inherit;white-space:nowrap}.hero.ctr .st2 .a{left:3%}.hero.ctr .st2 .b{right:3%}
+.hero.ctr .photo{left:64%;height:84%}
+.hero.ctr .who{text-align:left;right:40%}.hero.ctr .uni{justify-content:flex-start}
+.hero.ctr h1{font-size:38px}
 .hero .wt{position:absolute;left:0;right:0;top:6%;text-align:center;font:900 min(46vw,215px)/.85 var(--disp);letter-spacing:-.03em;color:#fff;user-select:none}
 .uni{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 14px/1.2 var(--disp)}
 .mk{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font:800 13px var(--disp);overflow:hidden}
@@ -649,11 +667,17 @@ a{color:inherit}
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
     const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
-    const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
-    return '<div class="flow"><section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
+    const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
+    const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
+    const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true">СТЛ</span>' +
+        '<div class="cn">№' + esc(p.nomer) + '<small>' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></div>' +
+        '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
+        '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
+        '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + (rme && rme.n ? '<span class="rk"><b>' + rme.pl + '</b>место в рейтинге лиги</span>' : '') + '</div></section>';
+    return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
-      '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>' +
+      '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>')) +
       (SV ? statsV(p, list, s, share) : '<section class="sec"><h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2><div class="tiles">' +
         '<div class="tile r"><b>' + s.gw + '</b><small>Очки (выигранные геймы)</small></div>' +
         '<div class="tile"><b>' + s.played + '</b><small>Сыграно матчей</small></div>' +
@@ -669,7 +693,8 @@ a{color:inherit}
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
   const SV = qs.get('sv') || 'a';
   const SL = qs.get('sl') || '1'; /* где «СТЛ» (DT 08.12 выбирает): 1 логотип в углу, 2 буквы за головой, 3 в круге */
-  const HV = qs.get('hv') || 'c'; /* фон за фото (DT 08.12): логотип вуза в белом круге; a контур, b бледная цифра, d «СТЛ» */ /* DT 07.12 выбрал A */
+  const LAY = qs.get('lay') || 'c'; /* DT 15.12: игрок по центру, инфо по краям; прежний — ?lay=l */
+  const HV = qs.get('hv') || 'e'; /* DT 15.12: красное «СТЛ» (Rubik курсив) за игроком на бежевом; прежний вариант — ?hv=c */ /* фон за фото (DT 08.12): логотип вуза в белом круге; a контур, b бледная цифра, d «СТЛ» */ /* DT 07.12 выбрал A */
   function perTour(list) {
     const g = new Map(); list.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, { m, pts: 0, has: false }); const o = g.get(k); if (m.has && m.past) { o.pts += m.my; o.has = true; } });
     return [...g.values()];
