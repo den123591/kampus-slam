@@ -87,6 +87,9 @@ a{color:inherit}
 .hero.ctr .cl{position:absolute;right:14px;top:14px;z-index:3;width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .hero.ctr .cl img{width:72%}.hero.ctr .cl b{font:900 22px var(--disp);color:#111}
 .hero.ctr .rk{display:inline-flex;margin-top:10px;align-items:baseline;gap:6px;background:#111;color:#fff;padding:6px 9px;font:800 10px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.hero.ctr .cn.ovr{left:16px;top:16px;display:flex;flex-direction:column;align-items:center}
+.hero.ctr .cn.ovr b{font:900 58px/.82 var(--disp);letter-spacing:-.03em;color:#111}
+.hero.ctr .cn.ovr small{margin-top:6px;padding:4px 8px 3px;background:var(--red);color:#fff;font:800 10px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase}
 .hero.ctr .rk b{font:900 16px/1 var(--disp);color:var(--red);letter-spacing:0}
 .hero.ctr .who{text-align:center}
 .hero.ctr h1{font-size:46px}.hero.ctr .uni{justify-content:center;margin-top:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
@@ -104,6 +107,11 @@ a{color:inherit}
 .photo-note{position:absolute;right:12px;top:14px;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.5);font-size:10px;color:#ddd}
 
 /* блоки */
+.or{display:flex;gap:16px;align-items:center;background:#0b0b0b;padding:18px 16px 14px}
+.or .ov{flex:none;text-align:center}.or .ov b{display:block;font:900 56px/.9 var(--disp);color:var(--red);letter-spacing:-.03em}.or .ov small{font:800 10px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.or .pr{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.or .pr div{display:flex;align-items:baseline;gap:6px;font:600 11px var(--disp);letter-spacing:.06em;color:var(--soft)}.or .pr b{font:900 18px var(--disp);color:#fff;width:26px}
+.or-leg{background:#0b0b0b;padding:0 16px 14px;font:400 11.5px/1.45 var(--disp);color:var(--quiet)}
 .sec{padding:18px 16px 4px}
 .sec h2{display:flex;align-items:baseline;gap:8px;font:800 13px var(--disp);text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin-bottom:10px}
 .sec h2 small{margin-left:auto;font:500 11.5px var(--disp);letter-spacing:0;text-transform:none;color:var(--quiet)}
@@ -620,6 +628,44 @@ a{color:inherit}
     return l;
   }
 
+  /* DT 15.12: общий рейтинг игрока 50–100 и 6 параметров, как карточка в футбольных играх.
+     Каждый параметр 50–100. Пока матчей мало, значение тянется к стартовому (по разряду из заявки). */
+  const OVR_KEYS = [['od', 'ОДН'], ['par', 'ПАР'], ['mik', 'МИК'], ['gey', 'ГЕЙ'], ['vkl', 'ВКЛ'], ['igr', 'ИГР']];
+  function startOvr(c) {
+    const r = String(c.razr || '').toLowerCase();
+    return /кмс|кандидат/.test(r) ? 80 : /(^|\D)1(\D|$)|перв/.test(r) ? 72 : /(^|\D)2(\D|$)|втор/.test(r) ? 65 : /(^|\D)3(\D|$)|трет/.test(r) ? 60 : 55;
+  }
+  let ovrCache = null, ovrKey = '';
+  function ovrAll() {
+    const key = rows.length + '|' + rows.reduce((t, x) => t + (x.has ? x.ga * 7 + x.gb : 0), 0) + '|' + players.length;
+    if (ovrCache && ovrKey === key) return ovrCache;
+    const team = {}, meets = {};
+    rows.forEach(x => { if (!x.has || !x.past) return; [[x.a, x.ga], [x.b, x.gb]].forEach(([v, g]) => { team[v] = (team[v] || 0) + g; (meets[v] = meets[v] || new Set()).add(x.d + x.time); }); });
+    const base = players.map(c => {
+      const done = myMatches(c).filter(m => m.res), s = stats(done);
+      const kind = k => done.filter(m => k === 'od' ? m.sl.kind === 'Одиночка' : k === 'mik' ? m.sl.kind === 'Микст' : m.sl.kind !== 'Одиночка' && m.sl.kind !== 'Микст');
+      const sh = l => { const w = l.reduce((t, m) => t + m.my, 0), a = l.reduce((t, m) => t + m.my + m.op, 0); return { n: l.length, r: a ? w / a : .5 }; };
+      return { c, s, od: sh(kind('od')), par: sh(kind('par')), mik: sh(kind('mik')), avg: s.played ? s.gw / s.played : 0, vk: team[c.v] ? s.part / team[c.v] : 0, pos: (meets[c.v] ? meets[c.v].size : 0) * 3 };
+    });
+    const mAvg = Math.max(0, ...base.map(b => b.avg)), mVk = Math.max(0, ...base.map(b => b.vk));
+    const out = {};
+    base.forEach(b => {
+      const st = startOvr(b.c), sm = (v, n) => Math.round((st * 2 + v * n) / (2 + n)), n = b.s.played;
+      const a = {
+        od: sm(50 + 50 * b.od.r, b.od.n), par: sm(50 + 50 * b.par.r, b.par.n), mik: sm(50 + 50 * b.mik.r, b.mik.n),
+        gey: sm(50 + 50 * (mAvg ? b.avg / mAvg : 0), n), vkl: sm(50 + 50 * (mVk ? b.vk / mVk : 0), n), igr: b.pos ? sm(50 + 50 * Math.min(1, n / b.pos), 3) : st
+      };
+      a.ovr = Math.max(50, Math.min(100, Math.round((a.od + a.par + a.mik) / 3 * .6 + a.gey * .2 + a.vkl * .1 + a.igr * .1)));
+      a.n = n; out[b.c.id] = a;
+    });
+    ovrKey = key; return (ovrCache = out);
+  }
+  function ovrBlock(p) {
+    const a = ovrAll()[p.id]; if (!a) return '';
+    return '<section class="or"><div class="ov"><b>' + a.ovr + '</b><small>Рейтинг</small></div><div class="pr">' +
+      OVR_KEYS.map(k => '<div><b>' + a[k[0]] + '</b>' + k[1] + '</div>').join('') + '</div></section>' +
+      '<p class="or-leg">Рейтинг от 50 до 100' + (a.n ? '' : ', пока стартовый — по разряду из заявки') + '. ОДН, ПАР, МИК — доля взятых геймов в одиночках, парах, миксте; ГЕЙ — геймов за матч; ВКЛ — вклад в очки вуза; ИГР — сыграно матчей. Меняется сам после каждого матча.</p>';
+  }
   /* ---------- экраны ---------- */
   const view = $('#view');
   const withP = q => q.empty ? (q.pol === 'm' ? 'парнем' : 'девушкой') + ' №' + q.rk : esc(short(q));
@@ -670,10 +716,10 @@ a{color:inherit}
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
     const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true">СТЛ</span>' +
-        '<div class="cn">№' + esc(p.nomer) + '<small>' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></div>' +
+        (ovrAll()[p.id] ? '<div class="cn ovr"><b>' + ovrAll()[p.id].ovr + '</b><small>Рейтинг</small></div>' : '') +
         '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
         '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
-        '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + (rme && rme.n ? '<span class="rk"><b>' + rme.pl + '</b>место в рейтинге лиги</span>' : '') + '</div></section>';
+        '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
     return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
       '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
