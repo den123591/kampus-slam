@@ -32,7 +32,7 @@
 /* font: Rubik (DT 29.11, вариант 8) */
 :root{--disp:'Rubik','Arial',sans-serif;--ds:.82;font-synthesis:none}
 /* colours: black + red (DT 29.11, вариант 6) */
-:root{--navy:#000;--navy-0:#000;--navy-2:#141414;--navy-3:#1f1f1f;--red:#e3262d;--red-2:#c41c22;--bg:#111;--card:#1a1a1a;--ink:#f2f0ec;--soft:#bdb8b0;--quiet:#8c877f;--line:#2c2c2c;--slot:#222;--on-navy-soft:#b9b4ac;--shade:0,0,0;--slot-ink:#8a93a8;color-scheme:dark}
+:root{--navy:#000;--navy-0:#000;--navy-2:#141414;--navy-3:#1f1f1f;--red:#ff6a00;--red-2:#e05a00;--bg:#111;--card:#1a1a1a;--ink:#f2f0ec;--soft:#bdb8b0;--quiet:#8c877f;--line:#2c2c2c;--slot:#222;--on-navy-soft:#b9b4ac;--shade:0,0,0;--slot-ink:#8a93a8;color-scheme:dark}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
@@ -302,7 +302,7 @@ button.player p{color:var(--red)}
 /* player profile — layout after DT's reference (30.11) */
 html.pp-open{overflow:hidden}
 .pp{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:safe center;background:linear-gradient(180deg,#0b0b0b 0 var(--split,462px),#1a1a1a var(--split,462px)) local;padding:calc(36px + env(safe-area-inset-top,0px)) var(--gr) 0 var(--gl);font-family:'Golos Text',system-ui,sans-serif}
-.pp-card{--pb:#e3262d;--pb2:#c41c22;--pn:#0b0b0b;--pr:#e3262d;--pi:#151515;--pq:#77726a;--pl:#ddd5c8;--t1:#ece8e1;--t2:#f7f4ef;--cond:'Oswald','Arial Narrow',sans-serif;color-scheme:light;position:relative;width:1180px;zoom:var(--s,1);margin:0 auto 170px;display:grid;grid-template-columns:28px minmax(0,1fr);color:var(--pi);border-radius:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.pp-card{--pb:#ff6a00;--pb2:#e05a00;--pn:#0b0b0b;--pr:#ff6a00;--pi:#151515;--pq:#77726a;--pl:#ddd5c8;--t1:#ece8e1;--t2:#f7f4ef;--cond:'Oswald','Arial Narrow',sans-serif;color-scheme:light;position:relative;width:1180px;zoom:var(--s,1);margin:0 auto 170px;display:grid;grid-template-columns:28px minmax(0,1fr);color:var(--pi);border-radius:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
 .pp-side{display:grid;place-items:center;background:var(--pb);border-radius:8px 0 0 8px}
 .pp-burger{display:grid;gap:3px}
 .pp-burger i{display:block;width:10px;height:1.5px;background:#fff}
@@ -343,7 +343,7 @@ html.pp-open{overflow:hidden}
 .pp-mini span{position:absolute;left:8px;right:6px;bottom:7px;z-index:1;font:600 10px/1.2 'Golos Text',sans-serif;letter-spacing:.03em;text-transform:uppercase}
 .pp-mini:hover{transform:translateY(-3px)}
 .pp-mini:hover img{transform:translateX(-50%) scale(1.06);filter:none}
-.pp-mini[aria-current]{background:linear-gradient(180deg,var(--pr),#7d0f13);box-shadow:0 0 0 2px var(--pr),0 14px 24px -12px rgba(227,38,45,.7)}
+.pp-mini[aria-current]{background:linear-gradient(180deg,var(--pr),#7d0f13);box-shadow:0 0 0 2px var(--pr),0 14px 24px -12px rgba(255,106,0,.7)}
 .pp-mini[aria-current] img{filter:none}
 .pp-mini[aria-current] i{background:#fff;color:var(--pr)}
 .pp-mini.add{display:grid;place-items:center;align-content:center;gap:4px;background:transparent;border:1.5px dashed #3a3a3a}
