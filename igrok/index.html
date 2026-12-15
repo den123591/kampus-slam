@@ -103,6 +103,21 @@ a{color:inherit}
 .ov-7 b{font-size:34px!important}.ov-7 small{background:none!important;color:#111!important;padding:0!important;margin-top:3px!important;font-size:8px!important}
 .hero.ctr .cn.ovr.ov-8{align-items:flex-start;border-left:4px solid var(--red);padding-left:10px}
 .ov-8 b{font:italic 900 60px/.82 var(--disp)!important;color:#111!important}.ov-8 small{background:none!important;color:var(--red)!important;padding:0!important}
+.ov-9 b{font-size:74px!important;letter-spacing:-.05em!important}.ov-9 small{background:none!important;color:var(--red)!important;padding:0!important;margin-top:2px!important;font-size:12px!important;letter-spacing:.3em!important}
+.hero.ctr .cn.ovr.ov-10{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--red);justify-content:center}
+.ov-10 b{font-size:38px!important}.ov-10 small{background:none!important;color:var(--red)!important;padding:0!important;margin-top:3px!important;font-size:8px!important}
+.hero.ctr .cn.ovr.ov-11{width:84px;height:94px;justify-content:center;background:#111;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ov-11 b{color:var(--red)!important;font-size:40px!important}.ov-11 small{background:none!important;padding:0!important;margin-top:4px!important;font-size:8px!important}
+.hero.ctr .cn.ovr.ov-12{left:-34px;top:20px;width:170px;transform:rotate(-45deg);background:var(--red);flex-direction:row;justify-content:center;gap:6px;padding:6px 0;align-items:baseline}
+.ov-12 b{color:#fff!important;font-size:28px!important}.ov-12 small{background:none!important;padding:0!important;margin:0!important;font-size:9px!important}
+.hero.ctr .cn.ovr.ov-13{align-items:flex-start;flex-direction:row;gap:6px}.ov-13 small{margin-top:4px!important}
+.ov-13 b{color:var(--red)!important;font-size:64px!important}.ov-13 small{background:none!important;color:#111!important;padding:0!important;font-size:10px!important}.ov-13 small i{display:block;font:900 18px/1 var(--disp);font-style:normal;letter-spacing:0;color:#111;margin-bottom:4px}
+.hero.ctr .cn.ovr.ov-14{flex-direction:row;align-items:center;gap:8px;border:2.5px solid var(--red);border-radius:40px;padding:6px 14px 6px 8px;background:#fff}
+.ov-14 b{font-size:34px!important;color:var(--red)!important}.ov-14 small{order:-1;background:var(--red)!important;border-radius:30px;width:38px;height:38px;display:grid;place-items:center;padding:0!important;margin:0!important;font-size:0!important}.ov-14 small:after{content:"★";font-size:18px;color:#fff}
+.hero.ctr .cn.ovr.ov-15{align-items:center}
+.ov-15 b{font-size:56px!important}.ov-15 small{background:none!important;color:#111!important;padding:5px 0 0!important;border-top:3px solid var(--red);margin-top:6px!important;font-size:11px!important}
+.hero.ctr .cn.ovr.ov-16{width:80px;height:80px;border-radius:20px;background:var(--red);justify-content:center;box-shadow:0 8px 20px rgba(255,106,0,.35)}
+.ov-16 b{color:#fff!important;font-size:40px!important}.ov-16 small{background:none!important;padding:0!important;margin-top:4px!important;font-size:8px!important}
 .hero.ctr .rk b{font:900 16px/1 var(--disp);color:var(--red);letter-spacing:0}
 .hero.ctr .who{text-align:center}
 .hero.ctr h1{font-size:46px}.hero.ctr .uni{justify-content:center;margin-top:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
@@ -729,7 +744,7 @@ a{color:inherit}
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
     const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true">СТЛ</span>' +
-        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + '" style="--p:' + ovrAll()[p.id].ovr + '"><b>' + ovrAll()[p.id].ovr + '</b><small>Рейтинг</small></div>' : '') +
+        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + '" style="--p:' + ovrAll()[p.id].ovr + '"><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small></div>' : '') +
         '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
         '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
         '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
