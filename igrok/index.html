@@ -118,6 +118,16 @@ a{color:inherit}
 .ov-15 b{font-size:56px!important}.ov-15 small{background:none!important;color:#111!important;padding:5px 0 0!important;border-top:3px solid var(--red);margin-top:6px!important;font-size:11px!important}
 .hero.ctr .cn.ovr.ov-16{width:80px;height:80px;border-radius:20px;background:var(--red);justify-content:center;box-shadow:0 8px 20px rgba(255,106,0,.35)}
 .ov-16 b{color:#fff!important;font-size:40px!important}.ov-16 small{background:none!important;padding:0!important;margin-top:4px!important;font-size:8px!important}
+.hero.ctr .cn.ovr .ic,.hero.ctr .cn.ovr .of,.hero.ctr .cn.ovr .bar{display:none}
+/* 17–20: пилюля (развитие варианта 14) */
+.hero.ctr .cn.ovr.pil{display:grid;align-items:center;background:#fff;border-radius:40px;padding:6px 16px 6px 6px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.pil .ic{display:grid!important;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;grid-row:1/3}
+.pil b{font-size:30px!important;color:#111!important;letter-spacing:-.02em!important}
+.pil small{background:none!important;padding:0!important;margin:0!important;color:var(--red)!important;font-size:9px!important;letter-spacing:.16em!important}
+.hero.ctr .cn.ovr.ov-17{grid-template-columns:auto auto;column-gap:10px}.ov-17 small{grid-column:2;grid-row:1;align-self:end}.ov-17 b{grid-column:2;grid-row:2;align-self:start}
+.hero.ctr .cn.ovr.ov-18{grid-template-columns:auto auto auto;column-gap:4px;padding:6px 18px 8px 6px;border-radius:26px}.ov-18 .ic{grid-row:1;grid-column:1}.ov-18 b{grid-row:1;grid-column:2}.ov-18 .of{grid-row:1;grid-column:3}.ov-18 small{grid-row:2}.ov-18 b{margin-left:6px}.ov-18 .of{display:block!important;font:800 14px var(--disp);color:var(--quiet);align-self:end;margin-bottom:5px}.ov-18 small{grid-column:1/4;text-align:center;margin-top:3px!important}
+.hero.ctr .cn.ovr.ov-19{background:#111;grid-template-columns:auto auto;column-gap:10px;padding-right:18px}.ov-19 .ic{background:var(--red);font:900 20px var(--disp);grid-row:1/3}.ov-19 b{color:#fff!important;grid-column:2;grid-row:2;align-self:start}.ov-19 small{grid-column:2;grid-row:1;align-self:end;color:var(--red)!important}
+.hero.ctr .cn.ovr.ov-20{grid-template-columns:auto auto auto;column-gap:8px;row-gap:4px;padding:8px 16px 10px 8px;border-radius:24px}.ov-20 .ic{grid-row:1/3}.ov-20 small{grid-column:2/4;grid-row:1;align-self:end}.ov-20 b{grid-column:2;grid-row:2}.ov-20 .of{display:block!important;grid-column:3;grid-row:2;font:800 13px var(--disp);color:var(--quiet);align-self:end;margin-bottom:4px}.ov-20 .bar{display:block!important;grid-column:1/4;height:6px;border-radius:4px;background:#eee;overflow:hidden;width:130px}.ov-20 .bar i{display:block;height:100%;width:calc(var(--p)*1%);background:var(--red)}
 .hero.ctr .rk b{font:900 16px/1 var(--disp);color:var(--red);letter-spacing:0}
 .hero.ctr .who{text-align:center}
 .hero.ctr h1{font-size:46px}.hero.ctr .uni{justify-content:center;margin-top:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
@@ -744,7 +754,7 @@ a{color:inherit}
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
     const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true">СТЛ</span>' +
-        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + '" style="--p:' + ovrAll()[p.id].ovr + '"><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small></div>' : '') +
+        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + (+OV >= 17 ? ' pil' : '') + '" style="--p:' + ovrAll()[p.id].ovr + '"><span class="ic">★</span><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small><span class="of">/100</span><span class="bar"><i></i></span></div>' : '') +
         '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
         '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
         '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
