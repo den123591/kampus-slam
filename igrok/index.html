@@ -91,7 +91,7 @@ a{color:inherit}
 .hero.ctr .who{text-align:center}
 .hero.ctr h1{font-size:46px}.hero.ctr .uni{justify-content:center;margin-top:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .hero.ctr .photo-note{right:auto;left:50%;transform:translateX(-50%);top:16px}
-.hero.ctr .st2{position:absolute;left:0;right:0;top:15%;font:italic 900 min(40vw,170px)/1 var(--disp);letter-spacing:-.03em;color:var(--red);user-select:none}
+.hero.ctr .st2{position:absolute;left:0;right:0;top:15%;text-align:center;white-space:nowrap;font:italic 900 min(40vw,170px)/1 var(--disp);letter-spacing:-.03em;color:var(--red);user-select:none}
 .hero.ctr .st2 i{position:absolute;font-style:inherit;white-space:nowrap}.hero.ctr .st2 .a{left:3%}.hero.ctr .st2 .b{right:3%}
 .hero.ctr .photo{left:64%;height:84%}
 .hero.ctr .who{text-align:left;right:40%}.hero.ctr .uni{justify-content:flex-start}
@@ -669,7 +669,7 @@ a{color:inherit}
     const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
-    const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true"><i class="a">СТ</i><i class="b">Л</i></span>' +
+    const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true">СТЛ</span>' +
         '<div class="cn">№' + esc(p.nomer) + '<small>' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></div>' +
         '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
         '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
