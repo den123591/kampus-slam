@@ -618,6 +618,9 @@ a{color:inherit}
 .rb2 .ln .n{font:700 14px/1.15 var(--disp);min-width:0}.rb2 .ln .n small{display:block;font:500 11px var(--disp);color:#8a8a8a}
 .rb2 .ln b{font:900 18px var(--disp)}
 .rb2 .ln.mi,.rb6t .c.mi{background:var(--red)!important;border-color:var(--red)}.rb2 .ln.mi .p{background:#fff;color:var(--red)}.rb2 .ln.mi .n small,.rb6t .c.mi .n small,.rb6t .c.mi .n i{color:#fff}
+/* DT 17.12: логотип вуза на обложке — без круга, над фамилией */
+.hero.ctr .clx{position:absolute;z-index:4;left:5%;bottom:31%;height:10cqw;width:50cqw;display:flex;align-items:center;pointer-events:none}
+.hero.ctr .clx img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left center}
 </style>
 </head>
 <body>
@@ -900,7 +903,7 @@ a{color:inherit}
     const poseSwitch = DEMO && sample ? '<div class="pose-switch"><button type="button" data-pose="side" aria-pressed="' + !frontPose + '">Вполоборота</button><button type="button" data-pose="front" aria-pressed="' + frontPose + '">Прямо</button></div>' : '';
     const heroC = LAY !== 'c' ? '' : poseSwitch + '<section class="hero hv-e ctr' + (cover ? ' cover' : '') + '" style="--name-size:' + Math.min(11, 117 / Math.max(1, nm[0].length)) + 'cqw"><span class="st2" aria-hidden="true">СТЛ</span>' +
         (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + (ovrAll()[p.id].ovr >= 1000 ? ' four' : '') + (+OV >= 17 ? ' pil' : '') + '" style="--p:' + ovrAll()[p.id].ovr + '"><span class="ic">★</span><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small><span class="of">/100</span><span class="bar"><i></i></span></div>' : '') +
-        '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
+        (z[1] ? '<span class="clx"><img src="' + (/(finu|reu)\.svg$/.test(z[1]) ? z[1].replace('.svg', '-na-temnom.svg') : z[1]) + '" alt="' + esc(z[0]) + '"></span>' : '') + /* DT 17.12: логотип вуза без белого круга, над фамилией */
         '<img class="photo' + (sample ? (frontPose ? ' front' : ' turned') : '') + '" src="' + esc(portrait) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
         '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
     return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
