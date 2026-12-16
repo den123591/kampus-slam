@@ -386,8 +386,6 @@ a{color:inherit}
 .lr .pt{font:800 18px/1 var(--disp);text-align:right}
 .lr .pt small{display:block;font:500 10px var(--disp);color:var(--quiet);margin-top:2px}
 .lr.me{background:#2a1213}
-.join{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:13px;border-radius:10px;border:1.5px dashed #3a3a3a;color:var(--soft);font-weight:600;font-size:14px;text-decoration:none}
-.join b{color:var(--red);font-size:20px}
 
 
 
@@ -1125,9 +1123,7 @@ a{color:inherit}
     }
     return sw + search + chips +
       '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
-      '<section class="sec">' + (r.length ? plList(r, p) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') +
-      (v === p.v ? '<a class="join" href="' + FORM + '" target="_blank" rel="noopener"><b>+</b>Стать игроком команды</a>' : '') + '</section>' +
-      '<p class="note">Профиль есть у каждого игрока из заявок всех вузов. Нажмите на игрока, чтобы открыть.</p>';
+      '<section class="sec">' + (r.length ? plList(r, p) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') + '</section>';
   }
   function viewLeague(p) {
     const st = {}; VUZY.forEach(v => st[v] = { v, g: 0, n: new Set() });
