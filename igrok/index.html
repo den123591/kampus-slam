@@ -689,10 +689,10 @@ a{color:inherit}
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* как на сайте и в таблице встреч (DT 05.12) */
-  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.svg', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
   const VUZY = Object.keys(VUZ);
   /* DT 17.12: на тёмном фоне — версия логотипа для тёмного фона, где она есть */
-  const dk = f => /(finu|reu|mgimo)\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
+  const dk = f => /(finu|mgimo)\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
   const SHORT = { 'Вуз 1': 'Бауманка', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский', 'Вуз 4': 'РЭУ', 'Вуз 5': 'ВШЭ', 'Вуз 6': 'Финансовый' };
   const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const MON3 = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -1071,7 +1071,7 @@ a{color:inherit}
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
     const me = p0();
     const ph = (p, v) => p && portraits[p.id] || '../img/duel/' + me.pol + (VUZY.indexOf(v) + 1) + '.webp';
-    const lg = v => { const z = VUZ[v] || []; return z[1] ? '<img src="' + esc(v === 'Вуз 4' ? '../img/vuz-reu.webp' : dk(z[1])) + '" alt="' + esc(z[0]) + '">' : '<b>' + esc(z[2] || '?') + '</b>'; };
+    const lg = v => { const z = VUZ[v] || []; return z[1] ? '<img src="' + esc(dk(z[1])) + '" alt="' + esc(z[0]) + '">' : '<b>' + esc(z[2] || '?') + '</b>'; };
     return [...g.values()].map(ms => {
       const m = ms.find(x => x.sl.kind === 'Одиночка') || ms[0];
       const any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
