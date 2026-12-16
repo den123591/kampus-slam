@@ -39,6 +39,13 @@ a{color:inherit}
 .top b small{display:block;font:500 10.5px var(--disp);letter-spacing:.04em;text-transform:none;color:var(--quiet)}
 .top .sp{margin-left:auto}
 /* DT 16.12: кнопка профиля в шапке (аватар), как в приложениях клубов */
+/* DT 17.12: у аватара подпись «Мой профиль» (тоже открывает профиль), «Студенческая теннисная лига» справа у логотипа */
+.me-lbl{order:-1;display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:2px 0;border:0;background:none;color:#fff;font:700 12.5px var(--disp);letter-spacing:.02em;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.me-lbl i{font-style:normal;font-size:15px;line-height:1;color:var(--red);transition:transform .15s}
+.me-lbl:hover i{transform:translateX(2px)}.me-lbl:active{opacity:.7}
+.me-lbl:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+.top b span{white-space:nowrap}
+.top .brand{flex:none;white-space:nowrap;font:600 10px/1.2 var(--disp);color:var(--quiet);text-align:right;letter-spacing:.02em}
 /* DT 16.12: шапка как в клубных приложениях — слева мелкая подпись и крупный раздел, аватар слева, логотип справа, как на рефе DT */
 .top b{display:flex;flex-direction:column;gap:3px}
 .top b span{font:900 24px/1 var(--disp);letter-spacing:.01em;color:var(--red)}
@@ -606,8 +613,9 @@ a{color:inherit}
 <div class="app">
   <header class="top">
     <button type="button" class="me-btn" id="meBtn" data-tab="me" aria-label="Мой профиль" hidden></button>
-    <b id="ttl"><small>Студенческая теннисная лига</small><span>Лига</span></b>
+    <b id="ttl"><button type="button" class="me-lbl" id="meLbl" data-tab="me" hidden>Мой профиль <i aria-hidden="true">›</i></button><span>Лига</span></b>
     <span class="sp"></span>
+    <span class="brand">Студенческая<br>теннисная лига</span>
     <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
   </header>
   <div id="demo" class="demo" hidden></div>
@@ -1113,11 +1121,11 @@ a{color:inherit}
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
     $('#tabs').hidden = !p;
-    if (!p) { $('#meBtn').hidden = true; view.innerHTML = viewPick(pickVuz); return; }
+    if (!p) { $('#meBtn').hidden = true; $('#meLbl').hidden = true; view.innerHTML = viewPick(pickVuz); return; }
     document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
     const own = byId(store.get()) || p, mb = $('#meBtn');
-    mb.hidden = false; mb.innerHTML = '<span class="av"><img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt=""></span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
-    $('#ttl span').textContent = ({ me: own.id === p.id ? 'Мой профиль' : 'Профиль игрока', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
+    mb.hidden = false; $('#meLbl').hidden = tab === 'me' && own.id === p.id; /* в своём профиле подпись не дублируем */ mb.innerHTML = '<span class="av"><img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt=""></span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
+    $('#ttl span').textContent = ({ me: own.id === p.id ? 'Профиль' : 'Игрок', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
     view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
