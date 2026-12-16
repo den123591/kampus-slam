@@ -38,6 +38,10 @@ a{color:inherit}
 .top b{font:800 13px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.06em}
 .top b small{display:block;font:500 10.5px var(--disp);letter-spacing:.04em;text-transform:none;color:var(--quiet)}
 .top .sp{margin-left:auto}
+/* DT 16.12: кнопка профиля в шапке (аватар), как в приложениях клубов */
+.me-btn{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#efe7d8;border:2px solid var(--red);position:relative}
+.me-btn img{position:absolute;left:50%;top:4%;height:230%;width:auto;transform:translateX(-50%)}
+.me-btn[aria-current]{box-shadow:0 0 0 3px #ff6a0055}
 .ic{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
 .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -544,18 +548,19 @@ a{color:inherit}
 <div class="app">
   <header class="top">
     <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
-    <b>Мой профиль<small>Студенческая теннисная лига · 2027</small></b>
+    <b id="ttl">Мой профиль<small>Студенческая теннисная лига · 2027</small></b>
     <span class="sp"></span>
+    <button type="button" class="me-btn" id="meBtn" data-tab="me" aria-label="Мой профиль" hidden></button>
   </header>
   <div id="demo" class="demo" hidden></div>
   <div id="inst" class="inst" hidden></div>
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Разделы" hidden>
-  <button type="button" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Профиль</button>
+  <button type="button" data-tab="league"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.6 4M16 6h3.5a3 3 0 0 1-3.6 4M12 13v4M8 21h8M9.5 17h5"/></svg>Лига</button>
   <button type="button" data-tab="matches"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>Матчи</button>
   <button type="button" data-tab="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15 14.2c3.6-.4 6.5 1.7 6.5 5.8"/></svg>Игроки</button>
-  <button type="button" data-tab="league"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.6 4M16 6h3.5a3 3 0 0 1-3.6 4M12 13v4M8 21h8M9.5 17h5"/></svg>Лига</button>
+  <button type="button" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Профиль</button>
 </nav>
 
 <script>
@@ -594,7 +599,7 @@ a{color:inherit}
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
   const nowMsk = () => DEMO ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
-  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'me', cur = null;
+  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'league', cur = null; /* DT 16.12: первым открывается «Лига», профиль — 4-я вкладка и кнопка в шапке */
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
   const mark = (v, cls = 'mk') => { const z = VUZ[v] || [], own = names[v] && !/^вуз\s*\d/i.test(names[v]); return '<span class="' + cls + '">' + (!own && z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
 
@@ -1042,8 +1047,11 @@ a{color:inherit}
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
     $('#tabs').hidden = !p;
-    if (!p) { view.innerHTML = viewPick(pickVuz); return; }
+    if (!p) { $('#meBtn').hidden = true; view.innerHTML = viewPick(pickVuz); return; }
     document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
+    const own = byId(store.get()) || p, mb = $('#meBtn');
+    mb.hidden = false; mb.innerHTML = '<img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt="">'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
+    $('#ttl').firstChild.textContent = ({ me: own.id === p.id ? 'Мой профиль' : 'Профиль игрока', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
     view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
