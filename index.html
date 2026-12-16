@@ -97,24 +97,36 @@ section[id]{scroll-margin-top:120px}
 @media(min-width:761px){.mmenu{display:none}}
 body.menu-lock{overflow:hidden}
 
-/* scoreboard strip */
-.board{background:var(--card);border-bottom:1px solid var(--line)}
-.board-in{display:flex;align-items:stretch}
-.board-label{flex:0 0 auto;display:grid;align-content:center;padding:0 18px 0 0;margin-right:4px;border-right:1px solid var(--line);font:600 calc(13px * var(--ds))/1.1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--quiet)}
-.board-label b{display:block;color:var(--red);font-size:15px}
-.board-rail{display:flex;overflow:hidden;min-width:0;flex:1 1 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.board-track{display:flex;flex:none;width:max-content;animation:board-run 60s linear infinite}
-.board-dup{display:flex}
-.board-rail:hover .board-track{animation-play-state:paused}
-@keyframes board-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.board-track{animation:none}.board-rail{overflow-x:auto}}
+/* лента матчей (DT 16.12, как у NBA): карточки встреч, стрелки, разделители туров */
+.board{background:#000;border-bottom:1px solid var(--line)}
+.board-in{position:relative;display:flex;align-items:stretch;gap:8px;padding:10px 0}
+.board-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;min-width:0;flex:1 1 auto;overscroll-behavior-x:contain}
 .board-rail::-webkit-scrollbar{display:none}
-.game-chip{flex:0 0 auto;scroll-snap-align:start;display:grid;gap:3px;min-width:200px;padding:12px 18px;border-right:1px solid var(--line);text-decoration:none;transition:background-color .25s}
-.game-chip:hover{background:var(--bg)}
-.game-chip small{font:600 calc(11px * var(--ds)) var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--quiet)}
-.game-chip b{font:600 calc(15px * var(--ds))/1.2 var(--disp);text-transform:uppercase;letter-spacing:.02em}
-.game-chip.final small{color:var(--red)}
-@media(max-width:560px){.board-label{display:none}.game-chip{min-width:170px}}
+.bd-arr{flex:0 0 auto;align-self:center;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--red);background:#111;color:var(--red);cursor:pointer;transition:background-color .2s,border-color .2s,opacity .2s}
+.bd-arr:hover{background:var(--red);border-color:var(--red);color:#fff}
+.bd-arr[disabled]{opacity:.25;pointer-events:none}
+.bd-arr svg{width:18px;height:18px}
+.bd-day{flex:0 0 auto;scroll-snap-align:start;display:grid;align-content:center;justify-items:center;gap:2px;width:64px;padding:0 4px;border-radius:6px;background:#141414;border:1px solid var(--line);text-align:center;font:600 calc(12px * var(--ds))/1.15 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.bd-day b{color:var(--ink);font-size:calc(15px * var(--ds))}
+.bd-day i{font-style:normal;color:var(--red)}
+.bd-day.next{border-color:var(--red);background:var(--red);color:#000}.bd-day.next i,.bd-day.next b{color:#000}
+.gc{flex:0 0 auto;scroll-snap-align:start;display:grid;grid-template-rows:auto auto auto 1fr;width:288px;border-radius:6px;background:#161616;border:1px solid var(--line);border-top:3px solid var(--red);color:var(--ink);text-decoration:none;overflow:hidden;transition:background-color .2s,border-color .2s}
+.gc:hover{background:#1e1e1e;border-color:var(--red)}
+.gc-top{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;font:700 calc(15px * var(--ds)) var(--disp);letter-spacing:.02em;color:var(--red)}
+.gc-top em{margin-left:auto;font-style:normal;font-weight:600;font-size:calc(12px * var(--ds));letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.gc-top .live{margin-left:auto}
+.gc-row{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:4px 14px;font:500 calc(18px * var(--ds))/1.2 var(--disp)}
+.gc-row img{width:24px;height:24px;border-radius:5px;background:#fff;object-fit:contain;padding:1px}
+.gc-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-row b{font:600 calc(16px * var(--ds)) var(--disp);font-variant-numeric:tabular-nums;color:var(--soft)}
+.gc-row.win b{color:var(--red)}
+.gc-row.lose span{color:var(--soft)}
+.gc-one{padding:10px 14px 4px;font:700 calc(19px * var(--ds))/1.15 var(--disp);text-transform:uppercase;letter-spacing:.03em;color:var(--red)}
+.gc-bot{align-self:end;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;padding:9px 14px;border-top:1px solid var(--line);font:600 calc(14px * var(--ds)) var(--disp);color:var(--soft)}
+.gc-bot svg{width:16px;height:16px;flex:none}
+.gc-bot.on{color:var(--red)}
+.gc.final{border-color:rgba(255,106,0,.45)}
+@media(max-width:760px){.bd-arr{display:none}.gc{width:232px}.board-in{padding:8px 0}}
 
 /* hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--navy);color:#fff;min-height:clamp(520px,78svh,820px);display:flex;align-items:flex-end}
@@ -614,7 +626,6 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}.hero>img.bg{transform:none}}
 .slotline .sc{display:inline-block;margin:0 6px;padding:1px 7px;background:var(--red);color:#fff;font-weight:700;border-radius:3px;font-variant-numeric:tabular-nums}
-.game-chip .sc{color:var(--red)}
 .live{display:inline-block;margin-left:8px;padding:1px 6px;background:var(--red);color:#fff;font:700 11px/1.4 var(--disp);letter-spacing:.1em;text-transform:uppercase;border-radius:3px;vertical-align:middle;animation:livep 1.6s ease-in-out infinite}
 @keyframes livep{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.live{animation:none}}
@@ -724,10 +735,11 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
 </script>
 
 
-<div class="board wrap" aria-label="Ближайшие встречи">
+<div class="board wrap" aria-label="Матчи сезона">
   <div class="board-in">
-    <div class="board-label">Матч-центр<b>2027</b></div>
+    <button type="button" class="bd-arr" id="bd-prev" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="board-rail" id="board"></div>
+    <button type="button" class="bd-arr" id="bd-next" aria-label="Вперед"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
 
@@ -919,13 +931,48 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   const dow = d => new Date(d + 'T12:00:00Z').getUTCDay();
   let games, nextDay;
 
-  /* scoreboard strip */
+  /* лента матчей (DT 16.12, как у NBA): тур-разделитель + карточка на каждую встречу */
+  let tvUrl = '', boardInit = false;
+  const BD_LOGO = id => (TBL_VUZ[id] || [])[1];
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--red)"/><path d="M10 8l6 4-6 4z" fill="#000"/></svg>';
   function paintBoard() {
     games = days.flatMap(([d, t, g]) => g.filter(x => !/Резерв/.test(x[1])).map(x => ({ d, t, time: x[0], m: x[1], sc: x[2], live: x[3], f: t === 'Финал' })));
     nextDay = (days.find(x => x[0] >= todayMsk) || days[0])[0];
-    const boardHtml = games.map(x => '<a class="game-chip' + (x.f ? ' final' : '') + '" href="#schedule"><small>' + esc(x.t) + ' · ' + DOW_S[dow(x.d)] + ' ' + +x.d.slice(8) + ' ' + MON[+x.d.slice(5, 7) - 1] + ' · ' + esc(x.time) + (x.live ? ' <span class="live">Live</span>' : '') + '</small><b>' + (x.sc ? nm(x.m).replace(' — ', ' <span class="sc">' + esc(x.sc) + '</span> ') : nm(x.m)) + '</b></a>').join('');
-    $('#board').innerHTML = '<div class="board-track">' + boardHtml + '<span class="board-dup" aria-hidden="true">' + boardHtml + '</span></div>';
+    const rail = $('#board'), keep = boardInit ? rail.scrollLeft : null;
+    rail.innerHTML = days.map(([d, t, g]) => {
+      const real = g.filter(x => !/Резерв/.test(x[1]));
+      if (!real.length) return '';
+      const fin = t === 'Финал', now = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+      const day = '<div class="bd-day' + (d === nextDay ? ' next' : '') + '" data-d="' + d + '"><i>' + esc(fin ? 'Финал' : t) + '</i><b>' + DOW_S[dow(d)] + '</b>' + +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + '</div>';
+      return day + real.map(([time, m, sc, live], k) => {
+        const pair = m.split(' — ');
+        const [ga, gb] = sc ? sc.split(':').map(Number) : [];
+        const row = (id, my, th) => {
+          const lg = BD_LOGO(id);
+          const cls = sc && !live && d + 'T' + time < now ? (my > th ? ' win' : my < th ? ' lose' : '') : '';
+          return '<div class="gc-row' + cls + '">' + (lg ? '<img src="' + lg + '" alt="" width="24" height="24" loading="lazy">' : '<i></i>') + '<span>' + nm(id) + '</span><b>' + (sc ? my : '') + '</b></div>';
+        };
+        const body = pair.length === 2 ? row(pair[0], ga, gb) + row(pair[1], gb, ga) : '<div class="gc-one">' + nm(m) + '</div>';
+        const bot = live && tvUrl ? '<div class="gc-bot on">' + PLAY + 'Смотреть</div>'
+          : sc && !live ? '<div class="gc-bot on">Протокол встречи</div>'
+          : fin ? '<div class="gc-bot">Полуфиналы раньше · даты сообщим</div>'
+          : '<div class="gc-bot">' + (tvUrl ? PLAY + 'Трансляция' : 'Сокольники') + '</div>';
+        const href = live && tvUrl ? esc(tvUrl) + '" target="_blank" rel="noopener' : (sc && !live ? 'vstrechi/' : '#schedule');
+        return '<a class="gc' + (fin ? ' final' : '') + '" href="' + href + '"><div class="gc-top">' + esc(time) + (live ? '<span class="live">Live</span>' : '<em>' + (fin ? 'Кубок' : 'Встреча ' + (k + 1)) + '</em>') + '</div>' + body + bot + '</a>';
+      }).join('');
+    }).join('');
+    if (keep !== null) rail.scrollLeft = keep;
+    else { boardInit = true; const nx = rail.querySelector('.bd-day.next'); if (nx) rail.scrollLeft = nx.offsetLeft - rail.offsetLeft; }
+    boardArrows();
   }
+  function boardArrows() {
+    const r = $('#board'); if (!r) return;
+    $('#bd-prev').disabled = r.scrollLeft < 4;
+    $('#bd-next').disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4;
+  }
+  $('#board').addEventListener('scroll', boardArrows, { passive: true });
+  addEventListener('resize', boardArrows);
+  [['#bd-prev', -1], ['#bd-next', 1]].forEach(([s, k]) => $(s).addEventListener('click', () => { const r = $('#board'); r.scrollBy({ left: k * Math.max(280, r.clientWidth - 140), behavior: motion() ? 'smooth' : 'auto' }); }));
   paintBoard();
 
   /* countdown */
@@ -1063,6 +1110,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     const live = !!nxt && dayDiff(nxt[0]) === 0;
     if (live && url) { $('#tv-kick').innerHTML = 'Прямой эфир <span class="live">Live</span>'; }
     if (!/^https:\/\//.test(url)) return;
+    tvUrl = url; paintBoard();
     const go = $('#tv-go');
     go.href = url; go.textContent = 'Смотреть'; go.classList.remove('off'); go.removeAttribute('aria-disabled');
   }
