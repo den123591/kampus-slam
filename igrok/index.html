@@ -39,7 +39,12 @@ a{color:inherit}
 .top b small{display:block;font:500 10.5px var(--disp);letter-spacing:.04em;text-transform:none;color:var(--quiet)}
 .top .sp{margin-left:auto}
 /* DT 16.12: кнопка профиля в шапке (аватар), как в приложениях клубов */
-.me-btn{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#efe7d8;border:2px solid var(--red);position:relative}
+/* DT 16.12: шапка как в клубных приложениях — слева мелкая подпись и крупный раздел, справа большой аватар */
+.top b{display:flex;flex-direction:column;gap:3px}
+.top b span{font:900 24px/1 var(--disp);letter-spacing:.01em;color:var(--red)}
+.top b small{order:-1;white-space:nowrap}
+.top img{height:38px}
+.me-btn{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;background:#efe7d8;border:2px solid var(--red);position:relative}
 .me-btn img{position:absolute;left:50%;top:4%;height:230%;width:auto;transform:translateX(-50%)}
 .me-btn[aria-current]{box-shadow:0 0 0 3px #ff6a0055}
 .ic{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
@@ -548,7 +553,7 @@ a{color:inherit}
 <div class="app">
   <header class="top">
     <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
-    <b id="ttl">Мой профиль<small>Студенческая теннисная лига · 2027</small></b>
+    <b id="ttl"><small>Студенческая теннисная лига</small><span>Лига</span></b>
     <span class="sp"></span>
     <button type="button" class="me-btn" id="meBtn" data-tab="me" aria-label="Мой профиль" hidden></button>
   </header>
@@ -1051,7 +1056,7 @@ a{color:inherit}
     document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
     const own = byId(store.get()) || p, mb = $('#meBtn');
     mb.hidden = false; mb.innerHTML = '<img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt="">'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
-    $('#ttl').firstChild.textContent = ({ me: own.id === p.id ? 'Мой профиль' : 'Профиль игрока', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
+    $('#ttl span').textContent = ({ me: own.id === p.id ? 'Мой профиль' : 'Профиль игрока', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
     view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
