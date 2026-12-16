@@ -1127,7 +1127,7 @@ a{color:inherit}
       return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits.sort(byElo), p, ratings) : '<div class="empty">Никого не нашли</div>') + '</section>';
     }
     return sw + search + chips +
-      '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
+      '<div class="th">' + mark(v) + '<div class="t"><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
       '<section class="sec">' + (r.length ? plList(r, p, ratings) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') + '</section>';
   }
   function viewLeague(p) {
