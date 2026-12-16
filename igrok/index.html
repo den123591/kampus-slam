@@ -914,7 +914,7 @@ a{color:inherit}
     const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня';
     const meet = list.filter(m => m.d === n.d && m.time === n.time);
     return '<div class="sec duels upcoming"><div class="up-title">Следующий матч<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
-      tickets(meet, list) + '<div class="up-court">' + kindLine(n) + ' · Корт ' + esc(n.kort) + ' · Разминка ' + addMin(n.start, -15) + '</div></div>';
+      tickets(meet, list) + '<div class="up-court">Корт ' + esc(n.kort) + ' · Разминка ' + addMin(n.start, -15) + '</div></div>';
   }
   /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
   function moreMeets(list, n) {
