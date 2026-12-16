@@ -1074,7 +1074,6 @@ a{color:inherit}
     return [...g.values()].map(ms => {
       const m = ms.find(x => x.sl.kind === 'Одиночка') || ms[0];
       const any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
-      const first = ms.map(x => x.start).sort()[0];
       const L = lineup(m, m.opp), rk = m.sl[me.pol][0];
       const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
       const [a, b] = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
@@ -1084,9 +1083,8 @@ a{color:inherit}
         '<div class="teams"><span>' + esc(SHORT[me.v] || vName(me.v)) + '</span><span>' + esc(SHORT[m.opp] || vName(m.opp)) + '</span></div>' +
         '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + lg(me.v) + lg(m.opp) + '</span>' +
         '<img class="sponsor" src="../img/winline-logo.png" alt="Winline"></div></div>' +
-        '<div class="info"><span>Сокольники</span><span>Сбор <b>' + m.time + '</b></span>' +
-        (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' :
-          '<span>Первый матч <b>' + first + '</b></span>') + '</div></article>';
+        '<div class="info"><span>Сокольники</span><span>Старт в <b>' + m.time + '</b></span>' +
+        (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' : '') + '</div></article>';
     }).join('');
   }
   const p0 = () => byId(cur);
