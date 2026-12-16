@@ -635,6 +635,22 @@ a{color:inherit}
 /* DT 17.12: логотип вуза на обложке — без круга, над фамилией */
 .hero.ctr .clx{position:absolute;z-index:4;left:5%;bottom:31%;height:10cqw;width:50cqw;display:flex;align-items:center;pointer-events:none}
 .hero.ctr .clx img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left center}
+/* DT 17.12: билет-противостояние */
+.vsb{position:relative;height:210px;margin:0 -4px 14px;overflow:hidden;isolation:isolate;clip-path:polygon(0 6%,100% 0,100% 94%,0 100%);
+  background:linear-gradient(90deg,var(--a) 0%,color-mix(in srgb,var(--a) 35%,#111) 26%,#141414 42%,#141414 58%,color-mix(in srgb,var(--b) 35%,#111) 74%,var(--b) 100%);color:#fff}
+.vsb .pa,.vsb .pb{position:absolute;bottom:-28%;height:128%;width:auto;z-index:0;filter:drop-shadow(0 6px 12px #000a)}
+.vsb .pa{left:-14%;transform:scaleX(-1)}.vsb .pb{right:-14%}
+.vsb::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#000a,transparent 40%)}
+.vsb .na,.vsb .nb{position:absolute;bottom:14px;z-index:2;font:900 13px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.vsb .na{left:14px}.vsb .nb{right:14px}
+.vsb .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:54%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.vsb .mid small{font:700 9.5px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#cfcac2;white-space:nowrap}
+.vsb .vlg{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 8px}
+.vsb .vlg img{width:56px;height:56px;object-fit:contain}
+.vsb .vlg b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid #fff;font:900 22px var(--disp)}
+.vsb .mid>b{font:800 12px var(--disp);white-space:nowrap}
+.vsb .mid i{margin-top:5px;font:600 10.5px var(--disp);font-style:normal;color:#bdb8b0;white-space:nowrap}
+.vsb .mid i.sc{padding:3px 9px;border-radius:5px;background:var(--red);color:#fff;font-weight:800;font-size:12px}
 </style>
 </head>
 <body>
@@ -1033,15 +1049,23 @@ a{color:inherit}
     }).join('');
   }
   /* вариант c: билеты — один билет на встречу (DT 07.12): дата и время встречи, соперник, очки игрока */
+  /* DT 17.12: билет встречи — противостояние: фото игроков лицом друг к другу, цвета вузов по краям, логотипы в центре */
+  const VCOL = { 'Вуз 1': '#1f5bb5', 'Вуз 2': '#c4261d', 'Вуз 3': '#13867a', 'Вуз 4': '#6b3fb0', 'Вуз 5': '#d4a017', 'Вуз 6': '#0aa1c9' };
   function tickets(show) {
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
+    const me = p0(), ph = c => (c = c || me, c.foto || (c.pol === 'm' ? '../img/igrok-m-profile.webp' : PHOTO.f));
+    const lg = v => { const z = VUZ[v] || []; return z[1] ? '<img src="' + esc(dk(z[1])) + '" alt="' + esc(z[0]) + '">' : '<b>' + esc(z[2] || '?') + '</b>'; };
     return [...g.values()].map(ms => {
       const m = ms[0], any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
       const first = ms.map(x => x.start).sort()[0];
-      return '<div class="tk"><div class="tk-d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + '</small><i>' + m.time + '</i></div>' +
-        '<div class="tk-b"><div class="k">' + tourL(m.t) + ' · Сокольники</div>' +
-        '<div class="tk-v">' + mark(p0().v) + '<span class="vs">VS</span>' + mark(m.opp) + '<span class="on">' + esc(SHORT[m.opp] && !(names[m.opp] && !/^вуз\s*\d/i.test(names[m.opp])) ? SHORT[m.opp].replace('Вуз 5', 'Вуз ?') : vName(m.opp)) + '</span>' + (any ? '<span class="sc">' + tot + '<small>' + och(tot) + '</small></span>' : '') + '</div>' +
-        '<div class="tk-f">' + (done ? '<span>Сыграно матчей <b>' + ms.length + '</b></span>' : any ? '<span style="color:var(--red)"><b style="color:inherit">● Идет</b></span>' : '<span>Сбор <b>' + m.time + '</b></span><span>Первый матч <b>' + first + '</b></span>') + '</div></div></div>';
+      const ro = roster(m.opp), op = ro.find(c => c.pol === me.pol) || ro[0];
+      const on = SHORT[m.opp] && !(names[m.opp] && !/^вуз\s*\d/i.test(names[m.opp])) ? SHORT[m.opp].replace('Вуз 5', 'Вуз ?') : vName(m.opp);
+      return '<div class="vsb" style="--a:' + (VCOL[me.v] || '#444') + ';--b:' + (VCOL[m.opp] || '#444') + '">' +
+        '<img class="pa" src="' + esc(ph(me)) + '" alt=""><img class="pb" src="' + esc(ph(op)) + '" alt="">' +
+        '<span class="na">' + esc(SHORT[me.v] || vName(me.v)) + '</span><span class="nb">' + esc(on) + '</span>' +
+        '<div class="mid"><small>' + tourL(m.t) + ' · Сокольники</small><div class="vlg">' + lg(me.v) + lg(m.opp) + '</div>' +
+        '<b>' + +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + ' · ' + m.time + '</b>' +
+        (any ? '<i class="sc">' + (done ? '' : '● идет · ') + tot + ' ' + och(tot) + '</i>' : '<i>Сбор ' + m.time + ' · первый матч ' + first + '</i>') + '</div></div>';
     }).join('');
   }
   const p0 = () => byId(cur);
