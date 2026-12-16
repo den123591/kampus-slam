@@ -638,26 +638,23 @@ a{color:inherit}
 /* Силуэты выходят над верхним кантом. Боковые срезы продолжаются до плеч. */
 .sec.duels{container-type:inline-size;padding:4px 12px 20px;margin-top:10px;background:radial-gradient(ellipse at center,#303033,#19191b 85%)}
 .duel{padding-top:5.6cqw}
-.duel summary{list-style:none;cursor:pointer;position:relative;isolation:isolate;aspect-ratio:3.46;color:white;filter:drop-shadow(0 1.4cqw 1.1cqw #0009)}
-.duel summary::-webkit-details-marker{display:none}
-.duel summary:focus-visible{outline:2px solid var(--red)}
-.duel summary::before,.duel summary::after{content:"";position:absolute;inset:0;clip-path:polygon(3.7% 0,100% 0,96.3% 100%,0 100%)}
-.duel summary::before{background:linear-gradient(90deg,var(--a) 5%,#171719 36%,#131315 64%,var(--b) 95%);border-block:.72cqw solid #060607}
-.duel summary::after{background:url(../img/duel/grain.svg);opacity:.14;pointer-events:none}
-.duel .portraits{position:absolute;inset:-18% 0 .72cqw;clip-path:polygon(4.4% 0,100.7% 0,96.4% 100%,0 100%)}
-.duel .portraits img{position:absolute;height:100%;width:34%;object-fit:contain;bottom:0;filter:drop-shadow(0 0 1cqw #0006)}
-.duel .pa{left:1%}.duel .pb{right:1%;transform:scaleX(-1)}
-.duel .mid{position:absolute;inset:0 32%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;white-space:nowrap}
-.duel .mid small{font:400 max(9px,2.6cqw) var(--disp);letter-spacing:.11em;text-transform:uppercase;color:#eee}
-.duel .vlg{display:flex;align-items:center;gap:1.8cqw}
-.duel .vlg img{width:12cqw;height:12cqw;object-fit:contain}
+.duel .banner{position:relative;isolation:isolate;aspect-ratio:3.22;color:white;filter:drop-shadow(0 1cqw .9cqw #0008)}
+.duel .banner::before,.duel .banner::after,.duel .teams{position:absolute;inset:0;clip-path:polygon(3.7% 0,100% 0,96.3% 100%,0 100%)}
+.duel .banner::before{content:"";background:linear-gradient(90deg,var(--a) 5%,#101012 32%,#101012 68%,var(--b) 95%);border-block:.72cqw solid #060607}
+.duel .banner::after{content:"";background:url(../img/duel/grain.svg);opacity:.14;pointer-events:none}
+.duel .portraits{position:absolute;inset:-16% 0 .72cqw;clip-path:polygon(4.4% 0,100.7% 0,96.4% 100%,0 100%)}
+.duel .portraits img{position:absolute;height:100%;width:34%;object-fit:cover;object-position:center top;bottom:0;filter:drop-shadow(0 0 1cqw #0006)}
+.duel .pa{left:-1.3%}.duel .pb{right:-1.5%;transform:scaleX(-1)}
+.duel .teams{display:flex;justify-content:space-between;align-items:end;background:linear-gradient(transparent 67%,#060607ef 98%);padding:0 6% 2.2cqw;font:700 max(9px,2.55cqw) var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.duel .mid{position:absolute;inset:.6cqw 31%;z-index:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;white-space:nowrap}
+.duel .mid small{font:500 max(9px,2.6cqw) var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#eee}
+.duel .vlg{display:flex;align-items:center;gap:2.8cqw}
+.duel .vlg img{width:16.4cqw;height:16.4cqw;object-fit:contain;filter:brightness(1.14) drop-shadow(0 0 .9cqw #ffffff26)}
 .duel .vlg img[src*="vuz-finu"]{object-fit:cover;object-position:left;filter:brightness(0) invert(1)}
-.duel .status{font:600 3.4cqw var(--disp);letter-spacing:.04em}
-.duel .status::after{content:"";position:absolute;margin:.95cqw 0 0 1.5cqw;width:1.15cqw;height:1.15cqw;border:solid #ff8026;border-width:0 .45cqw .45cqw 0;transform:rotate(45deg)}
-.duel[open] .status::after{transform:rotate(225deg);margin-top:1.5cqw}
-.duel .info{text-align:center;padding:14px 0 6px;font-size:13px;color:#d2d2d3}
-.duel .info strong{display:block;color:white;font-size:15px;margin-bottom:4px}
-.duel .info img{display:block;margin:9px auto 0;height:14px}
+.duel .sponsor{width:18cqw;height:auto}
+.duel .info{display:flex;justify-content:center;align-items:center;gap:2cqw;position:relative;padding-top:1.6cqw;font:400 max(10px,2.72cqw) var(--disp);color:#d8d8da}
+.duel .info span+span::before{content:"·";color:var(--red);margin-right:2cqw}
+.duel .info b{font-weight:600;color:white}
 </style>
 </head>
 <body>
@@ -1074,14 +1071,14 @@ a{color:inherit}
       const other = VCOL[VUZY.indexOf(m.opp)] || '#ff6426';
       const b = a === other ? '#ff6426' : other;
       const date = +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1];
-      return '<details class="duel" style="--a:' + a + ';--b:' + b + '"><summary>' +
+      return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
         '<span class="portraits"><img class="pa" src="' + esc(ph(me, me.v)) + '" alt=""><img class="pb" src="' + esc(ph(op, m.opp)) + '" alt=""></span>' +
-        '<span class="mid"><small>' + tourL(m.t) + ' · ' + date + '</small><span class="vlg">' + lg(me.v) + lg(m.opp) + '</span>' +
-        '<span class="status">' + (any ? (done ? '' : '● ') + tot + ' ' + och(tot) : m.time) + '</span></span></summary>' +
-        '<div class="info"><strong>' + esc(SHORT[me.v] || vName(me.v)) + ' — ' + esc(SHORT[m.opp] || vName(m.opp)) + '</strong>' +
-        'Сокольники · ' + dow(m.d) + ', ' + date + '<br>Сбор ' + m.time + ' · первый матч ' + first +
-        (any ? '<br>' + (done ? 'Итог' : 'Идёт встреча') + ' · ' + tot + ' ' + och(tot) : '') +
-        '<img src="../img/winline-logo.png" alt="WINLINE"></div></details>';
+        '<div class="teams"><span>' + esc(SHORT[me.v] || vName(me.v)) + '</span><span>' + esc(SHORT[m.opp] || vName(m.opp)) + '</span></div>' +
+        '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + lg(me.v) + lg(m.opp) + '</span>' +
+        '<img class="sponsor" src="../img/winline-logo.png" alt="Winline"></div></div>' +
+        '<div class="info"><span>Сокольники</span><span>Сбор <b>' + m.time + '</b></span>' +
+        (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' :
+          '<span>Первый матч <b>' + first + '</b></span>') + '</div></article>';
     }).join('');
   }
   const p0 = () => byId(cur);
