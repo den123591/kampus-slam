@@ -883,7 +883,9 @@ a{color:inherit}
     const R = id => out[id].ovr, avg = l => l.length ? l.reduce((t, id) => t + R(id), 0) / l.length : ELO0; /* соперник не известен (нет в заявке) — считаем его 1000 */
     [...M.values()].sort((x, y) => (x.m.d + x.m.time + x.m.start).localeCompare(y.m.d + y.m.time + y.m.start)).forEach(({ m, a, b }) => {
       if ((!a.length && !b.length) || m.ga + m.gb === 0) return;
-      const ea = 1 / (1 + Math.pow(10, (avg(b) - avg(a)) / 400)), sa = m.ga / (m.ga + m.gb), d = ELOK * (sa - ea);
+      /* DT 17.12: считаем только исход — победа 1, ничья 0.5, поражение 0; счёт по геймам не влияет.
+         Победа над более сильным дает больше; в ничьей слабый получает плюс, сильный — минус. */
+      const ea = 1 / (1 + Math.pow(10, (avg(b) - avg(a)) / 400)), sa = m.ga > m.gb ? 1 : m.ga < m.gb ? 0 : 0.5, d = ELOK * (sa - ea);
       a.forEach(id => { out[id].ovr += d; out[id].n++; });
       b.forEach(id => { out[id].ovr -= d; out[id].n++; });
     });
