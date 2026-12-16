@@ -574,6 +574,32 @@ a{color:inherit}
 .r3 .it .nm{font:700 14.5px/1.2 var(--disp);min-width:0}.r3 .it .nm small{display:block;font:500 11px var(--disp);color:#8a8a8a}
 .r3 .it .pt{font:900 22px var(--disp)}.r3 .it.me{background:var(--red);border-color:var(--red)}.r3 .it.me .p,.r3 .it.me .nm small{color:#fff}
 .r3 .gap{text-align:center;color:#555;letter-spacing:.3em}
+/* DT 17.12: рейтинг топ-10 — лидер как обложка профиля */
+.rbx h2{margin-bottom:10px}
+.rb6c{position:relative;display:block;width:100%;height:330px;margin-bottom:8px;border-radius:18px;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 75% 30%,#3a1a05,#0b0b0b 65%);border:1px solid #ff6a0055;color:#fff;text-align:left;padding:0}
+.rb6c .bg1{position:absolute;right:-6%;top:-12%;font:900 330px/1 var(--disp);color:transparent;-webkit-text-stroke:2px #ff6a0055;z-index:-1;letter-spacing:-.05em}
+.rb6c .ph{position:absolute;right:-4%;top:6%;height:118%;width:auto;filter:drop-shadow(2px 8px 14px #000a);z-index:0}
+.rb6c .sh{position:absolute;inset:0;background:linear-gradient(0deg,#0b0b0b 4%,transparent 45%),linear-gradient(60deg,#0b0b0bdd 25%,transparent 60%);z-index:1}
+.rb6c .cr{position:absolute;left:16px;top:16px;z-index:2;display:flex;align-items:center;gap:8px;padding-left:12px;border-left:3px solid var(--red);font:800 11px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.rb6c .cr i{font-style:normal;color:var(--red)}
+.rb6c .sc{position:absolute;left:14px;top:58px;z-index:2;display:flex;flex-direction:column}
+.rb6c .sc b{font:900 84px/.9 var(--disp);letter-spacing:-.03em;transform:scaleX(.82);transform-origin:left;color:var(--red);text-shadow:0 2px 14px #0006}
+.rb6c .sc small{margin:6px 0 0 3px;font:700 11px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:#bdb8b0}
+.rb6c .lgm{display:block;width:84px;height:62px;margin:16px 0 0 3px;background:#fff;-webkit-mask:var(--lg) left center/contain no-repeat;mask:var(--lg) left center/contain no-repeat;filter:drop-shadow(0 4px 10px #0009)}
+.rb6c .nmL{position:absolute;left:16px;bottom:20px;z-index:2;font:900 26px/1 var(--disp);letter-spacing:-.01em}
+.rb6t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.rb6t .c{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:#fff;text-align:left}
+.rb6t .c img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8;border:2px solid var(--red)}
+.rb6t .c .n{font:700 13px/1.15 var(--disp)}.rb6t .c .n small{display:block;color:#8a8a8a;font:500 10.5px var(--disp)}.rb6t .c .n b{display:block;font:900 17px var(--disp)}
+.rb6t .c .n i{display:block;font-style:normal;color:var(--red);font-size:11px}
+.rb2{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.rb2 .ln{display:grid;grid-template-columns:34px 30px 1fr auto;gap:10px;align-items:center;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);width:100%;color:#fff;text-align:left}
+.rb2 .ln:nth-child(even){background:#1b1b1b}.rb2 .ln:first-child{border-top:0}
+.rb2 .ln .p{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#262626;font:800 13px var(--disp);color:#bbb}
+.rb2 .ln img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8}
+.rb2 .ln .n{font:700 14px/1.15 var(--disp);min-width:0}.rb2 .ln .n small{display:block;font:500 11px var(--disp);color:#8a8a8a}
+.rb2 .ln b{font:900 18px var(--disp)}
+.rb2 .ln.mi,.rb6t .c.mi{background:var(--red)!important;border-color:var(--red)}.rb2 .ln.mi .p{background:#fff;color:var(--red)}.rb2 .ln.mi .n small,.rb6t .c.mi .n small,.rb6t .c.mi .n i{color:#fff}
 </style>
 </head>
 <body>
@@ -1029,27 +1055,32 @@ a{color:inherit}
     return '<section class="sec"><h2>Турнирная таблица<small>по сумме геймов</small></h2><table class="tb"><thead><tr><th class="c">#</th><th>Вуз</th><th class="c">Игры</th><th class="c">Геймы</th></tr></thead><tbody>' +
       list.map((s, i) => (i === 4 ? '<tr class="cut" aria-hidden="true"><td colspan="4"></td></tr>' : '') + '<tr class="' + (s.v === p.v ? 'me ' : '') + (i < 4 ? 'po' : '') + '"><td class="p">' + (i + 1) + '</td><td><span class="u">' + mark(s.v, 'mk s') + esc(vName(s.v)) + '</span></td><td class="c">' + s.n.size + '</td><td class="c"><b>' + s.g + '</b></td></tr>').join('') +
       '</tbody></table><p class="legend">Места 1–4 — плей-офф. Финал 12 июня 2027.</p></section>' +
-      ratingBlock(p) +
-      '<div class="btns"><a class="btn" href="../vstrechi/">Все встречи</a><a class="btn" href="../">Сайт лиги</a></div>';
+      ratingBlock(p); /* DT 17.12: кнопки «Все встречи» и «Сайт лиги» пока убраны */
   }
   let rPol = '';
   /* DT 10.12: рейтинг ярче — пьедестал топ-3 с фото, ниже места с полосой от лидера */
+  /* DT 17.12: рейтинг — только топ-10. Лидер крупно (фото как на обложке профиля, Эло, логотип вуза),
+     2 и 3 места карточками, 4–10 списком. Остальных не показываем. */
   function ratingBlock(p) {
-    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), max = Math.max(1, ...l.map(r => r.ovr)), mn = Math.min(...l.map(r => r.ovr)) - 10;
+    const l = rating(rPol);
     const nm = r => esc(r.c.last + ' ' + r.c.first.charAt(0) + '.');
-    const ph = c => '<span class="ph"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="">' + mark(c.v, 'mk s') + '</span>';
-    const pod = r => r ? '<button type="button" class="pd p' + r.pl + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '">' + ph(r.c) + '<b class="nm">' + nm(r) + '</b><small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small><span class="st"><i>' + r.pl + '</i><em>' + r.ovr + '<small>рейтинг</small></em></span></button>' : '<span></span>';
-    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + nm(r) + '<span class="bar"><i style="width:' + Math.max(3, Math.round((r.ovr - mn) / Math.max(1, max - mn) * 100)) + '%"></i></span></span><span class="pt">' + r.ovr + '</span></button>';
-    const t3 = l.slice(0, 3), rest = l.slice(3, 10);
-    const up = i > 0 ? l.filter(r => r.ovr > l[i].ovr).pop() : null, gap = up ? up.ovr - l[i].ovr : 0;
-    const me = i >= 0 ? '<div class="rme"><span>Ваше место</span><b>' + l[i].pl + '</b><span>из ' + l.length + '</span>' + (gap ? '<em>до ' + up.pl + '-го места ' + gap + ' ' + (gap % 10 === 1 && gap % 100 !== 11 ? 'балл' : gap % 10 >= 2 && gap % 10 <= 4 && (gap % 100 < 12 || gap % 100 > 14) ? 'балла' : 'баллов') + '</em>' : l[i].pl === 1 ? '<em>вы лидер</em>' : '') + '</div>' : '';
-    const ball = g => g % 10 === 1 && g % 100 !== 11 ? 'балл' : g % 10 >= 2 && g % 10 <= 4 && (g % 100 < 12 || g % 100 > 14) ? 'балла' : 'баллов';
-    const it = r => '<button type="button" class="it' + (r.pl <= 3 ? ' tp' : '') + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span><img src="' + esc(r.c.foto || PHOTO[r.c.pol]) + '" alt=""><span class="nm">' + nm(r) + '<small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small></span><span class="pt">' + r.ovr + '</span></button>';
-    const pr = up ? Math.max(4, Math.round(100 - gap / Math.max(1, l[0].ovr - mn) * 100)) : 100;
-    const head = i >= 0 ? '<div class="r4h"><b>' + l[i].pl + '</b><span>Ваше место из ' + l.length + '</span><strong>' + l[i].ovr + ' рейтинг</strong><span class="gp"><i style="width:' + pr + '%"></i></span><em>' + (gap ? 'до ' + up.pl + '-го места ' + gap + ' ' + ball(gap) : l[i].pl === 1 ? 'вы лидер' : '') + '</em></div>' : '';
-    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>Эло, старт 1000</small></h2>' +
-      '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-      (l.length ? head + '<div class="r3">' + l.map(it).join('') + '</div>' /* DT 16.12: весь список (в лиге около 60 игроков), листается */ : '<div class="empty">Рейтинг появится после первых матчей</div>') +
+    const img = c => '<img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy">';
+    const vz = r => esc(SHORT[r.c.v] || vName(r.c.v));
+    const mine = r => r.c.id === p.id ? ' mi' : '';
+    const seg = '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
+    let body = '<div class="empty">Рейтинг появится после первых матчей</div>';
+    if (l.length) {
+      const L = l[0], VZ = VUZ[L.c.v] || [vName(L.c.v), '', ''];
+      const ph = L.c.foto || (L.c.pol === 'f' ? PHOTO.f : '../img/igrok-m-profile.webp');
+      const lead = '<button type="button" class="rb6c' + mine(L) + '" data-id="' + esc(L.c.id) + '"><span class="bg1">1</span><img class="ph" src="' + esc(ph) + '" alt=""><span class="sh"></span>' +
+        '<span class="cr"><span>Лидер сезона</span><i>2027</i></span>' +
+        '<span class="sc"><b>' + L.ovr + '</b><small>Эло</small>' + (VZ[1] ? '<span class="lgm" role="img" aria-label="' + esc(VZ[0]) + '" style="--lg:url(\'' + esc(VZ[1]) + '\')"></span>' : '') + '</span>' +
+        '<span class="nmL">' + nm(L) + '</span></button>';
+      const two = l.slice(1, 3).map(r => '<button type="button" class="c' + mine(r) + '" data-id="' + esc(r.c.id) + '">' + img(r.c) + '<span class="n"><i>' + r.pl + ' место</i>' + nm(r) + '<small>' + vz(r) + '</small><b>' + r.ovr + '</b></span></button>').join('');
+      const rest = l.slice(3, 10).map(r => '<button type="button" class="ln' + mine(r) + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + img(r.c) + '<span class="n">' + nm(r) + '<small>' + vz(r) + '</small></span><b>' + r.ovr + '</b></button>').join('');
+      body = lead + (two ? '<div class="rb6t">' + two + '</div>' : '') + (rest ? '<div class="rb2">' + rest + '</div>' : '');
+    }
+    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>Топ-10 · Эло</small></h2>' + seg + body +
       '<p class="legend">Рейтинг Эло: все начинают с 1000. Чем сильнее соперник и чем больше геймов взято, тем больше прибавка.</p></section>';
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
