@@ -635,7 +635,7 @@ a{color:inherit}
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* как на сайте и в таблице встреч (DT 05.12) */
-  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.svg', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.webp', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.webp', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.svg', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.webp', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
   const VUZY = Object.keys(VUZ);
   const SHORT = { 'Вуз 1': 'Бауманка', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский', 'Вуз 4': 'РЭУ', 'Вуз 5': 'ВШЭ', 'Вуз 6': 'Финансовый' };
   const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -1082,7 +1082,7 @@ a{color:inherit}
       const ph = L.c.foto || (L.c.pol === 'f' ? PHOTO.f : '../img/igrok-m-profile.webp');
       const lead = '<button type="button" class="rb6c' + mine(L) + '" data-id="' + esc(L.c.id) + '"><span class="bg1">1</span><img class="ph" src="' + esc(ph) + '" alt=""><span class="sh"></span>' +
         '<span class="cr"><span>Лидер сезона</span><i>2027</i></span>' +
-        '<span class="sc"><b>' + L.ovr + '</b><small>Эло</small>' + (VZ[1] ? '<img class="lgm" src="' + esc(/(finu|mgimo|reu)\.svg$/.test(VZ[1]) ? VZ[1].replace('.svg', '-na-temnom.svg') : VZ[1]) + '" alt="' + esc(VZ[0]) + '">' : '') /* DT 17.12: логотип в родных цветах */ + '</span>' +
+        '<span class="sc"><b>' + L.ovr + '</b><small>Эло</small>' + (VZ[1] ? '<img class="lgm" src="' + esc(/(finu|reu)\.svg$/.test(VZ[1]) ? VZ[1].replace('.svg', '-na-temnom.svg') : VZ[1]) + '" alt="' + esc(VZ[0]) + '">' : '') /* DT 17.12: логотип в родных цветах */ + '</span>' +
         '<span class="nmL">' + nm(L) + '</span></button>';
       const two = l.slice(1, 3).map(r => '<button type="button" class="c' + mine(r) + '" data-id="' + esc(r.c.id) + '">' + img(r.c) + '<span class="n"><i>' + r.pl + ' место</i>' + nm(r) + '<small>' + vz(r) + '</small><b>' + r.ovr + '</b></span></button>').join('');
       const rest = l.slice(3, 10).map(r => '<button type="button" class="ln' + mine(r) + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + img(r.c) + '<span class="n">' + nm(r) + '<small>' + vz(r) + '</small></span><b>' + r.ovr + '</b></button>').join('');
