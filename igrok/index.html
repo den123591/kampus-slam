@@ -45,6 +45,8 @@ a{color:inherit}
 .me-lbl:hover i{transform:translateX(2px)}.me-lbl:active{opacity:.7}
 .me-lbl:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
 .top b{min-width:0}.top b span{white-space:nowrap;font-size:22px}.top img{flex:none}.top .sp{min-width:10px}
+/* DT 17.12: у аватара только «Мой профиль», крупный раздел убран */
+#ttl span{display:none}.me-lbl{order:0;font-size:16px;font-weight:800;white-space:nowrap}.me-lbl i{font-size:20px}
 .top .brand{flex:none;white-space:nowrap;font:600 10px/1.2 var(--disp);color:var(--quiet);text-align:right;letter-spacing:.02em}
 /* DT 16.12: шапка как в клубных приложениях — слева мелкая подпись и крупный раздел, аватар слева, логотип справа, как на рефе DT */
 .top b{display:flex;flex-direction:column;gap:3px}
@@ -1132,7 +1134,7 @@ a{color:inherit}
     if (!p) { $('#meBtn').hidden = true; $('#meLbl').hidden = true; view.innerHTML = viewPick(pickVuz); return; }
     document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
     const own = byId(store.get()) || p, mb = $('#meBtn');
-    mb.hidden = false; $('#meLbl').hidden = tab === 'me' && own.id === p.id; /* в своём профиле подпись не дублируем */ mb.innerHTML = '<span class="av"><img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt=""></span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
+    mb.hidden = false; $('#meLbl').hidden = false; mb.innerHTML = '<span class="av"><img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt=""></span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
     $('#ttl span').textContent = ({ me: own.id === p.id ? 'Профиль' : 'Игрок', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
     view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
