@@ -39,7 +39,7 @@ a{color:inherit}
 .top b small{display:block;font:500 10.5px var(--disp);letter-spacing:.04em;text-transform:none;color:var(--quiet)}
 .top .sp{margin-left:auto}
 /* DT 16.12: кнопка профиля в шапке (аватар), как в приложениях клубов */
-/* DT 16.12: шапка как в клубных приложениях — слева мелкая подпись и крупный раздел, справа большой аватар */
+/* DT 16.12: шапка как в клубных приложениях — слева мелкая подпись и крупный раздел, аватар слева, логотип справа, как на рефе DT */
 .top b{display:flex;flex-direction:column;gap:3px}
 .top b span{font:900 24px/1 var(--disp);letter-spacing:.01em;color:var(--red)}
 .top b small{order:-1;white-space:nowrap}
@@ -552,10 +552,10 @@ a{color:inherit}
 <body>
 <div class="app">
   <header class="top">
-    <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
+    <button type="button" class="me-btn" id="meBtn" data-tab="me" aria-label="Мой профиль" hidden></button>
     <b id="ttl"><small>Студенческая теннисная лига</small><span>Лига</span></b>
     <span class="sp"></span>
-    <button type="button" class="me-btn" id="meBtn" data-tab="me" aria-label="Мой профиль" hidden></button>
+    <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
   </header>
   <div id="demo" class="demo" hidden></div>
   <div id="inst" class="inst" hidden></div>
