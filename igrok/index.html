@@ -349,6 +349,15 @@ a{color:inherit}
 .cd .t b{display:block;margin-top:5px;font:900 19px/1 var(--disp);text-transform:uppercase}
 .cd .t small{display:block;margin-top:3px;font-size:11.5px;color:#5d564b}
 .cd.me{box-shadow:0 0 0 3px var(--red)}
+/* DT 17.12: карточки игроков в стиле карточки лидера рейтинга — тёмный фон, контурный номер справа, фото по центру */
+.cards .cd{isolation:isolate;background:radial-gradient(circle at 70% 30%,#3a1a05,#0b0b0b 68%);border:1px solid #ff6a0055;color:#fff}
+.cards .cd .n{left:auto;right:2px;top:8px;z-index:-1;font-size:130px;line-height:1;color:transparent;-webkit-text-stroke:2px #ff6a00aa}
+.cards .cd img{right:30%;top:8%;height:116%;filter:drop-shadow(2px 6px 10px #000a)}
+.cards .cd .sh{height:60%;background:linear-gradient(0deg,#0b0b0b 22%,transparent)}
+.cards .cd .t i{padding:0 0 0 7px;border-radius:0;background:none;border-left:2.5px solid var(--red);font-size:9.5px;letter-spacing:.14em}
+.cards .cd .t b{font-size:20px;letter-spacing:-.01em}
+.cards .cd .t small{color:#bdb8b0}
+.cards .cd.me{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .lg{margin-bottom:14px;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .lg-h{display:flex;justify-content:space-between;padding:10px 14px;background:#efe7d8;color:#111;font:800 12px var(--disp);letter-spacing:.1em;text-transform:uppercase}
 .lg-h small{font-weight:600;color:#5d564b}
