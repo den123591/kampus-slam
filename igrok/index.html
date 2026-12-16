@@ -561,6 +561,19 @@ a{color:inherit}
 .tkn .v .x{font:900 12px var(--disp);color:var(--red)}
 .tkn .m{margin-top:8px;font-size:12.5px;color:#8c877f}
 .tkn .cdn{margin-top:10px;display:inline-block;padding:4px 10px;border-radius:20px;background:#2a2a2a;font:700 12px var(--disp)}
+/* DT 16.12: рейтинг — сверху «Ваше место» карточкой, ниже топ-5 списком с фото */
+.r4h{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(150deg,var(--red),#c44f00);color:#fff;margin-bottom:10px}
+.r4h b{grid-row:span 4;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;color:var(--red);font:900 26px/1 var(--disp)}
+.r4h span{font:700 11.5px var(--disp);text-transform:uppercase;letter-spacing:.06em;opacity:.85}.r4h strong{font:900 20px/1.1 var(--disp)}
+.r4h .gp{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;margin-top:4px}.r4h .gp i{display:block;height:100%;background:#fff}
+.r4h em{font:500 12px var(--disp);font-style:normal;opacity:.9}
+.r3{display:flex;flex-direction:column;gap:6px}
+.r3 .it{display:grid;grid-template-columns:28px 44px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:#fff;text-align:left;width:100%}
+.r3 .it .p{font:900 20px var(--disp);text-align:center;color:#8a8a8a}.r3 .it.top .p{color:var(--red)}
+.r3 .it img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8}
+.r3 .it .nm{font:700 14.5px/1.2 var(--disp);min-width:0}.r3 .it .nm small{display:block;font:500 11px var(--disp);color:#8a8a8a}
+.r3 .it .pt{font:900 22px var(--disp)}.r3 .it.me{background:var(--red);border-color:var(--red)}.r3 .it.me .p,.r3 .it.me .nm small{color:#fff}
+.r3 .gap{text-align:center;color:#555;letter-spacing:.3em}
 </style>
 </head>
 <body>
@@ -1030,11 +1043,14 @@ a{color:inherit}
     const t3 = l.slice(0, 3), rest = l.slice(3, 10);
     const up = i > 0 ? l.filter(r => r.ovr > l[i].ovr).pop() : null, gap = up ? up.ovr - l[i].ovr : 0;
     const me = i >= 0 ? '<div class="rme"><span>Ваше место</span><b>' + l[i].pl + '</b><span>из ' + l.length + '</span>' + (gap ? '<em>до ' + up.pl + '-го места ' + gap + ' ' + (gap % 10 === 1 && gap % 100 !== 11 ? 'балл' : gap % 10 >= 2 && gap % 10 <= 4 && (gap % 100 < 12 || gap % 100 > 14) ? 'балла' : 'баллов') + '</em>' : l[i].pl === 1 ? '<em>вы лидер</em>' : '') + '</div>' : '';
+    const ball = g => g % 10 === 1 && g % 100 !== 11 ? 'балл' : g % 10 >= 2 && g % 10 <= 4 && (g % 100 < 12 || g % 100 > 14) ? 'балла' : 'баллов';
+    const it = r => '<button type="button" class="it' + (r.pl <= 3 ? ' top' : '') + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span><img src="' + esc(r.c.foto || PHOTO[r.c.pol]) + '" alt=""><span class="nm">' + nm(r) + '<small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small></span><span class="pt">' + r.ovr + '</span></button>';
+    const pr = up ? Math.max(4, Math.round(100 - gap / Math.max(1, l[0].ovr - mn) * 100)) : 100;
+    const head = i >= 0 ? '<div class="r4h"><b>' + l[i].pl + '</b><span>Ваше место из ' + l.length + '</span><strong>' + l[i].ovr + ' рейтинг</strong><span class="gp"><i style="width:' + pr + '%"></i></span><em>' + (gap ? 'до ' + up.pl + '-го места ' + gap + ' ' + ball(gap) : l[i].pl === 1 ? 'вы лидер' : '') + '</em></div>' : '';
     return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>Эло, старт 1000</small></h2>' +
       '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-      (l.length ? '<div class="podium">' + pod(t3[1]) + pod(t3[0]) + pod(t3[2]) + '</div>' + me +
-        (rest.length ? '<div class="rt">' + rest.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '') : '<div class="empty">Рейтинг появится после первых матчей</div>') +
-      '<p class="legend">Рейтинг Эло: все начинают с 1000. После каждого матча рейтинг растёт или падает: чем сильнее соперник и чем больше геймов взято, тем больше прибавка. В паре и миксте считается сила пары. Полоса — отставание от лидера.</p></section>';
+      (l.length ? head + '<div class="r3">' + l.slice(0, 5).map(it).join('') + (i >= 5 ? '<div class="gap">· · ·</div>' + it(l[i]) : '') + '</div>' : '<div class="empty">Рейтинг появится после первых матчей</div>') +
+      '<p class="legend">Рейтинг Эло: все начинают с 1000. Чем сильнее соперник и чем больше геймов взято, тем больше прибавка.</p></section>';
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   /* DT 10.12: «мой» профиль — только по личному коду (выдает ответственный вуза), как PIN у судей.
