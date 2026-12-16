@@ -506,6 +506,27 @@ a{color:inherit}
 .flow .empty{background:#efe7d8;color:#5d564b;border-top:1px solid #d6cbb7}
 .flow .rd{padding:20px 16px 18px}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);padding:10px 14px;border-radius:8px;background:#fff;color:#111;font-weight:600;font-size:13px}
+/* Обложка профиля. Рейтинг остаётся текстом поверх портрета. */
+.hero.ctr.cover{container-type:inline-size;height:min(119vw,550px);isolation:isolate;--hb:#0b0b0b;--hf:#fff;--hs:#bdb8b0;--rn:var(--red);--stl:var(--red);background:var(--hb)}
+.hero.ctr.cover:after{content:'';position:absolute;top:21%;left:13%;width:90%;aspect-ratio:1;border:1px solid #ffffff20;border-radius:50%}
+.hero.ctr.cover .st2{top:1%;font:900 42cqw/.95 var(--disp);letter-spacing:-.085em;color:var(--stl);mask-image:linear-gradient(#000 38%,transparent 98%)}
+.hero.ctr.cover .cl{width:11cqw;height:11cqw;box-shadow:0 2px 12px #24253119}
+.hero.ctr.cover .photo{top:5%;bottom:auto;height:108%;left:65%;max-width:none;filter:drop-shadow(2px 8px 11px #0006)}
+.hero.ctr.cover .photo.turned{height:104%;left:60%}
+.hero.ctr.cover .photo.front{height:124%;left:60%}
+.hero.ctr.cover .shade{height:65%;background:linear-gradient(0deg,var(--hb) 1%,transparent 65%),linear-gradient(45deg,var(--hb) 23%,transparent 57%)!important}
+.hero.ctr.cover .cn.ovr.ov-15{top:33%;left:14%;align-items:flex-start;z-index:4}
+.hero.ctr.cover .ov-15 b{font-size:28cqw!important;letter-spacing:-.025em;transform:scaleX(.78);transform-origin:left center;font-weight:800;text-shadow:0 2px 12px #0004}
+.hero.ctr.cover .ov-15.four b{font-size:22.5cqw!important}
+.hero.ctr.cover .ov-15 small{margin:10px 0 0 1cqw!important;border:0;padding:0!important;letter-spacing:.18em}
+.hero.ctr.cover .who{left:5%;right:5%;bottom:5%;overflow-wrap:anywhere}
+.hero.ctr.cover h1{font-size:clamp(24px,var(--name-size),48px);letter-spacing:-.045em;line-height:1.02;color:var(--hf)}
+.hero.ctr.cover h1 span{font-size:6cqw;color:var(--hs);margin-top:2px}
+.hero.ctr.cover .uni{font-size:3.1cqw;letter-spacing:.045em;max-width:75%;color:var(--hf)}
+.hero.ctr.cover .photo-note{left:5%;top:4%;transform:none;color:#ddd;background:#101010e0}
+.pose-switch{display:flex;justify-content:center;background:#161616;padding:5px;gap:5px}
+.pose-switch button{min-height:44px;flex:1;border-radius:6px;font-size:14px;font-weight:600;color:#ddd}
+.pose-switch [aria-pressed=true]{color:#111;background:#fff}
 </style>
 </head>
 <body>
@@ -579,6 +600,7 @@ a{color:inherit}
 
   /* придуманный счет для режима примера: одинаковый при каждом открытии */
   const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  let frontPose = qs.get('pose') === 'front';
   function demoScore(r) {
     const h = hash(r.d + r.time + r.blok + r.kort + r.match), a = 2 + h % 6, b = 2 + (h >>> 4) % 6;
     return [a, b === a ? b + 1 : b];
@@ -774,10 +796,14 @@ a{color:inherit}
     const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
-    const heroC = LAY !== 'c' ? '' : '<section class="hero hv-e ctr"><span class="st2" aria-hidden="true">СТЛ</span>' +
-        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + (+OV >= 17 ? ' pil' : '') + '" style="--p:' + ovrAll()[p.id].ovr + '"><span class="ic">★</span><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small><span class="of">/100</span><span class="bar"><i></i></span></div>' : '') +
+    const cover = TH === '2' && OV === '15';
+    const sample = cover && !p.foto && p.pol === 'm';
+    const portrait = sample && !frontPose ? '../img/igrok-m-profile.webp' : foto;
+    const poseSwitch = DEMO && sample ? '<div class="pose-switch"><button type="button" data-pose="side" aria-pressed="' + !frontPose + '">Вполоборота</button><button type="button" data-pose="front" aria-pressed="' + frontPose + '">Прямо</button></div>' : '';
+    const heroC = LAY !== 'c' ? '' : poseSwitch + '<section class="hero hv-e ctr' + (cover ? ' cover' : '') + '" style="--name-size:' + Math.min(11, 117 / Math.max(1, nm[0].length)) + 'cqw"><span class="st2" aria-hidden="true">СТЛ</span>' +
+        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + (ovrAll()[p.id].ovr >= 1000 ? ' four' : '') + (+OV >= 17 ? ' pil' : '') + '" style="--p:' + ovrAll()[p.id].ovr + '"><span class="ic">★</span><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small><span class="of">/100</span><span class="bar"><i></i></span></div>' : '') +
         '<span class="cl" aria-hidden="true">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : '<b>' + esc(z[2] || '?') + '</b>') + '</span>' +
-        '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
+        '<img class="photo' + (sample ? (frontPose ? ' front' : ' turned') : '') + '" src="' + esc(portrait) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
         '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
     return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
@@ -1039,6 +1065,16 @@ a{color:inherit}
     e.preventDefault();
     const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Проверяю…';
     loginKod(e.target.k.value);
+  });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-pose]');
+    if (!btn || !DEMO) return;
+    frontPose = btn.dataset.pose === 'front';
+    const url = new URL(location.href);
+    url.searchParams.set('pose', btn.dataset.pose);
+    history.replaceState(null, '', url);
+    render();
+    document.querySelector('.pose-switch [aria-pressed=true]')?.focus({preventScroll:true});
   });
   document.addEventListener('input', e => { if (e.target.name === 'k') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); e.target.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v; } });
   addEventListener('popstate', () => { cur = new URLSearchParams(location.search).get('id') || store.get(); render(); });
