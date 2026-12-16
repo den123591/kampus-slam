@@ -648,6 +648,7 @@ a{color:inherit}
 .vsb .vlg{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 8px}
 .vsb .vlg img{width:56px;height:56px;object-fit:contain}
 .vsb .vlg b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid #fff;font:900 22px var(--disp)}
+.vsb .wl{display:block;height:15px;width:auto;margin:0 0 8px}
 .vsb .mid>b{font:800 12px var(--disp);white-space:nowrap}
 .vsb .mid i{margin-top:5px;font:600 10.5px var(--disp);font-style:normal;color:#bdb8b0;white-space:nowrap}
 .vsb .mid i.sc{padding:3px 9px;border-radius:5px;background:var(--red);color:#fff;font-weight:800;font-size:12px}
@@ -1064,6 +1065,7 @@ a{color:inherit}
         '<img class="pa" src="' + esc(ph(me)) + '" alt=""><img class="pb" src="' + esc(ph(op)) + '" alt="">' +
         '<span class="na">' + esc(SHORT[me.v] || vName(me.v)) + '</span><span class="nb">' + esc(on) + '</span>' +
         '<div class="mid"><small>' + tourL(m.t) + ' · Сокольники</small><div class="vlg">' + lg(me.v) + lg(m.opp) + '</div>' +
+        '<img class="wl" src="../img/winline-logo.png" alt="WINLINE">' +
         '<b>' + +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + ' · ' + m.time + '</b>' +
         (any ? '<i class="sc">' + (done ? '' : '● идет · ') + tot + ' ' + och(tot) + '</i>' : '<i>Сбор ' + m.time + ' · первый матч ' + first + '</i>') + '</div></div>';
     }).join('');
