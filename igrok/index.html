@@ -115,7 +115,7 @@ a{color:inherit}
 .hero.ctr .cn.ovr.ov-14{flex-direction:row;align-items:center;gap:8px;border:2.5px solid var(--red);border-radius:40px;padding:6px 14px 6px 8px;background:#fff}
 .ov-14 b{font-size:34px!important;color:var(--red)!important}.ov-14 small{order:-1;background:var(--red)!important;border-radius:30px;width:38px;height:38px;display:grid;place-items:center;padding:0!important;margin:0!important;font-size:0!important}.ov-14 small:after{content:"★";font-size:18px;color:#fff}
 .hero.ctr .cn.ovr.ov-15{align-items:center}
-.ov-15 b{font-size:56px!important}.ov-15 small{background:none!important;color:#111!important;padding:5px 0 0!important;border-top:3px solid var(--red);margin-top:6px!important;font-size:11px!important}
+.ov-15 b{font-size:46px!important}.ov-15 small{background:none!important;color:#111!important;padding:5px 0 0!important;border-top:3px solid var(--red);margin-top:6px!important;font-size:11px!important}
 .hero.ctr .cn.ovr.ov-16{width:80px;height:80px;border-radius:20px;background:var(--red);justify-content:center;box-shadow:0 8px 20px rgba(255,106,0,.35)}
 .ov-16 b{color:#fff!important;font-size:40px!important}.ov-16 small{background:none!important;padding:0!important;margin-top:4px!important;font-size:8px!important}
 .hero.ctr .cn.ovr .ic,.hero.ctr .cn.ovr .of,.hero.ctr .cn.ovr .bar{display:none}
@@ -660,7 +660,7 @@ a{color:inherit}
 
   /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
   function rating(pol) {
-    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : 50 }; }).filter(r => r.c.rk || r.n)
+    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; }).filter(r => r.c.rk || r.n)
       .sort((a, b) => b.ovr - a.ovr || b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
     l.forEach((r, i) => r.pl = i && r.ovr === l[i - 1].ovr ? l[i - 1].pl : i + 1);
     return l;
@@ -674,24 +674,32 @@ a{color:inherit}
     return /кмс|кандидат/.test(r) ? 80 : /(^|\D)1(\D|$)|перв/.test(r) ? 72 : /(^|\D)2(\D|$)|втор/.test(r) ? 65 : /(^|\D)3(\D|$)|трет/.test(r) ? 60 : 55;
   }
   let ovrCache = null, ovrKey = '';
+  /* DT 16.12: рейтинг Эло. Все начинают с 1000. Матчи идут по порядку (дата, время, блок).
+     Результат матча = доля взятых геймов (6:3 → 0,67). Ожидание E = 1 / (1 + 10^((Rсоп − Rсвой)/400)).
+     Изменение = K × (результат − E), K = 32. В паре/миксте сила пары — среднее двух, изменение у обоих одинаковое.
+     Техпоражения не считаются. */
+  const ELO0 = 1000, ELOK = 32;
   function ovrAll() {
     const key = rows.length + '|' + rows.reduce((t, x) => t + (x.has ? x.ga * 7 + x.gb : 0), 0) + '|' + players.length;
     if (ovrCache && ovrKey === key) return ovrCache;
-    const team = {}, meets = {};
-    rows.forEach(x => { if (!x.has || !x.past) return; [[x.a, x.ga], [x.b, x.gb]].forEach(([v, g]) => { team[v] = (team[v] || 0) + g; (meets[v] = meets[v] || new Set()).add(x.d + x.time); }); });
-    const base = players.map(c => {
-      const done = myMatches(c).filter(m => m.res), s = stats(done);
-      const kind = k => done.filter(m => k === 'od' ? m.sl.kind === 'Одиночка' : k === 'mik' ? m.sl.kind === 'Микст' : m.sl.kind !== 'Одиночка' && m.sl.kind !== 'Микст');
-      const sh = l => { const w = l.reduce((t, m) => t + m.my, 0), a = l.reduce((t, m) => t + m.my + m.op, 0); return { n: l.length, r: a ? w / a : .5 }; };
-      return { c, s, od: sh(kind('od')), par: sh(kind('par')), mik: sh(kind('mik')), avg: s.played ? s.gw / s.played : 0, vk: team[c.v] ? s.part / team[c.v] : 0, pos: (meets[c.v] ? meets[c.v].size : 0) * 3 };
+    const M = new Map(), out = {};
+    players.forEach(c => {
+      out[c.id] = { ovr: ELO0, n: 0 };
+      myMatches(c).forEach(m => {
+        if (!m.res) return;
+        const k = m.d + '|' + m.time + '|' + m.a + '|' + m.b + '|' + m.match;
+        if (!M.has(k)) M.set(k, { m, a: [], b: [] });
+        M.get(k)[m.a === c.v ? 'a' : 'b'].push(c.id);
+      });
     });
-    /* DT 15.12: рейтинг = 50 + 50 × (0,5 × среднее за матч / лучшее среднее + 0,3 × вклад / лучший вклад + 0,2 × сыграно / возможно). Без матчей — 50 */
-    const mAvg = Math.max(0, ...base.map(b => b.avg)), mVk = Math.max(0, ...base.map(b => b.vk));
-    const out = {};
-    base.forEach(b => {
-      const n = b.s.played, k = n ? .5 * (mAvg ? b.avg / mAvg : 0) + .3 * (mVk ? b.vk / mVk : 0) + .2 * (b.pos ? Math.min(1, n / b.pos) : 0) : 0;
-      out[b.c.id] = { ovr: Math.round(50 + 50 * k), n };
+    const R = id => out[id].ovr, avg = l => l.length ? l.reduce((t, id) => t + R(id), 0) / l.length : ELO0; /* соперник не известен (нет в заявке) — считаем его 1000 */
+    [...M.values()].sort((x, y) => (x.m.d + x.m.time + x.m.start).localeCompare(y.m.d + y.m.time + y.m.start)).forEach(({ m, a, b }) => {
+      if ((!a.length && !b.length) || m.ga + m.gb === 0) return;
+      const ea = 1 / (1 + Math.pow(10, (avg(b) - avg(a)) / 400)), sa = m.ga / (m.ga + m.gb), d = ELOK * (sa - ea);
+      a.forEach(id => { out[id].ovr += d; out[id].n++; });
+      b.forEach(id => { out[id].ovr -= d; out[id].n++; });
     });
+    Object.values(out).forEach(o => o.ovr = Math.round(o.ovr));
     ovrKey = key; return (ovrCache = out);
   }
   function ovrBlock(p) {
@@ -930,19 +938,19 @@ a{color:inherit}
   let rPol = '';
   /* DT 10.12: рейтинг ярче — пьедестал топ-3 с фото, ниже места с полосой от лидера */
   function ratingBlock(p) {
-    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), max = Math.max(1, ...l.map(r => r.ovr));
+    const l = rating(rPol), i = l.findIndex(r => r.c.id === p.id), max = Math.max(1, ...l.map(r => r.ovr)), mn = Math.min(...l.map(r => r.ovr)) - 10;
     const nm = r => esc(r.c.last + ' ' + r.c.first.charAt(0) + '.');
     const ph = c => '<span class="ph"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="">' + mark(c.v, 'mk s') + '</span>';
     const pod = r => r ? '<button type="button" class="pd p' + r.pl + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '">' + ph(r.c) + '<b class="nm">' + nm(r) + '</b><small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small><span class="st"><i>' + r.pl + '</i><em>' + r.ovr + '<small>рейтинг</small></em></span></button>' : '<span></span>';
-    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + nm(r) + '<span class="bar"><i style="width:' + Math.max(3, Math.round((r.ovr - 50) / Math.max(1, max - 50) * 100)) + '%"></i></span></span><span class="pt">' + r.ovr + '</span></button>';
+    const row = r => '<button type="button" class="rr' + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + mark(r.c.v, 'mk s') + '<span class="nm">' + nm(r) + '<span class="bar"><i style="width:' + Math.max(3, Math.round((r.ovr - mn) / Math.max(1, max - mn) * 100)) + '%"></i></span></span><span class="pt">' + r.ovr + '</span></button>';
     const t3 = l.slice(0, 3), rest = l.slice(3, 10);
     const up = i > 0 ? l.filter(r => r.ovr > l[i].ovr).pop() : null, gap = up ? up.ovr - l[i].ovr : 0;
     const me = i >= 0 ? '<div class="rme"><span>Ваше место</span><b>' + l[i].pl + '</b><span>из ' + l.length + '</span>' + (gap ? '<em>до ' + up.pl + '-го места ' + gap + ' ' + (gap % 10 === 1 && gap % 100 !== 11 ? 'балл' : gap % 10 >= 2 && gap % 10 <= 4 && (gap % 100 < 12 || gap % 100 > 14) ? 'балла' : 'баллов') + '</em>' : l[i].pl === 1 ? '<em>вы лидер</em>' : '') + '</div>' : '';
-    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>от 50 до 100</small></h2>' +
+    return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>Эло, старт 1000</small></h2>' +
       '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
       (l.length ? '<div class="podium">' + pod(t3[1]) + pod(t3[0]) + pod(t3[2]) + '</div>' + me +
         (rest.length ? '<div class="rt">' + rest.map(row).join('') + (i >= 10 ? '<div class="rgap">· · ·</div>' + row(l[i]) : '') + '</div>' : '') : '<div class="empty">Рейтинг появится после первых матчей</div>') +
-      '<p class="legend">Рейтинг = 50 + 50 × (0,5 × геймов за матч к лучшему в лиге + 0,3 × вклад в очки вуза к лучшему + 0,2 × доля сыгранных матчей). До первых матчей у всех 50. Полоса — отставание от лидера.</p></section>';
+      '<p class="legend">Рейтинг Эло: все начинают с 1000. После каждого матча рейтинг растёт или падает: чем сильнее соперник и чем больше геймов взято, тем больше прибавка. В паре и миксте считается сила пары. Полоса — отставание от лидера.</p></section>';
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   /* DT 10.12: «мой» профиль — только по личному коду (выдает ответственный вуза), как PIN у судей.
