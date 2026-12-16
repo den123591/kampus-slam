@@ -1096,13 +1096,13 @@ a{color:inherit}
       const ph = L.c.foto || (L.c.pol === 'f' ? PHOTO.f : '../img/igrok-m-profile.webp');
       const lead = '<button type="button" class="rb6c' + mine(L) + '" data-id="' + esc(L.c.id) + '"><span class="bg1">1</span><img class="ph" src="' + esc(ph) + '" alt=""><span class="sh"></span>' +
         '<span class="cr"><span>Лидер сезона</span><i>2027</i></span>' +
-        '<span class="sc"><b>' + L.ovr + '</b><small>Эло</small>' + (VZ[1] ? '<img class="lgm" src="' + esc(/(finu|reu)\.svg$/.test(VZ[1]) ? VZ[1].replace('.svg', '-na-temnom.svg') : VZ[1]) + '" alt="' + esc(VZ[0]) + '">' : '') /* DT 17.12: логотип в родных цветах */ + '</span>' +
+        '<span class="sc"><b>' + L.ovr + '</b><small>Рейтинг в лиге</small>' + (VZ[1] ? '<img class="lgm" src="' + esc(/(finu|reu)\.svg$/.test(VZ[1]) ? VZ[1].replace('.svg', '-na-temnom.svg') : VZ[1]) + '" alt="' + esc(VZ[0]) + '">' : '') /* DT 17.12: логотип в родных цветах */ + '</span>' +
         '<span class="nmL">' + nm(L) + '</span></button>';
       const two = l.slice(1, 3).map(r => '<button type="button" class="c' + mine(r) + '" data-id="' + esc(r.c.id) + '">' + img(r.c) + '<span class="n"><i>' + r.pl + ' место</i>' + nm(r) + '<small>' + vz(r) + '</small><b>' + r.ovr + '</b></span></button>').join('');
       const rest = l.slice(3, 10).map(r => '<button type="button" class="ln' + mine(r) + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + img(r.c) + '<span class="n">' + nm(r) + '<small>' + vz(r) + '</small></span><b>' + r.ovr + '</b></button>').join('');
       body = lead + (two ? '<div class="rb6t">' + two + '</div>' : '') + (rest ? '<div class="rb2">' + rest + '</div>' : '');
     }
-    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>Топ-10 · Эло</small></h2>' + seg + body + '</section>'; /* DT 17.12: пояснение про Эло под рейтингом убрано */
+    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>Топ-10</small></h2>' + seg + body + '</section>'; /* DT 17.12: пояснение про Эло под рейтингом убрано */
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   /* DT 10.12: «мой» профиль — только по личному коду (выдает ответственный вуза), как PIN у судей.
