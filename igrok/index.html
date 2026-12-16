@@ -636,6 +636,10 @@ a{color:inherit}
 .hero.ctr .clx img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left center}
 /* Силуэты выходят над верхним кантом. Боковые срезы продолжаются до плеч. */
 .sec.duels{container-type:inline-size;padding:4px 12px 20px;margin-top:10px;background:radial-gradient(ellipse at center,#303033,#19191b 85%)}
+.flow .duels.upcoming{margin:16px 0;padding:14px 12px;background:#19191b}
+.upcoming .up-title{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.upcoming .up-title span{color:var(--red);font:600 13px var(--disp);text-transform:none;letter-spacing:0}
+.upcoming .up-court{text-align:center;color:#ddd;font-size:12px;margin-top:5px}
 .duel{padding-top:5.6cqw}
 .duel .banner{position:relative;isolation:isolate;aspect-ratio:3.22;color:white;filter:drop-shadow(0 1cqw .9cqw #0008)}
 .duel .banner::before,.duel .banner::after,.duel .teams{position:absolute;inset:0;clip-path:polygon(3.7% 0,100% 0,96.3% 100%,0 100%)}
@@ -710,7 +714,7 @@ a{color:inherit}
   const dow = d => DOW[new Date(d + 'T12:00:00Z').getUTCDay()];
 
   const qs = new URLSearchParams(location.search);
-  let DEMO = qs.has('primer');
+  const DEMO = qs.has('primer');
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
   const nowMsk = () => DEMO ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
@@ -830,7 +834,7 @@ a{color:inherit}
 
   /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
   function rating(pol) {
-    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; }).filter(r => r.c.rk || r.n)
+    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; }).filter(r => DEMO || r.c.rk || r.n)
       .sort((a, b) => b.ovr - a.ovr || b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
     l.forEach((r, i) => r.pl = i && r.ovr === l[i - 1].ovr ? l[i - 1].pl : i + 1);
     return l;
@@ -855,6 +859,7 @@ a{color:inherit}
     const M = new Map(), out = {};
     players.forEach(c => {
       out[c.id] = { ovr: ELO0, n: 0 };
+      if (DEMO) return; // Учебные результаты не меняют стартовый рейтинг.
       myMatches(c).forEach(m => {
         if (!m.res) return;
         const k = m.d + '|' + m.time + '|' + m.a + '|' + m.b + '|' + m.match;
@@ -893,16 +898,10 @@ a{color:inherit}
     const n = list.find(m => !m.past);
     if (!n) return list.length ? '<div class="next"><div class="k">Сезон</div><div class="t">Все матчи сыграны</div><div class="m">Финал — 12 июня 2027</div></div>' : '';
     const days = Math.round((Date.parse(n.d + 'T00:00:00Z') - Date.parse(nowMsk().slice(0, 10) + 'T00:00:00Z')) / 864e5);
-    const cd = days > 1 ? days + '<small>' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') + '</small>' : days === 1 ? 'Завтра' : n.live ? '●<small>идет</small>' : 'Сегодня';
-    /* DT 16.12: тёмный билет вместо бежевой карточки */
-    const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня', me = byId(cur);
-    if (me) return '<div class="tkn"><div class="d"><b>' + +n.d.slice(8) + '</b><small>' + MON3[+n.d.slice(5, 7) - 1] + ' · ' + dow(n.d) + '</small><em>' + n.start + '</em></div><div class="b"><div class="k">Следующий матч · ' + tourL(n.t) + '</div>' +
-      '<div class="v">' + mark(me.v, 'mk s') + '<span class="x">VS</span>' + mark(n.opp, 'mk s') + '<span>' + esc(vName(n.opp)) + '</span></div>' +
-      '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ' · Сокольники</div><span class="cdn">' + (days > 1 ? 'через ' + dl : dl) + '</span></div></div>';
-    return '<div class="next"><div class="k">Следующий матч · ' + tourL(n.t) + '</div><div class="cd">' + cd + '</div>' +
-      '<div class="t">' + dow(n.d).replace(/^./, c => c.toUpperCase()) + ', ' + human(n.d) + '</div>' +
-      '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ', игра ' + n.start + '–' + n.end + ' · Сокольники</div>' +
-      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div>' + moreMeets(list, n) + '</div>';
+    const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня';
+    const meet = list.filter(m => m.d === n.d && m.time === n.time);
+    return '<div class="sec duels upcoming"><div class="up-title">Следующий матч<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
+      tickets(meet, list) + '<div class="up-court">' + kindLine(n) + ' · Корт ' + esc(n.kort) + ' · Разминка ' + addMin(n.start, -15) + '</div></div>';
   }
   /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
   function moreMeets(list, n) {
@@ -1199,8 +1198,8 @@ a{color:inherit}
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
     const guest = useKod() && !mine;
-    d.hidden = !(DEMO || p.primer || other || guest);
-    d.innerHTML = guest ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="login">Войти по коду</button>' : other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 1 марта 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
+    d.hidden = !(other || guest);
+    d.innerHTML = guest ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="login">Войти по коду</button>' : other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : '';
   }
   function go(id, push) {
     cur = id; tab = 'me'; viewMatches.w = '';
@@ -1261,7 +1260,6 @@ a{color:inherit}
     else if (t.dataset.act === 'other') { cur = null; pickVuz = ''; go(null, true); }
     else if (t.dataset.act === 'browse') { viewPick.browse = true; render(); }
     else if (t.dataset.act === 'login') { cur = null; pickVuz = ''; viewPick.browse = false; go(null, true); }
-    else if (t.dataset.act === 'demo-on' || t.dataset.act === 'demo-off') { DEMO = t.dataset.act === 'demo-on'; reload(); }
     else if (t.dataset.act === 'home') {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const s = document.createElement('div'); s.className = 'sheet';
@@ -1308,7 +1306,7 @@ a{color:inherit}
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
-    const id = qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const id = DEMO || qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
     claim();
     if (API && qs.get('kod')) {
@@ -1317,7 +1315,7 @@ a{color:inherit}
       qs.delete('kod'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
       loginKod(k);
     }
-    const J = await getJson('../data/igroki.json');
+    const J = await getJson(DEMO ? '../data/igroki-demo.json' : '../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
     if (id) {
       /* лист «Игроки» главнее файла, если DT его заведет (нужен столбец «Фамилия») */
