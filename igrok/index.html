@@ -561,7 +561,7 @@ a{color:inherit}
 .tkn .v .x{font:900 12px var(--disp);color:var(--red)}
 .tkn .m{margin-top:8px;font-size:12.5px;color:#8c877f}
 .tkn .cdn{margin-top:10px;display:inline-block;padding:4px 10px;border-radius:20px;background:#2a2a2a;font:700 12px var(--disp)}
-/* DT 16.12: рейтинг — сверху «Ваше место» карточкой, ниже топ-5 списком с фото */
+/* DT 16.12: рейтинг — сверху «Ваше место» карточкой, ниже все игроки списком с фото */
 .r4h{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(150deg,var(--red),#c44f00);color:#fff;margin-bottom:10px}
 .r4h b{grid-row:span 4;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;color:var(--red);font:900 26px/1 var(--disp)}
 .r4h span{font:700 11.5px var(--disp);text-transform:uppercase;letter-spacing:.06em;opacity:.85}.r4h strong{font:900 20px/1.1 var(--disp)}
@@ -1049,7 +1049,7 @@ a{color:inherit}
     const head = i >= 0 ? '<div class="r4h"><b>' + l[i].pl + '</b><span>Ваше место из ' + l.length + '</span><strong>' + l[i].ovr + ' рейтинг</strong><span class="gp"><i style="width:' + pr + '%"></i></span><em>' + (gap ? 'до ' + up.pl + '-го места ' + gap + ' ' + ball(gap) : l[i].pl === 1 ? 'вы лидер' : '') + '</em></div>' : '';
     return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>Эло, старт 1000</small></h2>' +
       '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-      (l.length ? head + '<div class="r3">' + l.slice(0, 5).map(it).join('') + (i >= 5 ? '<div class="gap">· · ·</div>' + it(l[i]) : '') + '</div>' : '<div class="empty">Рейтинг появится после первых матчей</div>') +
+      (l.length ? head + '<div class="r3">' + l.map(it).join('') + '</div>' /* DT 16.12: весь список (в лиге около 60 игроков), листается */ : '<div class="empty">Рейтинг появится после первых матчей</div>') +
       '<p class="legend">Рейтинг Эло: все начинают с 1000. Чем сильнее соперник и чем больше геймов взято, тем больше прибавка.</p></section>';
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
