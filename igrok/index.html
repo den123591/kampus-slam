@@ -655,9 +655,9 @@ a{color:inherit}
 .duel .mid small{font:500 max(9px,2.6cqw) var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#eee}
 .duel .vlg{display:flex;gap:.5cqw}
 .duel .school{width:20cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center}
-.duel .school span{font:500 max(9px,2.55cqw)/1.08 var(--disp);color:#d5d4d2;letter-spacing:-.02em;text-shadow:0 1px 3px #000;white-space:normal;text-wrap:balance;min-height:2.16em;display:grid;align-content:center}
+.duel .school span{font:400 max(8.5px,2.32cqw)/1.2 var(--disp);color:#ddd;letter-spacing:.005em;text-shadow:0 1px 3px #000}
 .duel .vlg img{width:15cqw;height:15cqw;object-fit:contain;filter:brightness(1.14) drop-shadow(0 0 .9cqw #ffffff26)}
-.duel .vlg img[src*="vuz-finu"]{object-fit:cover;object-position:left;filter:brightness(0) invert(1)}
+.duel .vlg img[src*="vuz-finu"]{object-fit:cover;object-position:left;filter:brightness(1.35) drop-shadow(0 0 .8cqw #ffffff1c)}
 .duel .sponsor{width:15.3cqw;height:auto}
 .duel .info{display:flex;justify-content:center;align-items:center;gap:2cqw;position:relative;padding-top:1.6cqw;font:400 max(10px,2.72cqw) var(--disp);color:#d8d8da}
 .duel .info span+span::before{content:"·";color:var(--red);margin-right:2cqw}
@@ -1079,7 +1079,7 @@ a{color:inherit}
     const ph = (p, v) => p && portraits[p.id] || '../img/duel/' + me.pol + (VUZY.indexOf(v) + 1) + '.webp';
     const lg = v => {
       const [name, logo, letter] = VUZ[v] || [];
-      const label = v === 'Вуз 6' ? name : SHORT[v] || vName(v);
+      const label = SHORT[v] || name || vName(v);
       const emblem = logo ? '<img src="' + esc(dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
       return '<span class="school">' + emblem + '<span>' + esc(label) + '</span></span>';
     };
