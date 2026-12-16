@@ -1111,7 +1111,7 @@ a{color:inherit}
     return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
-    const v = teamV || p.v, r = roster(v), q = findQ.trim().toLowerCase();
+    const v = teamV || p.v, r = roster(v).sort((a, b) => a.nomer - b.nomer), q = findQ.trim().toLowerCase();
     const tg = rows.filter(x => x.has && x.past && (x.a === v || x.b === v)).reduce((s, x) => s + (x.a === v ? x.ga : x.gb), 0);
     const sw = SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Карточки'], ['b', 'Список'], ['c', 'Сетка']].map(x => '<button type="button" data-pv="' + x[0] + '" aria-pressed="' + (PV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '';
     const chips = '<div class="chips">' + [p.v, ...VUZY.filter(k => k !== p.v)].map(k => '<button type="button" data-tv="' + k + '" aria-pressed="' + (k === v && !q) + '">' + mark(k, 'mk s') + '<span>' + esc(SHORT[k] || vName(k)) + '</span><i>' + roster(k).length + '</i></button>').join('') + '</div>';
