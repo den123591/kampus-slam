@@ -569,7 +569,7 @@ a{color:inherit}
 .r4h em{font:500 12px var(--disp);font-style:normal;opacity:.9}
 .r3{display:flex;flex-direction:column;gap:6px}
 .r3 .it{display:grid;grid-template-columns:28px 44px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:#fff;text-align:left;width:100%}
-.r3 .it .p{font:900 20px var(--disp);text-align:center;color:#8a8a8a}.r3 .it.top .p{color:var(--red)}
+.r3 .it .p{font:900 20px var(--disp);text-align:center;color:#8a8a8a}.r3 .it.tp .p{color:var(--red)}
 .r3 .it img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8}
 .r3 .it .nm{font:700 14.5px/1.2 var(--disp);min-width:0}.r3 .it .nm small{display:block;font:500 11px var(--disp);color:#8a8a8a}
 .r3 .it .pt{font:900 22px var(--disp)}.r3 .it.me{background:var(--red);border-color:var(--red)}.r3 .it.me .p,.r3 .it.me .nm small{color:#fff}
@@ -1044,7 +1044,7 @@ a{color:inherit}
     const up = i > 0 ? l.filter(r => r.ovr > l[i].ovr).pop() : null, gap = up ? up.ovr - l[i].ovr : 0;
     const me = i >= 0 ? '<div class="rme"><span>Ваше место</span><b>' + l[i].pl + '</b><span>из ' + l.length + '</span>' + (gap ? '<em>до ' + up.pl + '-го места ' + gap + ' ' + (gap % 10 === 1 && gap % 100 !== 11 ? 'балл' : gap % 10 >= 2 && gap % 10 <= 4 && (gap % 100 < 12 || gap % 100 > 14) ? 'балла' : 'баллов') + '</em>' : l[i].pl === 1 ? '<em>вы лидер</em>' : '') + '</div>' : '';
     const ball = g => g % 10 === 1 && g % 100 !== 11 ? 'балл' : g % 10 >= 2 && g % 10 <= 4 && (g % 100 < 12 || g % 100 > 14) ? 'балла' : 'баллов';
-    const it = r => '<button type="button" class="it' + (r.pl <= 3 ? ' top' : '') + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span><img src="' + esc(r.c.foto || PHOTO[r.c.pol]) + '" alt=""><span class="nm">' + nm(r) + '<small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small></span><span class="pt">' + r.ovr + '</span></button>';
+    const it = r => '<button type="button" class="it' + (r.pl <= 3 ? ' tp' : '') + (r.c.id === p.id ? ' me' : '') + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span><img src="' + esc(r.c.foto || PHOTO[r.c.pol]) + '" alt=""><span class="nm">' + nm(r) + '<small>' + esc(SHORT[r.c.v] || vName(r.c.v)) + '</small></span><span class="pt">' + r.ovr + '</span></button>';
     const pr = up ? Math.max(4, Math.round(100 - gap / Math.max(1, l[0].ovr - mn) * 100)) : 100;
     const head = i >= 0 ? '<div class="r4h"><b>' + l[i].pl + '</b><span>Ваше место из ' + l.length + '</span><strong>' + l[i].ovr + ' рейтинг</strong><span class="gp"><i style="width:' + pr + '%"></i></span><em>' + (gap ? 'до ' + up.pl + '-го места ' + gap + ' ' + ball(gap) : l[i].pl === 1 ? 'вы лидер' : '') + '</em></div>' : '';
     return '<section class="sec" id="rating"><h2>Рейтинг игроков<small>Эло, старт 1000</small></h2>' +
