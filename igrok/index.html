@@ -53,6 +53,7 @@ a{color:inherit}
 .top b span{font:900 24px/1 var(--disp);letter-spacing:.01em;color:var(--red)}
 .top b small{order:-1;white-space:nowrap}
 .top img{height:38px}
+@media(max-width:410px){.top .brand{display:none}.top .sp{min-width:0}.top .me-lbl{font-size:clamp(13px,4.2vw,16px)}}
 .me-btn{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
 .me-btn .av{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#efe7d8;box-shadow:0 0 0 3px #0b0b0b,0 0 0 5px var(--red),0 6px 18px #ff6a0040}
 .me-btn .av img{position:absolute;left:50%;top:4%;height:230%;width:auto;transform:translateX(-50%)}
@@ -365,7 +366,10 @@ a{color:inherit}
 .cd.me{box-shadow:0 0 0 3px var(--red)}
 /* DT 17.12: карточки игроков в стиле карточки лидера рейтинга — тёмный фон, контурный номер справа, фото по центру */
 .cards .cd{isolation:isolate;background:radial-gradient(circle at 70% 30%,#3a1a05,#0b0b0b 68%);border:1px solid #ff6a0055;color:#fff}
-.cards .cd .n{left:auto;right:2px;top:8px;z-index:-1;font-size:130px;line-height:1;color:transparent;-webkit-text-stroke:2px #ff6a00aa}
+.cards .cd{container-type:inline-size}
+.cards .cd .player-rating{position:absolute;right:6%;top:5%;z-index:1;display:flex;flex-direction:column;align-items:center;color:#fff;text-shadow:0 1px 4px #000}
+.cards .player-rating span{font:700 clamp(9px,5.6cqw,13px)/1.2 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:#ff8937}
+.cards .player-rating b{font:900 clamp(21px,14cqw,32px)/1.1 var(--disp);letter-spacing:-.04em}
 .cards .cd img{right:30%;top:8%;height:116%;filter:drop-shadow(2px 6px 10px #000a)}
 .cards .cd .sh{height:60%;background:linear-gradient(0deg,#0b0b0b 22%,transparent)}
 .cards .cd .t i{padding:0 0 0 7px;border-radius:0;background:none;border-left:2.5px solid var(--red);font-size:9.5px;letter-spacing:.14em}
@@ -385,8 +389,6 @@ a{color:inherit}
 .lr .pt{font:800 18px/1 var(--disp);text-align:right}
 .lr .pt small{display:block;font:500 10px var(--disp);color:var(--quiet);margin-top:2px}
 .lr.me{background:#2a1213}
-.join{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:13px;border-radius:10px;border:1.5px dashed #3a3a3a;color:var(--soft);font-weight:600;font-size:14px;text-decoration:none}
-.join b{color:var(--red);font-size:20px}
 
 
 
@@ -635,23 +637,39 @@ a{color:inherit}
 /* DT 17.12: логотип вуза на обложке — без круга, над фамилией */
 .hero.ctr .clx{position:absolute;z-index:4;left:5%;bottom:31%;height:10cqw;width:50cqw;display:flex;align-items:center;pointer-events:none}
 .hero.ctr .clx img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left center}
-/* DT 17.12: билет-противостояние */
-.vsb{position:relative;height:210px;margin:0 -4px 14px;overflow:hidden;isolation:isolate;clip-path:polygon(0 6%,100% 0,100% 94%,0 100%);
-  background:linear-gradient(90deg,var(--a) 0%,color-mix(in srgb,var(--a) 35%,#111) 26%,#141414 42%,#141414 58%,color-mix(in srgb,var(--b) 35%,#111) 74%,var(--b) 100%);color:#fff}
-.vsb .pa,.vsb .pb{position:absolute;bottom:-28%;height:128%;width:auto;z-index:0;filter:drop-shadow(0 6px 12px #000a)}
-.vsb .pa{left:-14%;transform:scaleX(-1)}.vsb .pb{right:-14%}
-.vsb::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#000a,transparent 40%)}
-.vsb .na,.vsb .nb{position:absolute;bottom:14px;z-index:2;font:900 13px var(--disp);letter-spacing:.06em;text-transform:uppercase}
-.vsb .na{left:14px}.vsb .nb{right:14px}
-.vsb .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:54%;display:flex;flex-direction:column;align-items:center;text-align:center}
-.vsb .mid small{font:700 9.5px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#cfcac2;white-space:nowrap}
-.vsb .vlg{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 8px}
-.vsb .vlg img{width:56px;height:56px;object-fit:contain}
-.vsb .vlg b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid #fff;font:900 22px var(--disp)}
-.vsb .wl{display:block;height:15px;width:auto;margin:0 0 8px}
-.vsb .mid>b{font:800 12px var(--disp);white-space:nowrap}
-.vsb .mid i{margin-top:5px;font:600 10.5px var(--disp);font-style:normal;color:#bdb8b0;white-space:nowrap}
-.vsb .mid i.sc{padding:3px 9px;border-radius:5px;background:var(--red);color:#fff;font-weight:800;font-size:12px}
+/* Силуэты выходят над верхним кантом. Боковые срезы продолжаются до плеч. */
+.sec.duels{container-type:inline-size;padding:4px 12px 20px;margin-top:10px;background:radial-gradient(ellipse at center,#303033,#19191b 85%)}
+.flow .duels.upcoming{margin:16px 0;padding:14px 12px;background:#19191b}
+.upcoming .up-title{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.upcoming .up-title span{color:var(--red);font:600 13px var(--disp);text-transform:none;letter-spacing:0}
+.upcoming .up-court{text-align:center;color:#ddd;font-size:12px;margin-top:5px}
+.duel{padding-top:5.6cqw}
+.duel .banner{position:relative;isolation:isolate;aspect-ratio:2.83;color:white;filter:drop-shadow(0 1cqw .9cqw #0008)}
+.duel .banner::before,.duel .banner::after{position:absolute;inset:0;clip-path:polygon(3.7% 0,100% 0,96.3% 100%,0 100%)}
+.duel .banner::before{content:"";background:linear-gradient(90deg,var(--a) 9%,#101012 36%,#101012 64%,var(--b) 91%);border-block:.72cqw solid #060607}
+.duel .banner::after{content:"";background:url(../img/duel/grain.svg);opacity:.14;pointer-events:none}
+.duel .portraits{position:absolute;inset:-13% 0 .72cqw;clip-path:polygon(4.4% 0,100.7% 0,96.4% 100%,0 100%)}
+.duel .portraits img{position:absolute;height:100%;width:34%;object-fit:cover;object-position:center top;bottom:0;filter:drop-shadow(0 0 1cqw #0006)}
+.duel .pa{left:-3.1%}.duel .pb{right:-3.3%;transform:scaleX(-1)}
+.duel .mid{position:absolute;inset:.6cqw 31%;z-index:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;white-space:nowrap}
+.duel .mid small{font:500 max(9px,2.6cqw) var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#eee}
+.duel .vlg{display:flex;gap:.5cqw}
+.duel .school{width:20cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center}
+.duel .school span{font:400 max(8px,2.14cqw)/1.1 var(--disp);color:#ddd;letter-spacing:-.01em;text-shadow:0 1px 3px #000;white-space:normal;text-wrap:balance;width:100%;min-height:2.2em;display:grid;align-content:center}
+.duel .vlg img{width:15cqw;height:15cqw;object-fit:contain;filter:brightness(1.14) drop-shadow(0 0 .9cqw #ffffff26)}
+.duel .vlg img[src*="vuz-finu"]{object-fit:cover;object-position:left;filter:brightness(1.35) drop-shadow(0 0 .8cqw #ffffff1c)}
+.duel .sponsor{width:15.3cqw;height:auto}
+.duel .info{display:flex;justify-content:center;align-items:center;gap:2cqw;position:relative;padding-top:1.6cqw;font:400 max(10px,2.72cqw) var(--disp);color:#d8d8da}
+.duel .info span+span::before{content:"·";color:var(--red);margin-right:2cqw}
+.duel .info b{font-weight:600;color:white}
+
+.bio{background:#151515;color:white;padding:16px 16px 10px;overflow-wrap:anywhere}
+.bio header,.bio dl>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bio header{font:900 19px var(--disp);text-transform:uppercase;border-left:4px solid var(--red);padding-left:9px;margin-bottom:14px}
+.bio header small{font:800 11px var(--disp);color:#ff8128}
+.bio dl>div{border-top:1px solid #393939;padding:10px 0}
+.bio dt{font:400 13px var(--disp);color:#c8c3bd;flex:none}
+.bio dd{font:600 15px var(--disp);text-align:right}
 </style>
 </head>
 <body>
@@ -680,10 +698,10 @@ a{color:inherit}
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* как на сайте и в таблице встреч (DT 05.12) */
-  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.svg', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
   const VUZY = Object.keys(VUZ);
   /* DT 17.12: на тёмном фоне — версия логотипа для тёмного фона, где она есть */
-  const dk = f => /(finu|reu|mgimo)\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
+  const dk = f => /(finu|mgimo)\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
   const SHORT = { 'Вуз 1': 'Бауманка', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский', 'Вуз 4': 'РЭУ', 'Вуз 5': 'ВШЭ', 'Вуз 6': 'Финансовый' };
   const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const MON3 = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -708,11 +726,11 @@ a{color:inherit}
   const dow = d => DOW[new Date(d + 'T12:00:00Z').getUTCDay()];
 
   const qs = new URLSearchParams(location.search);
-  let DEMO = qs.has('primer');
+  const DEMO = qs.has('primer');
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
   const nowMsk = () => DEMO ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
-  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'league', cur = null; /* DT 16.12: первым открывается «Лига», профиль — 4-я вкладка и кнопка в шапке */
+  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = DEMO && qs.get('tab') === 'matches' ? 'matches' : 'league', cur = null; /* DT 16.12: первым открывается «Лига», профиль — 4-я вкладка и кнопка в шапке */
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
   const mark = (v, cls = 'mk') => { const z = VUZ[v] || [], own = names[v] && !/^вуз\s*\d/i.test(names[v]); return '<span class="' + cls + '">' + (!own && z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
 
@@ -760,6 +778,7 @@ a{color:inherit}
   /* игроки — из сезонной заявки вуза (Яндекс Форма → лист «Игроки»): Вуз, №, ФИО, Пол, Курс, Ракетка, Фото.
      Профиль получает каждый игрок из заявки, ссылка ?id=<номер вуза>-<№ в заявке> */
   function setPlayers(list) {
+    ovrCache = null;
     players = (list || []).map(r => {
       const v = vuzKey(pick(r, 'vuz', 'вуз')), pol = /^ж|^f/i.test(String(pick(r, 'pol', 'пол'))) ? 'f' : 'm';
       const rk = num(pick(r, 'raketka', 'ракетка'));
@@ -828,7 +847,7 @@ a{color:inherit}
 
   /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
   function rating(pol) {
-    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; }).filter(r => r.c.rk || r.n)
+    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; }).filter(r => DEMO || r.c.rk || r.n)
       .sort((a, b) => b.ovr - a.ovr || b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
     l.forEach((r, i) => r.pl = i && r.ovr === l[i - 1].ovr ? l[i - 1].pl : i + 1);
     return l;
@@ -853,6 +872,7 @@ a{color:inherit}
     const M = new Map(), out = {};
     players.forEach(c => {
       out[c.id] = { ovr: ELO0, n: 0 };
+      if (DEMO) return; // Учебные результаты не меняют стартовый рейтинг.
       myMatches(c).forEach(m => {
         if (!m.res) return;
         const k = m.d + '|' + m.time + '|' + m.a + '|' + m.b + '|' + m.match;
@@ -891,16 +911,10 @@ a{color:inherit}
     const n = list.find(m => !m.past);
     if (!n) return list.length ? '<div class="next"><div class="k">Сезон</div><div class="t">Все матчи сыграны</div><div class="m">Финал — 12 июня 2027</div></div>' : '';
     const days = Math.round((Date.parse(n.d + 'T00:00:00Z') - Date.parse(nowMsk().slice(0, 10) + 'T00:00:00Z')) / 864e5);
-    const cd = days > 1 ? days + '<small>' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') + '</small>' : days === 1 ? 'Завтра' : n.live ? '●<small>идет</small>' : 'Сегодня';
-    /* DT 16.12: тёмный билет вместо бежевой карточки */
-    const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня', me = byId(cur);
-    if (me) return '<div class="tkn"><div class="d"><b>' + +n.d.slice(8) + '</b><small>' + MON3[+n.d.slice(5, 7) - 1] + ' · ' + dow(n.d) + '</small><em>' + n.start + '</em></div><div class="b"><div class="k">Следующий матч · ' + tourL(n.t) + '</div>' +
-      '<div class="v">' + mark(me.v, 'mk s') + '<span class="x">VS</span>' + mark(n.opp, 'mk s') + '<span>' + esc(vName(n.opp)) + '</span></div>' +
-      '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ' · Сокольники</div><span class="cdn">' + (days > 1 ? 'через ' + dl : dl) + '</span></div></div>';
-    return '<div class="next"><div class="k">Следующий матч · ' + tourL(n.t) + '</div><div class="cd">' + cd + '</div>' +
-      '<div class="t">' + dow(n.d).replace(/^./, c => c.toUpperCase()) + ', ' + human(n.d) + '</div>' +
-      '<div class="m">' + kindLine(n) + '<br>Корт ' + esc(n.kort) + ' · разминка ' + addMin(n.start, -15) + ', игра ' + n.start + '–' + n.end + ' · Сокольники</div>' +
-      '<div class="vs">' + mark(n.opp) + 'против: ' + esc(vName(n.opp)) + '</div>' + moreMeets(list, n) + '</div>';
+    const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня';
+    const meet = list.filter(m => m.d === n.d && m.time === n.time);
+    return '<div class="sec duels upcoming"><div class="up-title">Следующий матч<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
+      tickets(meet, list) + '<div class="up-court">Корт ' + esc(n.kort) + ' · Разминка ' + addMin(n.start, -15) + '</div></div>';
   }
   /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
   function moreMeets(list, n) {
@@ -915,10 +929,9 @@ a{color:inherit}
   /* «Об игроке» — красная карточка (DT 07.12 выбрал «Красный») */
   function aboutBlock(p, rk) {
     const g = [['Курс', p.kurs], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Ракетка', rk ? RK[rk - 1] : 'в заявке'], ['Разряд', p.razr]].filter(x => x[1]);
-    return '<section class="sec"><h2>Об игроке</h2><div class="rd"><span class="st"></span><span class="w" aria-hidden="true">2027</span>' + /* DT 16.12: на фоне сезон, а не номер в заявке */
-      '<div class="rd-h">' + mark(p.v, 'mk s') + '<span>Игрок № ' + p.nomer + ' · ' + (p.pol === 'm' ? 'парни' : 'девушки') + '</span></div>' +
-      '<div class="rd-g">' + g.map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' +
-      '<div class="rd-f"><div><small>Вуз</small><b>' + esc(vName(p.v)) + '</b></div>' + (p.fak ? '<div><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div></div></section>';
+    const uni = [['Вуз', vName(p.v)], ['Факультет', p.fak]].filter(x => x[1]);
+    return '<section class="bio"><header>Об игроке<small>№ ' + p.nomer + '　/　' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></header>' +
+      '<dl>' + [...g, ...uni].map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></section>';
   }
   function viewMe(p) {
     const nm = pName(p), list = myMatches(p), s = stats(list);
@@ -950,9 +963,7 @@ a{color:inherit}
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
         rankStrip(p) + '</section>' + chart(list)) +
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
-      aboutBlock(p, rk) +
-      
-      '</div><p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
+      aboutBlock(p, rk) + '</div>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
@@ -1050,24 +1061,41 @@ a{color:inherit}
     }).join('');
   }
   /* вариант c: билеты — один билет на встречу (DT 07.12): дата и время встречи, соперник, очки игрока */
-  /* DT 17.12: билет встречи — противостояние: фото игроков лицом друг к другу, цвета вузов по краям, логотипы в центре */
-  const VCOL = { 'Вуз 1': '#1f5bb5', 'Вуз 2': '#c4261d', 'Вуз 3': '#13867a', 'Вуз 4': '#6b3fb0', 'Вуз 5': '#d4a017', 'Вуз 6': '#0aa1c9' };
-  function tickets(show) {
+  // Боковые портреты по ID игрока, прозрачный фон, взгляд вправо.
+  const portraits = {};
+  // Пары идут по календарю игрока, независимо от фильтра и результатов.
+  const posterColors = [
+    ['#efaf78', '#7663cb'], ['#739feb', '#f2bbb3'],
+    ['#50c4c0', '#ff806b'], ['#c2a1f6', '#ffd481'],
+    ['#ff9a74', '#588cf2'], ['#89d9ba', '#ce78ae'],
+    ['#ed6d89', '#87c8eb'], ['#fcce86', '#339da3'],
+    ['#8294f4', '#f99a82'], ['#a0d8db', '#a27bd6'],
+    ['#f2a1be', '#518bc6'], ['#b7d985', '#ed8967']
+  ];
+  function tickets(show, season) {
+    const dates = [...new Set(season.map(m => m.d + m.time))].sort();
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
-    const me = p0(), ph = c => (c = c || me, c.foto || (c.pol === 'm' ? '../img/igrok-m-profile.webp' : PHOTO.f));
-    const lg = v => { const z = VUZ[v] || []; return z[1] ? '<img src="' + esc(dk(z[1])) + '" alt="' + esc(z[0]) + '">' : '<b>' + esc(z[2] || '?') + '</b>'; };
+    const me = p0();
+    const ph = (p, v) => p && portraits[p.id] || '../img/duel/' + me.pol + (VUZY.indexOf(v) + 1) + '.webp';
+    const lg = v => {
+      const [name, logo, letter] = VUZ[v] || [];
+      const label = (name || vName(v)).replace('Н. Э.', 'Н. Э.').replace('Г. В.', 'Г. В.');
+      const emblem = logo ? '<img src="' + esc(dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
+      return '<span class="school">' + emblem + '<span>' + esc(label) + '</span></span>';
+    };
     return [...g.values()].map(ms => {
-      const m = ms[0], any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
-      const first = ms.map(x => x.start).sort()[0];
-      const ro = roster(m.opp), op = ro.find(c => c.pol === me.pol) || ro[0];
-      const on = SHORT[m.opp] && !(names[m.opp] && !/^вуз\s*\d/i.test(names[m.opp])) ? SHORT[m.opp].replace('Вуз 5', 'Вуз ?') : vName(m.opp);
-      return '<div class="vsb" style="--a:' + (VCOL[me.v] || '#444') + ';--b:' + (VCOL[m.opp] || '#444') + '">' +
-        '<img class="pa" src="' + esc(ph(me)) + '" alt=""><img class="pb" src="' + esc(ph(op)) + '" alt="">' +
-        '<span class="na">' + esc(SHORT[me.v] || vName(me.v)) + '</span><span class="nb">' + esc(on) + '</span>' +
-        '<div class="mid"><small>' + tourL(m.t) + ' · Сокольники</small><div class="vlg">' + lg(me.v) + lg(m.opp) + '</div>' +
-        '<img class="wl" src="../img/winline-logo.png" alt="WINLINE">' +
-        '<b>' + +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1] + ' · ' + dow(m.d) + ' · ' + m.time + '</b>' +
-        (any ? '<i class="sc">' + (done ? '' : '● идет · ') + tot + ' ' + och(tot) + '</i>' : '<i>Сбор ' + m.time + ' · первый матч ' + first + '</i>') + '</div></div>';
+      const m = ms.find(x => x.sl.kind === 'Одиночка') || ms[0];
+      const any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
+      const L = lineup(m, m.opp), rk = m.sl[me.pol][0];
+      const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
+      const [a, b] = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
+      const date = +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1];
+      return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
+        '<span class="portraits"><img class="pa" src="' + esc(ph(me, me.v)) + '" alt=""><img class="pb" src="' + esc(ph(op, m.opp)) + '" alt=""></span>' +
+        '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + lg(me.v) + lg(m.opp) + '</span>' +
+        '<img class="sponsor" src="../img/winline-logo.png" alt="Winline"></div></div>' +
+        '<div class="info"><span>Сокольники</span><span>Старт в <b>' + m.time + '</b></span>' +
+        (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' : '') + '</div></article>';
     }).join('');
   }
   const p0 = () => byId(cur);
@@ -1078,39 +1106,39 @@ a{color:inherit}
     const near = [...new Set(list.filter(m => !m.past).map(m => m.d + m.time))].slice(0, 3), up = list.filter(m => !m.past && near.includes(m.d + m.time));
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
     const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
-    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show) : meetBlocks(show);
+    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, list) : meetBlocks(show);
     return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
       '<div class="seg"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
-      '<section class="sec">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
+      '<section class="sec duels">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
   }
   /* «Игроки»: все игроки лиги — вузы кнопками сверху и поиск по фамилии (DT 07.12) */
   let teamV = '', findQ = '';
   /* «Игроки» — 3 вида (DT 07.12 выбирает): a бежевые карточки, b список, c темная сетка */
   const PV = 'a'; /* DT 07.12: только карточки */
   const ptsOf = c => stats(myMatches(c)).gw;
-  function plList(list, p) {
+  function plList(list, p, ratings) {
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
       const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
       return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="player-rating"><span>Рейтинг</span><b>' + ratings[c.id].ovr + '</b></span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
-    const v = teamV || p.v, r = roster(v), q = findQ.trim().toLowerCase();
+    const v = teamV || p.v, ratings = ovrAll(), q = findQ.trim().toLowerCase();
+    const byElo = (a, b) => ratings[b.id].ovr - ratings[a.id].ovr || a.nomer - b.nomer;
+    const r = roster(v).sort(byElo);
     const tg = rows.filter(x => x.has && x.past && (x.a === v || x.b === v)).reduce((s, x) => s + (x.a === v ? x.ga : x.gb), 0);
     const sw = SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Карточки'], ['b', 'Список'], ['c', 'Сетка']].map(x => '<button type="button" data-pv="' + x[0] + '" aria-pressed="' + (PV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '';
     const chips = '<div class="chips">' + [p.v, ...VUZY.filter(k => k !== p.v)].map(k => '<button type="button" data-tv="' + k + '" aria-pressed="' + (k === v && !q) + '">' + mark(k, 'mk s') + '<span>' + esc(SHORT[k] || vName(k)) + '</span><i>' + roster(k).length + '</i></button>').join('') + '</div>';
     const search = '<div class="find"><input id="find" type="search" placeholder="Найти игрока по фамилии" value="' + esc(findQ) + '" autocomplete="off"></div>';
     if (q) {
       const hits = players.filter(c => (c.last + ' ' + c.first).toLowerCase().includes(q));
-      return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits, p) : '<div class="empty">Никого не нашли</div>') + '</section>';
+      return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits.sort(byElo), p, ratings) : '<div class="empty">Никого не нашли</div>') + '</section>';
     }
     return sw + search + chips +
-      '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
-      '<section class="sec">' + (r.length ? plList(r, p) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') +
-      (v === p.v ? '<a class="join" href="' + FORM + '" target="_blank" rel="noopener"><b>+</b>Стать игроком команды</a>' : '') + '</section>' +
-      '<p class="note">Профиль есть у каждого игрока из заявок всех вузов. Нажмите на игрока, чтобы открыть.</p>';
+      '<div class="th">' + mark(v) + '<div class="t"><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
+      '<section class="sec">' + (r.length ? plList(r, p, ratings) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') + '</section>';
   }
   function viewLeague(p) {
     const st = {}; VUZY.forEach(v => st[v] = { v, g: 0, n: new Set() });
@@ -1186,8 +1214,8 @@ a{color:inherit}
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
     const guest = useKod() && !mine;
-    d.hidden = !(DEMO || p.primer || other || guest);
-    d.innerHTML = guest ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="login">Войти по коду</button>' : other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : DEMO ? 'Пример: счет придуман, «сегодня» — 1 марта 2027.<button type="button" data-act="demo-off">Выключить</button>' : 'Игрок-пример. Посмотрите, как будет в середине сезона.<button type="button" data-act="demo-on">Показать</button>';
+    d.hidden = !(other || guest);
+    d.innerHTML = guest ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="login">Войти по коду</button>' : other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : '';
   }
   function go(id, push) {
     cur = id; tab = 'me'; viewMatches.w = '';
@@ -1248,7 +1276,6 @@ a{color:inherit}
     else if (t.dataset.act === 'other') { cur = null; pickVuz = ''; go(null, true); }
     else if (t.dataset.act === 'browse') { viewPick.browse = true; render(); }
     else if (t.dataset.act === 'login') { cur = null; pickVuz = ''; viewPick.browse = false; go(null, true); }
-    else if (t.dataset.act === 'demo-on' || t.dataset.act === 'demo-off') { DEMO = t.dataset.act === 'demo-on'; reload(); }
     else if (t.dataset.act === 'home') {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const s = document.createElement('div'); s.className = 'sheet';
@@ -1295,7 +1322,7 @@ a{color:inherit}
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
-    const id = qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    const id = DEMO || qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
     claim();
     if (API && qs.get('kod')) {
@@ -1304,7 +1331,7 @@ a{color:inherit}
       qs.delete('kod'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
       loginKod(k);
     }
-    const J = await getJson('../data/igroki.json');
+    const J = await getJson(DEMO ? '../data/igroki-demo.json' : '../data/igroki.json');
     setPlayers(J && J.igroki); ready = true; render();
     if (id) {
       /* лист «Игроки» главнее файла, если DT его заведет (нужен столбец «Фамилия») */
