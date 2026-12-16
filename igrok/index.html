@@ -339,7 +339,7 @@ a{color:inherit}
 
 .rd{position:relative;overflow:hidden;padding:16px 16px 14px;border-radius:14px;background:linear-gradient(150deg,#ee3a40 0,#ff6a00 45%,#a8161c 100%);color:#fff;box-shadow:0 18px 30px -18px rgba(255,106,0,.6)}
 .rd .st{position:absolute;right:-40%;top:42%;width:120%;height:34px;background:rgba(0,0,0,.12);transform:rotate(-14deg)}
-.rd .w{position:absolute;right:-6px;bottom:-22px;font:900 120px/1 var(--disp);color:rgba(255,255,255,.13);letter-spacing:-.06em;pointer-events:none}
+.rd .w{position:absolute;right:-6px;bottom:-14px;font:900 92px/1 var(--disp);color:rgba(255,255,255,.13);letter-spacing:-.06em;pointer-events:none}
 .rd-h{position:relative;display:flex;align-items:center;gap:9px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.28);font:700 11.5px var(--disp);letter-spacing:.1em;text-transform:uppercase}
 .rd-g{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
 .rd small{display:block;font:600 10.5px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#ffd9da}
@@ -797,7 +797,7 @@ a{color:inherit}
   /* «Об игроке» — красная карточка (DT 07.12 выбрал «Красный») */
   function aboutBlock(p, rk) {
     const g = [['Курс', p.kurs], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Ракетка', rk ? RK[rk - 1] : 'в заявке'], ['Разряд', p.razr]].filter(x => x[1]);
-    return '<section class="sec"><h2>Об игроке</h2><div class="rd"><span class="st"></span><span class="w" aria-hidden="true">СТЛ</span>' + /* DT 16.12: на фоне «СТЛ», а не номер в заявке */
+    return '<section class="sec"><h2>Об игроке</h2><div class="rd"><span class="st"></span><span class="w" aria-hidden="true">2027</span>' + /* DT 16.12: на фоне сезон, а не номер в заявке */
       '<div class="rd-h">' + mark(p.v, 'mk s') + '<span>Игрок № ' + p.nomer + ' · ' + (p.pol === 'm' ? 'парни' : 'девушки') + '</span></div>' +
       '<div class="rd-g">' + g.map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' +
       '<div class="rd-f"><div><small>Вуз</small><b>' + esc(vName(p.v)) + '</b></div>' + (p.fak ? '<div><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div></div></section>';
