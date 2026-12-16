@@ -246,6 +246,12 @@ a{color:inherit}
 .tb tr.me td{background:#2a1213}
 .tb tr.po .p{color:var(--red)}
 .tb .u{display:flex;align-items:center;gap:8px}
+/* DT 16.12: оранжевая шапка таблицы, свой вуз залит оранжевым, цифры в нём белые */
+.tb thead th{background:var(--red);color:#fff}
+.tb tbody tr:nth-child(even) td{background:#ffffff08}
+.tb tr.me td,.tb tbody tr.me:nth-child(even) td{background:var(--red);color:#fff;border-top-color:transparent}
+.tb tr.me .p,.tb tr.me b{color:#fff}
+.tb tr.me .mk{box-shadow:0 0 0 2px #fff}
 .legend{margin-top:8px;font-size:12px;color:var(--quiet)}
 
 /* выбор игрока */
