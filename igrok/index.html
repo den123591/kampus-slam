@@ -370,6 +370,11 @@ a{color:inherit}
 .cards .cd img{right:30%;top:8%;height:116%;filter:drop-shadow(2px 6px 10px #000a)}
 .cards .cd .sh{height:60%;background:linear-gradient(0deg,#0b0b0b 22%,transparent)}
 .cards .cd .t i{padding:0 0 0 7px;border-radius:0;background:none;border-left:2.5px solid var(--red);font-size:9.5px;letter-spacing:.14em}
+.cards .cd .metrics{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap;text-shadow:0 1px 4px #000}
+@media(max-width:370px){.cards .cd .metrics{flex-direction:column;align-items:flex-start}}
+.cards .cd .elo{font:800 16px/1 var(--disp);color:#fff;font-variant-numeric:tabular-nums}
+.cards .cd .elo span{font:700 10px var(--disp);letter-spacing:.03em;color:#ff8833}
+@media(max-width:395px){.cards .cd .t i{letter-spacing:.02em;font-size:9px;padding-left:4px}.cards .cd .elo{font-size:14px}.cards .cd .elo span{font-size:9px}}
 .cards .cd .t b{font-size:20px;letter-spacing:-.01em}
 .cards .cd .t small{color:#bdb8b0}
 .cards .cd.me{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
@@ -766,6 +771,7 @@ a{color:inherit}
   /* игроки — из сезонной заявки вуза (Яндекс Форма → лист «Игроки»): Вуз, №, ФИО, Пол, Курс, Ракетка, Фото.
      Профиль получает каждый игрок из заявки, ссылка ?id=<номер вуза>-<№ в заявке> */
   function setPlayers(list) {
+    ovrCache = null;
     players = (list || []).map(r => {
       const v = vuzKey(pick(r, 'vuz', 'вуз')), pol = /^ж|^f/i.test(String(pick(r, 'pol', 'пол'))) ? 'f' : 'm';
       const rk = num(pick(r, 'raketka', 'ракетка'));
@@ -1102,27 +1108,29 @@ a{color:inherit}
   /* «Игроки» — 3 вида (DT 07.12 выбирает): a бежевые карточки, b список, c темная сетка */
   const PV = 'a'; /* DT 07.12: только карточки */
   const ptsOf = c => stats(myMatches(c)).gw;
-  function plList(list, p) {
+  function plList(list, p, ratings) {
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
       const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
       return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="n">' + c.nomer + '</span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><span class="metrics"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><span class="elo"><span>ELO</span> ' + ratings[c.id].ovr + '</span></span><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
-    const v = teamV || p.v, r = roster(v).sort((a, b) => a.nomer - b.nomer), q = findQ.trim().toLowerCase();
+    const v = teamV || p.v, ratings = ovrAll(), q = findQ.trim().toLowerCase();
+    const byElo = (a, b) => ratings[b.id].ovr - ratings[a.id].ovr || a.nomer - b.nomer;
+    const r = roster(v).sort(byElo);
     const tg = rows.filter(x => x.has && x.past && (x.a === v || x.b === v)).reduce((s, x) => s + (x.a === v ? x.ga : x.gb), 0);
     const sw = SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Карточки'], ['b', 'Список'], ['c', 'Сетка']].map(x => '<button type="button" data-pv="' + x[0] + '" aria-pressed="' + (PV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '';
     const chips = '<div class="chips">' + [p.v, ...VUZY.filter(k => k !== p.v)].map(k => '<button type="button" data-tv="' + k + '" aria-pressed="' + (k === v && !q) + '">' + mark(k, 'mk s') + '<span>' + esc(SHORT[k] || vName(k)) + '</span><i>' + roster(k).length + '</i></button>').join('') + '</div>';
     const search = '<div class="find"><input id="find" type="search" placeholder="Найти игрока по фамилии" value="' + esc(findQ) + '" autocomplete="off"></div>';
     if (q) {
       const hits = players.filter(c => (c.last + ' ' + c.first).toLowerCase().includes(q));
-      return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits, p) : '<div class="empty">Никого не нашли</div>') + '</section>';
+      return sw + search + chips + '<section class="sec"><h2>Найдено<small>' + hits.length + '</small></h2>' + (hits.length ? plList(hits.sort(byElo), p, ratings) : '<div class="empty">Никого не нашли</div>') + '</section>';
     }
     return sw + search + chips +
       '<div class="th">' + mark(v) + '<div class="t"><small>' + (v === p.v ? 'Ваша команда' : 'Команда') + ' · ' + r.length + ' из 15 игроков</small><b>' + esc(vName(v)) + '</b></div><div class="tot">' + tg + '<small>' + och(tg) + '</small></div></div>' +
-      '<section class="sec">' + (r.length ? plList(r, p) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') + '</section>';
+      '<section class="sec">' + (r.length ? plList(r, p, ratings) : '<div class="empty">Вуз еще не подал заявку на сезон</div>') + '</section>';
   }
   function viewLeague(p) {
     const st = {}; VUZY.forEach(v => st[v] = { v, g: 0, n: new Set() });
