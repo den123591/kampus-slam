@@ -641,7 +641,7 @@ a{color:inherit}
 .duel{padding-top:5.6cqw}
 .duel .banner{position:relative;isolation:isolate;aspect-ratio:3.22;color:white;filter:drop-shadow(0 1cqw .9cqw #0008)}
 .duel .banner::before,.duel .banner::after,.duel .teams{position:absolute;inset:0;clip-path:polygon(3.7% 0,100% 0,96.3% 100%,0 100%)}
-.duel .banner::before{content:"";background:linear-gradient(90deg,var(--a) 5%,#101012 32%,#101012 68%,var(--b) 95%);border-block:.72cqw solid #060607}
+.duel .banner::before{content:"";background:linear-gradient(90deg,var(--a) 9%,#101012 36%,#101012 64%,var(--b) 91%);border-block:.72cqw solid #060607}
 .duel .banner::after{content:"";background:url(../img/duel/grain.svg);opacity:.14;pointer-events:none}
 .duel .portraits{position:absolute;inset:-16% 0 .72cqw;clip-path:polygon(4.4% 0,100.7% 0,96.4% 100%,0 100%)}
 .duel .portraits img{position:absolute;height:100%;width:34%;object-fit:cover;object-position:center top;bottom:0;filter:drop-shadow(0 0 1cqw #0006)}
@@ -1056,8 +1056,17 @@ a{color:inherit}
   /* вариант c: билеты — один билет на встречу (DT 07.12): дата и время встречи, соперник, очки игрока */
   // Боковые портреты по ID игрока, прозрачный фон, взгляд вправо.
   const portraits = {};
-  const VCOL = ['#3775ce','#50b6e1','#eb762a','#ac364c','#3752ef','#f3efe7'];
-  function tickets(show) {
+  // Пары идут по календарю игрока, независимо от фильтра и результатов.
+  const posterColors = [
+    ['#efaf78', '#7663cb'], ['#739feb', '#f2bbb3'],
+    ['#50c4c0', '#ff806b'], ['#c2a1f6', '#ffd481'],
+    ['#ff9a74', '#588cf2'], ['#89d9ba', '#ce78ae'],
+    ['#ed6d89', '#87c8eb'], ['#fcce86', '#339da3'],
+    ['#8294f4', '#f99a82'], ['#a0d8db', '#a27bd6'],
+    ['#f2a1be', '#518bc6'], ['#b7d985', '#ed8967']
+  ];
+  function tickets(show, season) {
+    const dates = [...new Set(season.map(m => m.d + m.time))].sort();
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
     const me = p0();
     const ph = (p, v) => p && portraits[p.id] || '../img/duel/' + me.pol + (VUZY.indexOf(v) + 1) + '.webp';
@@ -1068,9 +1077,7 @@ a{color:inherit}
       const first = ms.map(x => x.start).sort()[0];
       const L = lineup(m, m.opp), rk = m.sl[me.pol][0];
       const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
-      const a = VCOL[VUZY.indexOf(me.v)] || '#eee';
-      const other = VCOL[VUZY.indexOf(m.opp)] || '#ff6426';
-      const b = a === other ? '#ff6426' : other;
+      const [a, b] = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
       const date = +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1];
       return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
         '<span class="portraits"><img class="pa" src="' + esc(ph(me, me.v)) + '" alt=""><img class="pb" src="' + esc(ph(op, m.opp)) + '" alt=""></span>' +
@@ -1090,7 +1097,7 @@ a{color:inherit}
     const near = [...new Set(list.filter(m => !m.past).map(m => m.d + m.time))].slice(0, 3), up = list.filter(m => !m.past && near.includes(m.d + m.time));
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
     const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
-    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show) : meetBlocks(show);
+    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, list) : meetBlocks(show);
     return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
       '<div class="seg"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
       '<section class="sec duels">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
