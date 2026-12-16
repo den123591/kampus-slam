@@ -39,7 +39,7 @@
 {"vuz": "Вуз 5", "nomer": 6, "fio": "Романова Ксения", "pol": "ж", "raketka": 3, "primer": true},
 {"vuz": "Вуз 5", "nomer": 7, "fio": "Быков Кирилл", "pol": "м", "raketka": "", "primer": true},
 {"vuz": "Вуз 5", "nomer": 8, "fio": "Захарова Юлия", "pol": "ж", "raketka": "", "primer": true},
-{"vuz": "Вуз 6", "№": 1, "fio": "Иванов Иван", "pol": "м", "kurs": "3-й курс", "razryad": "", "raketka": 1, "fakultet": "Финансовый факультет", "rost": 190, "ruka": "Правая", "primer": true},
+{"vuz": "Вуз 6", "№": 1, "fio": "Иванов Иван", "pol": "м", "kurs": "3-й курс", "razryad": "", "raketka": 1, "fakultet": "Высшая школа управления", "rost": 190, "ruka": "Правая", "primer": true},
 {"vuz": "Вуз 6", "№": 2, "fio": "Смирнова Анна", "pol": "ж", "kurs": "2-й курс", "razryad": "", "raketka": 1, "primer": true},
 {"vuz": "Вуз 6", "nomer": 3, "fio": "Назаров Игорь", "pol": "м", "raketka": 2, "primer": true},
 {"vuz": "Вуз 6", "nomer": 4, "fio": "Гордеева Арина", "pol": "ж", "raketka": 2, "primer": true},
