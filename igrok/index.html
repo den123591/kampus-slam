@@ -1088,8 +1088,7 @@ a{color:inherit}
       const rest = l.slice(3, 10).map(r => '<button type="button" class="ln' + mine(r) + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + img(r.c) + '<span class="n">' + nm(r) + '<small>' + vz(r) + '</small></span><b>' + r.ovr + '</b></button>').join('');
       body = lead + (two ? '<div class="rb6t">' + two + '</div>' : '') + (rest ? '<div class="rb2">' + rest + '</div>' : '');
     }
-    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>Топ-10 · Эло</small></h2>' + seg + body +
-      '<p class="legend">Рейтинг Эло: все начинают с 1000. Чем сильнее соперник и чем больше геймов взято, тем больше прибавка.</p></section>';
+    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>Топ-10 · Эло</small></h2>' + seg + body + '</section>'; /* DT 17.12: пояснение про Эло под рейтингом убрано */
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   /* DT 10.12: «мой» профиль — только по личному коду (выдает ответственный вуза), как PIN у судей.
