@@ -661,6 +661,14 @@ a{color:inherit}
 .duel .info{display:flex;justify-content:center;align-items:center;gap:2cqw;position:relative;padding-top:1.6cqw;font:400 max(10px,2.72cqw) var(--disp);color:#d8d8da}
 .duel .info span+span::before{content:"·";color:var(--red);margin-right:2cqw}
 .duel .info b{font-weight:600;color:white}
+
+.bio{background:#151515;color:white;padding:16px 16px 10px;overflow-wrap:anywhere}
+.bio header,.bio dl>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bio header{font:900 19px var(--disp);text-transform:uppercase;border-left:4px solid var(--red);padding-left:9px;margin-bottom:14px}
+.bio header small{font:800 11px var(--disp);color:#ff8128}
+.bio dl>div{border-top:1px solid #393939;padding:10px 0}
+.bio dt{font:400 13px var(--disp);color:#c8c3bd;flex:none}
+.bio dd{font:600 15px var(--disp);text-align:right}
 </style>
 </head>
 <body>
@@ -920,10 +928,9 @@ a{color:inherit}
   /* «Об игроке» — красная карточка (DT 07.12 выбрал «Красный») */
   function aboutBlock(p, rk) {
     const g = [['Курс', p.kurs], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Ракетка', rk ? RK[rk - 1] : 'в заявке'], ['Разряд', p.razr]].filter(x => x[1]);
-    return '<section class="sec"><h2>Об игроке</h2><div class="rd"><span class="st"></span><span class="w" aria-hidden="true">2027</span>' + /* DT 16.12: на фоне сезон, а не номер в заявке */
-      '<div class="rd-h">' + mark(p.v, 'mk s') + '<span>Игрок № ' + p.nomer + ' · ' + (p.pol === 'm' ? 'парни' : 'девушки') + '</span></div>' +
-      '<div class="rd-g">' + g.map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' +
-      '<div class="rd-f"><div><small>Вуз</small><b>' + esc(vName(p.v)) + '</b></div>' + (p.fak ? '<div><small>Факультет</small><b>' + esc(p.fak) + '</b></div>' : '') + '</div></div></section>';
+    const uni = [['Вуз', vName(p.v)], ['Факультет', p.fak]].filter(x => x[1]);
+    return '<section class="bio"><header>Об игроке<small>№ ' + p.nomer + '　/　' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></header>' +
+      '<dl>' + [...g, ...uni].map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></section>';
   }
   function viewMe(p) {
     const nm = pName(p), list = myMatches(p), s = stats(list);
@@ -955,9 +962,7 @@ a{color:inherit}
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
         rankStrip(p) + '</section>' + chart(list)) +
       '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
-      aboutBlock(p, rk) +
-      
-      '</div><p class="note">Профиль создан по сезонной заявке вуза. Статистика считается сама: судья вносит геймы в пульт, в игровой день приложение обновляется каждые 30 секунд.</p>';
+      aboutBlock(p, rk) + '</div>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
