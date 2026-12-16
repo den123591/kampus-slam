@@ -798,7 +798,7 @@ a{color:inherit}
   const SC = qs.get('sc') || 'mix'; /* DT 07.12: красный верх + бежевый график */
   const SV = qs.get('sv') || 'a';
   const SL = qs.get('sl') || '1'; /* где «СТЛ» (DT 08.12 выбирает): 1 логотип в углу, 2 буквы за головой, 3 в круге */
-  const TH = qs.get('th') || '1'; if (TH !== '1') document.querySelector('.app').classList.add('tx', 'th-' + TH);
+  const TH = qs.get('th') || '2'; /* DT 16.12: цвета варианта 2 — чёрный верх, оранжевая статистика, тёмные блоки */ if (TH !== '1') document.querySelector('.app').classList.add('tx', 'th-' + TH);
   const OV = qs.get('ov') || '15'; /* вид рейтинга в углу: DT 15.12 выбрал 15 (число + оранжевая черта); прочие ?ov=1…20 */
   const LAY = qs.get('lay') || 'c'; /* DT 15.12: игрок по центру, инфо по краям; прежний — ?lay=l */
   const HV = qs.get('hv') || 'e'; /* DT 15.12: красное «СТЛ» (Rubik курсив) за игроком на бежевом; прежний вариант — ?hv=c */ /* фон за фото (DT 08.12): логотип вуза в белом круге; a контур, b бледная цифра, d «СТЛ» */ /* DT 07.12 выбрал A */
