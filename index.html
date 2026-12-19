@@ -984,7 +984,10 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 
   /* лента матчей (DT 16.12, как у NBA): тур-разделитель + карточка на каждую встречу */
   let tvUrl = '', boardInit = false;
-  const BD_LOGO = id => (TBL_VUZ[id] || [])[1];
+  const BD_LOGO = id => {
+    const logo = TBL_VUZ[id]?.[1];
+    return logo === 'img/vuz-reu.svg' ? 'img/vuz-reu.webp' : logo;
+  };
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--red)"/><path d="M10 8l6 4-6 4z" fill="#000"/></svg>';
   function paintBoard() {
     games = days.flatMap(([d, t, g]) => g.filter(x => !/Резерв/.test(x[1])).map(x => ({ d, t, time: x[0], m: x[1], sc: x[2], live: x[3], f: t === 'Финал' })));
