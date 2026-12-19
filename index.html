@@ -658,6 +658,44 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 @media(max-width:380px){.fb-links{gap:2px 10px}.fb-links a{font-size:15px}}
 </style>
 <style>
+/* Масштаб правой колонки команды */
+.team-info{--team-icon:clamp(40px,4vw,92px);min-width:0}
+.team-info label,.team-identity small{font-size:clamp(12px,.85vw,19px)}
+.team-logos button{min-height:calc(var(--team-icon) + clamp(16px,1.3vw,32px));padding:0}
+.team-logos button span.img{width:var(--team-icon);height:var(--team-icon);border-radius:20%}
+.team-logos button span.img img{width:86%;height:86%}
+.team-identity{gap:clamp(12px,1.2vw,28px);margin-top:clamp(22px,1.8vw,42px)}
+.team-identity .mark{flex-basis:clamp(64px,7vw,162px)}
+.team-identity h3{font-size:clamp(21px,2.1vw,52px);overflow-wrap:anywhere}
+.team-info details>summary{font-size:clamp(14px,1.05vw,24px);min-height:clamp(44px,3.2vw,72px);gap:.8em}
+.team-info details>summary::after{width:.65em;height:.65em}
+.team-info .player{grid-template-columns:clamp(52px,4vw,96px) 1fr}
+.team-info .player h4{font-size:clamp(14px,1vw,22px)}
+.team-info .player p{font-size:clamp(13px,.9vw,20px)}
+@media(max-width:760px){
+  .team-info{--team-icon:clamp(36px,11vw,60px)}
+  .team-identity h3{font-size:clamp(18px,4.6vw,28px)}
+}
+@media(min-width:761px) and (max-width:980px){
+  .hero-in{grid-template-columns:1fr}
+  .count{justify-self:start}
+}
+.count{padding:clamp(16px,1.4vw,32px) clamp(18px,1.6vw,38px);column-gap:clamp(16px,1.4vw,32px)}
+.cd-in{gap:6px}
+.count small{font-size:clamp(12px,.85vw,19px)}
+.count b{font-size:clamp(44px,3.6vw,84px)}
+.count span{font-size:clamp(14px,.95vw,21px)}
+.cd-in img{width:clamp(92px,7vw,162px);height:auto}
+.tv .btn{font-size:clamp(12px,.85vw,18px);min-height:clamp(38px,2.6vw,56px)}
+@media(max-width:480px){
+  .count{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 12px}
+  .tv{padding-left:12px}
+  .tv small{font-size:10px;letter-spacing:.06em}
+  .cd-in img{width:min(42%,88px)}
+  .count b{font-size:38px}
+  .count small{letter-spacing:.06em}
+  .count span{font-size:13px}
+}
 /* WINLINE — соорганизатор */
 .gd{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;background:#000;color:#f2f0ec;padding:clamp(18px,2.4vw,28px) clamp(18px,2.6vw,32px);margin:0 0 18px}
 .gd b{display:block;font:900 clamp(24px,3.4vw,46px)/.95 Rubik,Arial;text-transform:uppercase}
@@ -769,7 +807,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
         </div>
       </div>
       <div class="count">
-        <div class="cd-in"><small>До первого тура</small><div style="display:flex;align-items:center;gap:14px"><b id="cd">—</b><img src="img/winline-logo.png" alt="WINLINE" style="width:92px;height:auto"></div><span id="cd-t">30 января · Сокольники</span></div>
+        <div class="cd-in"><small>До первого тура</small><div style="display:flex;align-items:center;gap:14px"><b id="cd">—</b><img src="img/winline-logo.png" alt="WINLINE"></div><span id="cd-t">30 января · Сокольники</span></div>
         <div class="tv" id="tv"><small id="tv-kick">Трансляция</small><a class="btn red off" id="tv-go" href="#" target="_blank" rel="noopener" aria-disabled="true">Скоро</a></div>
       </div>
     </div>
