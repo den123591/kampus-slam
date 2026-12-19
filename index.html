@@ -156,6 +156,72 @@ body.menu-lock{overflow:hidden}
 .sec.white.lt{background:var(--card)}
 .dk{--bg:#111;--card:#1a1a1a;--ink:#f2f0ec;--soft:#bdb8b0;--quiet:#8c877f;--line:#2c2c2c;--slot:#222;color-scheme:dark;color:var(--ink)}
 .sched.dk{background:#0b0b0b;border-color:#0b0b0b}
+#standings .tbl-wrap{--ink:#fff;--line:#353535;--soft:#eee;background:#161616;border-radius:12px}
+#standings tr.po{background:#1e1e1e}
+#standings tr.po td.pos{box-shadow:none;color:#ff7b21}
+#standings tbody tr:hover{background:#2c2c2c}
+#standings .mk.lg{border-radius:50%;height:30px}
+#standings .tbl-note{flex-wrap:wrap}
+#standings .tbl-note a{color:#151515;font-weight:700;text-decoration:underline;text-underline-offset:4px;margin-left:auto}
+#rating{background:#0b0b0b;color:#fff;--accent:#ff6a00;scroll-margin-top:80px}
+.lb-head,.lb-sort,.lb-filter{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lb-head{flex-wrap:wrap;margin-bottom:26px}
+.lb-head h2{font:800 clamp(28px,4vw,60px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.03em}
+.lb-filter{padding:4px;gap:3px;background:#1c1c1c;border-radius:11px;flex:0 1 400px}
+.lb-filter button,#lb-more{font:600 14px Rubik,Arial,sans-serif;cursor:pointer;border:none;color:#eee}
+.lb-filter button{flex:1;background:none;min-height:40px;border-radius:7px}
+.lb-filter button[aria-pressed=true]{color:#111;background:#fff}
+.lb-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:start;gap:clamp(20px,3vw,54px)}
+.lb-cover{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;border-radius:18px;border:1px solid #6f370e;background:radial-gradient(ellipse at 86% 30%,#492006,transparent 65%),#0c0c0d;aspect-ratio:1.55}
+.lb-cover:before{content:attr(data-place);position:absolute;right:-.02em;top:.06em;font:900 57cqw/1 Rubik,Arial;color:transparent;-webkit-text-stroke:2px #a84a0b;z-index:-3}
+.lb-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#090909e8);z-index:-1}
+.lb-face{position:absolute;height:138%;width:61%;right:3%;top:5%;object-fit:contain;object-position:top;z-index:-2}
+.lb-copy{position:absolute;inset:6%;display:flex;flex-direction:column;align-items:start}
+.lb-copy small{font:700 clamp(10px,2.4cqw,17px)/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.lb-copy small:first-child{padding-left:10px;border-left:4px solid var(--accent)}
+.lb-copy strong{font:900 17cqw/1 var(--disp);letter-spacing:-.055em;color:var(--accent);margin:5% 0 1%}
+.lb-copy h3{margin-top:auto;font:800 6cqw/1.1 var(--disp);letter-spacing:-.02em;overflow-wrap:anywhere;max-width:100%}
+.lb-copy p{margin-top:5px;font:500 clamp(12px,3cqw,20px)/1.2 var(--disp);color:#ddd}
+.lb-crest{position:absolute;right:5%;top:8%;width:17%;aspect-ratio:1;padding:1.8%;object-fit:contain;background:white;border-radius:50%}
+.lb-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;background:#181818;border-radius:12px;padding:14px 0}
+.lb-stats div{text-align:center;font-size:clamp(11px,1vw,15px);color:#bbb}
+.lb-stats div+div{border-left:1px solid #393939}
+.lb-stats b{display:block;color:white;font:700 clamp(20px,2vw,32px)/1.25 var(--disp)}
+.lb-panel{min-width:0}
+.lb-sort{flex-wrap:wrap;margin-bottom:14px}
+.lb-sort span{font-size:13px;color:#bbb}
+.lb-cols,.lb-row{display:grid;grid-template-columns:6% minmax(0,1fr) 13% 12% max(17%,56px);align-items:center;text-align:center;padding:0 2%}
+.lb-cols{font:500 clamp(11px,1vw,15px)/1.3 var(--disp);color:#bbb;margin-bottom:8px}
+.lb-cols span:nth-child(2),.lb-person{text-align:left;padding-left:8px}
+#lb-list{border-radius:12px;overflow:hidden}
+.lb-row{width:100%;min-height:66px;background:#191919;color:white;font:600 clamp(14px,1.12vw,20px) var(--disp);border:0;border-bottom:1px solid #333;cursor:pointer;font-variant-numeric:tabular-nums}
+.lb-row:hover{background:#262626}
+.lb-row[aria-pressed=true]{background:#302014;box-shadow:inset 4px 0 var(--accent)}
+.lb-row:focus-visible{outline-offset:-3px}
+.lb-row>b,.lb-row>strong{color:#ff812a}
+.lb-person{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.lb-person img{width:36px;height:36px;padding:3px;background:white;border-radius:50%;object-fit:contain}
+.lb-person small{display:block;color:#bfbfbf;font-size:.8em;font-weight:400;margin-top:3px}
+#lb-more{width:100%;background:#222;padding:14px;border-radius:8px;margin-top:10px}
+#lb-status,.lb-help p{margin:16px 0 0;color:#bdbdbd;font:400 15px/1.5 Rubik,Arial;max-width:78ch}
+.lb-help{margin-top:6px}
+.lb-help summary{font-size:13px}
+@media(max-width:940px){
+  .lb-layout{grid-template-columns:1fr}
+  .lb-head{margin-bottom:16px}
+  .lb-filter{flex-basis:100%}
+  .lb-cover{aspect-ratio:1.65}
+  .lb-row{min-height:62px}
+}
+@media(max-width:550px){
+  .lb-cover{aspect-ratio:1.35}
+  .lb-person{gap:6px}
+  .lb-person img{width:25px;height:25px}
+  .lb-sort span{font-size:12px}
+  .lb-row{font-size:13px}
+  .lb-filter button{font-size:13px}
+  .lb-help summary{font-size:12px;letter-spacing:.03em}
+}
 .sched-sec{background:#0b0b0b}
 .sched-sec .sched.dk{border:0}
 .dk .row.next{background:#161616}
@@ -792,14 +858,14 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
   <div class="head-in">
     <a class="logo" href="#top"><img src="img/logo-stl.webp" alt="" width="240" height="171"><span>Студенческая теннисная лига<small>Вузы Москвы · сезон 2027</small></span></a>
     <nav class="nav" aria-label="Разделы">
-      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><span class="nav-dd"><a href="#standings">Турниры <i>▾</i></a><div class="dd"><a class="on" href="#standings">Командное первенство вузов Москвы<small>Сезон 2027</small></a></div></span><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+      <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><span class="nav-dd"><a href="#standings">Турниры <i>▾</i></a><div class="dd"><a class="on" href="#standings">Командное первенство вузов Москвы<small>Сезон 2027</small></a><a href="#rating">Рейтинг игроков</a></div></span><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
     </nav>
     <a class="head-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
     <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mmenu"><span><i></i><i></i><i></i></span></button>
   </div>
 </header>
 <nav class="mmenu" id="mmenu" aria-label="Меню">
-  <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a class="mm-trn" href="#standings">Турнир: Командное первенство вузов Москвы</a><a href="#standings">Таблица</a><a href="#schedule">Расписание</a>
+  <a href="#goal">Лига</a><a href="#ambassadors">Амбассадоры</a><a href="#media">Медиа</a><a href="#teams">Команды</a><a class="mm-trn" href="#standings">Турнир: Командное первенство вузов Москвы</a><a href="#standings">Таблица</a><a href="#rating">Рейтинг игроков</a><a href="#schedule">Расписание</a>
   <a class="mm-cta" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener">Оставить заявку</a>
   <div class="mm-soc"><a href="https://t.me/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.3 1.1 11.8c-1.1-.3-1.1-1.1.2-1.6L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>Telegram</a><a href="https://instagram.com/studenttennisleague" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>Instagram</a></div>
 </nav>
@@ -919,9 +985,36 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
           <thead><tr><th>#</th><th>Вуз</th><th>Игры</th><th>Очки</th></tr></thead>
           <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk">Ф</span>Финансовый университет</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk">2</span>Вуз 2</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk">3</span>Вуз 3</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk">4</span>Вуз 4</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk">5</span>Вуз 5</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk">6</span>Вуз 6</span></td><td>0</td><td class="g">0</td></tr></tbody>
         </table></div>
-        <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко.</p>
+        <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко. <a href="#rating">Рейтинг игроков ↓</a></p>
       </div>
     </div>
+  </section>
+
+  <section class="sec dk wrap" id="rating" aria-labelledby="rating-title">
+    <div class="lb-head">
+      <h2 id="rating-title">Рейтинг игроков</h2>
+      <div class="lb-filter" role="group" aria-label="Категория игроков">
+        <button type="button" data-sex="" aria-pressed="true">Все</button>
+        <button type="button" data-sex="m" aria-pressed="false">Парни</button>
+        <button type="button" data-sex="f" aria-pressed="false">Девушки</button>
+      </div>
+    </div>
+    <div class="lb-layout">
+      <div id="lb-card" aria-live="polite"></div>
+      <div class="lb-panel">
+        <div class="lb-sort"><strong id="lb-count">Загружаем рейтинг…</strong>
+          <span>Матчи и очки за сезон</span>
+        </div>
+        <div class="lb-cols" aria-hidden="true"><span>№</span><span>Игрок / вуз</span><span>Матчи</span><span>Очки</span><span>Рейтинг</span></div>
+        <div id="lb-list" role="group" aria-label="Выбрать игрока"></div>
+        <button type="button" id="lb-more" hidden>Все игроки</button>
+      </div>
+    </div>
+    <p id="lb-status" role="status"></p>
+    <details class="lb-help"><summary>Как считаются очки и рейтинг</summary>
+      <p>Очки — выигранные геймы в завершённых матчах. В паре и миксте каждый получает все выигранные геймы пары в личный зачёт. Вклад в командный счёт делится поровну.</p>
+      <p>Рейтинг начинается с 1000. Изменение зависит от победы, ничьей или поражения и силы соперника. Для пары берётся средний рейтинг. Технические поражения в личную статистику не входят. При равном рейтинге игроки делят место.</p>
+    </details>
   </section>
 
   <section class="sec dk sched-sec" aria-label="Расписание">
@@ -1162,8 +1255,142 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     if ((m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
     return null;
   };
-  const normTime = v => { const m = String(v ?? '').match(/(\d{1,2})[:.](\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : String(v ?? '').trim(); };
+  const normTime = v => { v = String(v ?? '').trim(); let m = v.match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)/); if (m) return m[1].padStart(2, '0') + ':' + m[2].padStart(2, '0'); m = v.match(/(\d{1,2})[:.](\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : v; };
   const nowMsk = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+  // Публичный рейтинг. Правила совпадают с igrok/index.html.
+  function seasonRanking(roster, matches, lineups, now) {
+    function slots(name) {
+      let m;
+      if ((m = name.match(/одиночка.*парни.*?(\d)/i))) return { kind: 'Одиночка', m: [+m[1]], f: [] };
+      if ((m = name.match(/одиночка.*девушки.*?(\d)/i))) return { kind: 'Одиночка', m: [], f: [+m[1]] };
+      if ((m = name.match(/мужская пара.*парни (\d) и (\d)/i))) return { kind: 'Мужская пара', m: [+m[1], +m[2]], f: [] };
+      if ((m = name.match(/женская пара.*девушки (\d) и (\d)/i))) return { kind: 'Женская пара', m: [], f: [+m[1], +m[2]] };
+      if ((m = name.match(/микст.*парень (\d) и девушка (\d)/i))) return { kind: 'Микст', m: [+m[1]], f: [+m[2]] };
+      return null;
+    }
+    const timeOf = r => normTime(pick(r, 'время', 'встреча'));
+    const sex = r => /^ж|^f/i.test(pick(r, 'пол', 'pol')) ? 'f' : 'm';
+    const players = new Map(), defaults = new Map(), assignments = new Map();
+    for (const r of roster) {
+      const team = vuz(pick(r,'вуз','vuz')), no = num(pick(r,'№','номер','nomer'));
+      const fio = String(pick(r,'фио','fio')).trim().split(/\s+/);
+      const last = String(pick(r,'фамил','familiya') || fio[0]).trim();
+      const first = String(pick(r,'имя','imya') || fio[1] || '').trim();
+      if (!team || !no || !last) continue;
+      const id = team + ':' + no, gender = sex(r), rk = num(pick(r,'ракетка','raketka'));
+      const player = {id, team, gender, name:last + (first ? ' ' + first[0] + '.' : ''), rk,
+        photo:String(pick(r,'фото','foto')).trim(), sample:!!pick(r,'пример','primer'),
+        score:1000, points:0, played:0, wins:0, contribution:0};
+      players.set(id,player);
+      if (rk && rk <= 3) defaults.set(team + gender + rk,player);
+    }
+    const real = [...players.values()].some(p => !p.sample);
+    for (const r of lineups) {
+      const date = normDate(pick(r,'дата')), team = vuz(pick(r,'вуз')), rk = num(pick(r,'ракетка'));
+      if (!date || !team || !rk) continue;
+      const key = date + timeOf(r) + team;
+      if (!assignments.has(key)) assignments.set(key, new Map());
+      const no = num(pick(r,'№','номер'));
+      assignments.get(key).set(sex(r) + rk, no ? players.get(team + ':' + no) : null);
+    }
+    const games = [];
+    for (const r of matches) {
+      const date = normDate(pick(r,'дата')), time = timeOf(r), sl = slots(String(pick(r,'матч')));
+      const ga = num(pick(r,'геймы а')), gb = num(pick(r,'геймы б'));
+      if (!date || !sl || ga == null || gb == null || !/^\d\d:\d\d$/.test(time)) continue;
+      const start = Date.parse(date + 'T' + time + ':00Z') + ((num(pick(r,'блок')) || 1) - 1) * 4200000;
+      if (!(Date.parse(now + ':00Z') > start + 4200000)) continue;
+      const keys = [...sl.m.map(n=>'m'+n), ...sl.f.map(n=>'f'+n)];
+      function side(team) {
+        const lineup = assignments.get(date + time + team);
+        return keys.map(k=>lineup ? lineup.get(k) : defaults.get(team+k));
+      }
+      const a = side(vuz(pick(r,'вуз а'))), b = side(vuz(pick(r,'вуз б')));
+      if (a.includes(null) || b.includes(null)) continue;
+      games.push({start, court:num(pick(r,'корт')) || 0, a,b,ga,gb});
+    }
+    const average = group => group.length ? group.reduce((n,p)=>n+p.score,0)/group.length : 1000;
+    const valid = p => p && !p.sample;
+    for (const g of games.sort((a,b)=>a.start-b.start || a.court-b.court)) {
+      const a = g.a.filter(valid), b = g.b.filter(valid);
+      const expected = 1/(1+10**((average(b)-average(a))/400));
+      const actual = g.ga === g.gb ? .5 : g.ga > g.gb ? 1 : 0;
+      const delta = g.ga+g.gb ? 60*(actual-expected) : 0;
+      for (const [group,won,lost,change] of [[a,g.ga,g.gb,delta],[b,g.gb,g.ga,-delta]]) {
+        for (const p of group) {
+          p.score += change;
+          p.points += won;
+          p.contribution += won/g.a.length;
+          p.played++;
+          if (won > lost) p.wins++;
+        }
+      }
+    }
+    const result = [...players.values()].filter(p=>real ? !p.sample && (p.played || (p.rk && p.rk<=3)) : p.sample);
+    result.forEach(p=>p.score=Math.round(p.score));
+    return result.sort((a,b)=>b.score-a.score || b.points-a.points || a.name.localeCompare(b.name,'ru'));
+  }
+  const ratingBox = $('#rating');
+  let ranking = [], gender = '', selected = '', expanded = false;
+  function showRanking() {
+    const group = ranking.filter(p=>!gender || p.gender === gender);
+    const visible = expanded ? group : group.slice(0,10);
+    const played = group.some(p=>p.played);
+    const focus = ratingBox.querySelector('.lb-row:focus')?.dataset.player;
+    const active = visible.find(p=>p.id === selected) || visible[0];
+    const logo = p => BD_LOGO(p.team);
+    const badge = (p,cls) => logo(p) ? '<img class="'+cls+'" src="'+esc(logo(p))+'" alt="">' : '';
+    $('#lb-count').textContent = group.length > 10 && !expanded ? 'Топ-10 из ' + group.length : 'Игроков: ' + group.length;
+    $('#lb-more').hidden = group.length <= 10;
+    $('#lb-more').textContent = expanded ? 'Показать топ-10' : 'Все игроки ('+group.length+')';
+    $('#lb-status').textContent = !active ? 'В этой категории пока нет игроков.' :
+      active.sample ? 'Пример рейтинга. В списке демонстрационные профили. После первых матчей здесь появятся результаты участников.' :
+      !played ? 'До первых результатов у всех игроков стартовый рейтинг 1000.' : '';
+    let place = 0;
+    $('#lb-list').innerHTML = visible.map((p,i)=>{
+      if (!i || p.score !== visible[i-1].score) place=i+1;
+      return '<button type="button" class="lb-row" data-player="'+p.id+'" aria-pressed="'+(p===active)+'" aria-label="'+
+        esc(p.name+', '+(SCH_VUZ[p.team]||p.team)+', матчей '+p.played+', очков '+p.points+', рейтинг '+p.score)+'">'+
+        '<b>'+(played ? place : '–')+'</b><span class="lb-person">'+badge(p,'lb-logo')+'<span>'+esc(p.name)+'<small>'+nm(p.team)+'</small></span></span>'+
+        '<span>'+p.played+'</span><span>'+p.points+'</span><strong>'+p.score+'</strong></button>';
+    }).join('');
+    if (focus) ratingBox.querySelector('[data-player="'+focus+'"]')?.focus({preventScroll:true});
+    const card = $('#lb-card');
+    card.hidden = !active;
+    if (!active) { card.innerHTML=''; return; }
+    const p = active, rank = group.findIndex(x=>x.score===p.score)+1;
+    const title = p.sample ? 'Пример игрока' : !played ? 'До старта сезона' : rank===1 ? 'Лидер сезона' : rank+' место';
+    const portrait = p.sample ? (p.gender==='f' ? 'img/igrok-zh.webp' : 'img/igrok-m-profile.webp') :
+      (/^(?:https:\/\/|\/?img\/|\.\.\/img\/)/i.test(p.photo) ? p.photo : '');
+    card.innerHTML='<div class="lb-cover" data-place="'+(played ? rank : '')+'">'+
+      (portrait ? '<img class="lb-face" src="'+esc(portrait)+'" alt="" referrerpolicy="no-referrer">' : '')+badge(p,'lb-crest')+
+      '<div class="lb-copy"><small>'+title+' · 2027</small><strong>'+p.score+'</strong><small>Рейтинг в лиге</small>'+
+      '<h3>'+esc(p.name)+'</h3><p>'+nm(p.team)+'</p></div></div>'+
+      '<div class="lb-stats">'+[['Матчи',p.played],['Победы',p.wins],['Очки',p.points],['Вклад',p.contribution.toLocaleString('ru-RU')]]
+        .map(([label,value])=>'<div><b>'+value+'</b>'+label+'</div>').join('')+'</div>';
+    card.querySelector('.lb-face')?.addEventListener('error',e=>e.target.remove(),{once:true});
+  }
+  ratingBox.addEventListener('click', e=>{
+    const btn=e.target.closest('button');
+    if (!btn) return;
+    if (btn.hasAttribute('data-sex')) {
+      gender=btn.dataset.sex; selected=''; expanded=false;
+      ratingBox.querySelectorAll('[data-sex]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
+    } else if (btn.id==='lb-more') {
+      expanded=!expanded;
+      if (!expanded) selected='';
+    } else if (btn.dataset.player) selected=btn.dataset.player;
+    else return;
+    showRanking();
+    if (btn.dataset.player && matchMedia('(max-width:940px)').matches) {
+      ratingBox.scrollIntoView({block:'start',behavior:motion()?'smooth':'instant'});
+    }
+  });
+  let entries=[], fixtures=[], lineups=[];
+  function refreshRanking(){
+    ranking=seasonRanking(entries,fixtures,lineups,nowMsk());
+    showRanking();
+  }
   let liveTick = false;
 
   function applyLiga(vuzy, matchi) {
@@ -1207,6 +1434,8 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
       });
     });
     renderTable(Object.values(st).sort((p, q) => q.pts - p.pts || q.w - p.w || q.diff - p.diff || tblName(p.v).localeCompare(tblName(q.v), 'ru')));
+    fixtures=matchi;
+    refreshRanking();
     const first = days.find(x => !/Финал/.test(x[1]));
     if (first) {
       const n2 = dayDiff(first[0]), when = +first[0].slice(8) + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][+first[0].slice(5, 7) - 1];
@@ -1251,9 +1480,28 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     const cfg = await getJson('data/istochniki.json') || {};
     try { setupTv(cfg); } catch (e) {}
     const id = String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
+    getJson('data/igroki.json').then(backup=>{
+      if (!entries.length && Array.isArray(backup?.igroki)) {
+        entries=backup.igroki;
+        refreshRanking();
+      }
+    });
+    async function loadPlayers(){
+      const [list, teams] = await Promise.all([
+        sheet(id,cfg.list_igroki || 'Игроки').catch(()=>null),
+        sheet(id,'Составы').catch(()=>null)
+      ]);
+      if (list?.some(r=>Object.keys(r).some(k=>/^(фамил|фио)/.test(k)))) entries=list;
+      if (teams) lineups=teams.filter(r=>'ракетка' in r && 'пол' in r);
+      refreshRanking();
+    }
     const cached = async () => { const L = await getJson('data/liga.json'); if (L) applyLiga(L.vuzy, L.matchi); };
     if (!id) return cached();
-    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => applyLiga(v, m));
+    const load = () => {
+      // Обновление личной статистики не задерживает расписание и общий зачёт.
+      loadPlayers().catch(()=>{ $('#lb-status').textContent='Не удалось обновить рейтинг.'; });
+      return Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => applyLiga(v, m));
+    };
     try { await load(); } catch (e) { await cached(); }
     const loop = () => setTimeout(async () => { if (!document.hidden) { try { await load(); } catch (e) {} } loop(); }, liveTick ? 30e3 : 300e3);
     loop();
