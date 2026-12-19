@@ -100,12 +100,8 @@ body.menu-lock{overflow:hidden}
 /* лента матчей (DT 16.12, как у NBA): карточки встреч, стрелки, разделители туров */
 .board{background:#000;border-bottom:1px solid var(--line)}
 .board-in{position:relative;display:flex;align-items:stretch;gap:8px;padding:10px 0}
-.board-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;min-width:0;flex:1 1 auto;overscroll-behavior-x:contain}
+.board-rail{display:flex;gap:8px;overflow-x:auto;overflow-anchor:none;scrollbar-width:none;min-width:0;flex:1 1 auto;overscroll-behavior-x:contain}
 .board-rail::-webkit-scrollbar{display:none}
-.bd-arr{flex:0 0 auto;align-self:center;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--red);background:#111;color:var(--red);cursor:pointer;transition:background-color .2s,border-color .2s,opacity .2s}
-.bd-arr:hover{background:var(--red);border-color:var(--red);color:#fff}
-.bd-arr[disabled]{opacity:.25;pointer-events:none}
-.bd-arr svg{width:18px;height:18px}
 .bd-day{flex:0 0 auto;scroll-snap-align:start;display:grid;align-content:center;justify-items:center;gap:2px;width:64px;padding:0 4px;border-radius:6px;background:#141414;border:1px solid var(--line);text-align:center;font:600 calc(12px * var(--ds))/1.15 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
 .bd-day b{color:var(--ink);font-size:calc(15px * var(--ds))}
 .bd-day i{font-style:normal;color:var(--red)}
@@ -126,7 +122,7 @@ body.menu-lock{overflow:hidden}
 .gc-bot svg{width:16px;height:16px;flex:none}
 .gc-bot.on{color:var(--red)}
 .gc.final{border-color:rgba(255,106,0,.45)}
-@media(max-width:760px){.bd-arr{display:none}.gc{width:232px}.board-in{padding:8px 0}}
+@media(max-width:760px){.gc{width:232px}.board-in{padding:8px 0}}
 
 /* hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--navy);color:#fff;min-height:clamp(520px,78svh,820px);display:flex;align-items:flex-end}
@@ -737,9 +733,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
 
 <div class="board wrap" aria-label="Матчи сезона">
   <div class="board-in">
-    <button type="button" class="bd-arr" id="bd-prev" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="board-rail" id="board"></div>
-    <button type="button" class="bd-arr" id="bd-next" aria-label="Вперед"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="board-rail" id="board" tabindex="0" role="region" aria-label="Расписание встреч"></div>
   </div>
 </div>
 
@@ -961,18 +955,69 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
         return '<a class="gc' + (fin ? ' final' : '') + '" href="' + href + '"><div class="gc-top">' + esc(time) + (live ? '<span class="live">Live</span>' : '<em>' + (fin ? 'Кубок' : 'Встреча ' + (k + 1)) + '</em>') + '</div>' + body + bot + '</a>';
       }).join('');
     }).join('');
-    if (keep !== null) rail.scrollLeft = keep;
-    else { boardInit = true; const nx = rail.querySelector('.bd-day.next'); if (nx) rail.scrollLeft = nx.offsetLeft - rail.offsetLeft; }
-    boardArrows();
+    boardInit = true;
+    setupBoard(rail, keep);
   }
-  function boardArrows() {
-    const r = $('#board'); if (!r) return;
-    $('#bd-prev').disabled = r.scrollLeft < 4;
-    $('#bd-next').disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4;
+
+  let stopBoard;
+  function setupBoard(rail, keep) {
+    stopBoard?.();
+    const first = rail.firstElementChild;
+    if (!first) return;
+    const controller = new AbortController();
+    const opts = { signal: controller.signal, passive: true };
+    const original = Array.from(rail.children);
+    const start = rail.querySelector('.bd-day.next') || first;
+    const offset = el => el.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    let pos = keep ?? offset(start);
+    let width = 0, frame, last, resume = 0, hover = false, held = false;
+    function measure() {
+      while (rail.children.length > original.length) rail.lastElementChild.remove();
+      width = 0;
+      if (rail.scrollWidth > rail.clientWidth) {
+        for (const card of original) {
+          const copy = card.cloneNode(true);
+          copy.setAttribute('aria-hidden', 'true');
+          if (copy.matches('a')) copy.tabIndex = -1;
+          rail.append(copy);
+        }
+        width = offset(rail.children[original.length]);
+        pos %= width;
+      } else pos = 0;
+      rail.scrollLeft = pos;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    observer.observe(original[1] || first);
+    measure();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const pause = () => { resume = performance.now() + 2500; };
+    rail.addEventListener('pointerenter', e => { hover = e.pointerType === 'mouse'; }, opts);
+    rail.addEventListener('pointerleave', () => { hover = false; }, opts);
+    rail.addEventListener('pointerdown', () => { held = true; }, opts);
+    function release() { if (held) { held = false; pause(); } }
+    window.addEventListener('pointerup', release, opts);
+    window.addEventListener('pointercancel', release, opts);
+    rail.addEventListener('wheel', pause, opts);
+    rail.addEventListener('keydown', pause, opts);
+    function tick(now) {
+      const dt = Math.min(now - (last || now), 64);
+      last = now;
+      if (width && !hover && !held && !reduced.matches && now >= resume &&
+          !rail.matches(':focus-visible, :has(:focus-visible)')) {
+        if (Math.abs(rail.scrollLeft - pos) > 1) pos = rail.scrollLeft;
+        pos = (pos + dt * 0.032) % width;
+        rail.scrollLeft = pos;
+      } else if (width) pos = rail.scrollLeft;
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    stopBoard = () => {
+      controller.abort();
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }
-  $('#board').addEventListener('scroll', boardArrows, { passive: true });
-  addEventListener('resize', boardArrows);
-  [['#bd-prev', -1], ['#bd-next', 1]].forEach(([s, k]) => $(s).addEventListener('click', () => { const r = $('#board'); r.scrollBy({ left: k * Math.max(280, r.clientWidth - 140), behavior: motion() ? 'smooth' : 'auto' }); }));
   paintBoard();
 
   /* countdown */
