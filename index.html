@@ -506,11 +506,13 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .tbl-note{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--quiet)}
 .tbl-note i{width:12px;height:12px;background:var(--red)}
 .sched{background:var(--card);border:1px solid var(--line)}
-.sched-tabs{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--navy)}
+#schedule{scroll-margin-top:100px}
+#schedule h2{margin:0 0 20px;color:#fff;font:800 clamp(36px,6vw,80px)/1 var(--disp);letter-spacing:-.05em;text-transform:uppercase}
+.sched-tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;padding-bottom:14px}
 .sched-tabs::-webkit-scrollbar{display:none}
-.sched-tabs button{flex:1 0 auto;min-height:50px;padding:0 14px;border:0;background:transparent;color:var(--on-navy-soft);font:600 calc(13px * var(--ds)) var(--disp);letter-spacing:.08em;text-transform:uppercase;border-bottom:3px solid transparent;transition:color .25s,border-color .25s}
-.sched-tabs button:hover{color:#fff}
-.sched-tabs button[aria-pressed=true]{color:#fff;border-bottom-color:var(--red)}
+.sched-tabs button{flex:1 0 auto;min-height:42px;padding:0 6px;border:0;border-radius:24px;background:#1f1f20;color:#ddd;font:600 clamp(12px,1.3vw,16px) Rubik,Arial,sans-serif;text-transform:uppercase}
+.sched-tabs button:is([aria-pressed=true],:hover){background:#ff6a00;color:#111}
+.sched-tabs button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .sched-list{min-height:320px}
 .row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:18px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
@@ -848,8 +850,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
   <section class="sec dk sched-sec" aria-label="Расписание">
     <div class="wrap">
       <div id="schedule">
-        <div class="sh"><div class="sh-t"><small>Календарь встреч</small><h2>Расписание</h2></div></div>
-        <div class="trn-sel"><span>Сезон 2027</span><span class="on">Командное первенство вузов Москвы</span></div>
+        <h2>Расписание</h2>
         <div class="sched dk">
           <div class="sched-tabs" role="group" aria-label="Месяц">
             <button type="button" data-m="all" aria-pressed="true">Все</button><button type="button" data-m="01" aria-pressed="false">Янв</button><button type="button" data-m="02" aria-pressed="false">Фев</button><button type="button" data-m="03" aria-pressed="false">Мар</button><button type="button" data-m="04" aria-pressed="false">Апр</button><button type="button" data-m="05" aria-pressed="false">Май</button><button type="button" data-m="06" aria-pressed="false">Финал</button>
