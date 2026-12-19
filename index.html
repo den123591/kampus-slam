@@ -460,6 +460,56 @@ html.pp-open{overflow:hidden}
 }
 
 
+/* На широком экране портрет занимает центральную колонку, как в исходном профиле. */
+@media(min-width:761px){
+  .pp-main{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);
+    grid-template-areas:"bio portrait matches" "bio portrait facts" "numbers numbers numbers";
+    gap:clamp(16px,1.6vw,32px) clamp(12px,1.5vw,36px);
+    position:relative;isolation:isolate;
+    min-height:calc(100dvh - 82px);
+    padding-block:clamp(18px,2.4vh,36px);
+    background:radial-gradient(ellipse at 51% 35%,#3b1c0c 0%,#15100e 32%,#0b0b0b 65%);
+  }
+  .pp-cover,.pp-right{display:contents}
+  .pp-tools{grid-area:bio;padding:0;align-self:start;gap:6px}
+  .pp .pp-fav,.pp-switch summary{font-size:clamp(12px,.95vw,17px);padding-inline:clamp(7px,.8vw,16px)}
+  .pp-menu{inset-inline:0;width:max(100%,290px)}
+  .pp-copy{grid-area:bio;min-height:0;padding:0;align-self:center;justify-content:center;gap:clamp(24px,4vh,52px);margin:65px 0 16px}
+  .pp-identity{order:-1;margin:0}
+  .pp-caption{font-size:clamp(10px,.85vw,16px)}
+  .pp-identity h2{font-size:clamp(28px,4vw,86px);margin:clamp(14px,1.6vw,32px) 0;line-height:1;letter-spacing:-.04em}
+  .pp-team{font-size:clamp(14px,1.45vw,32px);overflow-wrap:anywhere}
+  .pp-team img{flex:none;width:clamp(50px,5.4vw,112px)}
+  .pp-rating{margin:0}
+  .pp-rating b{font-size:clamp(60px,7vw,154px)}
+  .pp-rating small{font-size:clamp(10px,.87vw,16px)}
+  .pp-art{grid-area:portrait;inset:-1vh -4vw;pointer-events:none}
+  .pp-art:before{font-size:22vw;top:11%;left:50%;transform:translateX(-50%);letter-spacing:-.045em}
+  .pp-art img,.pp-art img.pp-front{left:50%;top:1%;height:118%;max-width:100%;object-fit:contain;object-position:top}
+  .pp-art:after{background:linear-gradient(0deg,#0b0b0b 0%,transparent 23%)}
+  .pp-matches{grid-area:matches}
+  .pp-about{grid-area:facts}
+  .pp-numbers{grid-area:numbers;width:min(100%,1450px);justify-self:center;align-self:end}
+  .pp-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .pp-stat{padding:clamp(12px,1.6vh,22px) 3px}
+  .pp-stat b{font-size:clamp(25px,2.6vw,52px)}
+  .pp-sub h3{font-size:clamp(11px,.9vw,17px)}
+  .pp-sub a{font-size:clamp(12px,.85vw,16px)}
+  .pp-facts dt,.pp-facts dd{font-size:clamp(12px,.95vw,18px);padding-block:clamp(7px,1vh,13px)}
+  .pp-versus img{width:clamp(32px,3vw,60px)}
+  .pp-mc{padding:clamp(12px,1.2vw,24px)}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .pp{--edge:16px}
+  .pp-sub{gap:6px;flex-wrap:wrap}
+  .pp-versus{gap:4px}
+  .pp-versus b{font-size:17px}
+  .pp-versus span{font-size:11px}
+  .pp-facts{column-gap:5px}
+  .pp-stat small{font-size:11px}
+}
+
 /* standings + schedule */
 .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,3vw,40px);align-items:start}
 @media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -1469,7 +1519,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
       </div>
       <div class="pp-main">
         <div class="pp-cover">
-          <div class="pp-art"><img class="${male?'':'pp-front'}" src="${male?'img/igrok-m-profile.webp':PHOTO.f}" alt=""></div>
+          <div class="pp-art"><picture><source media="(min-width:761px)" srcset="${male?PHOTO.m:PHOTO.f}"><img class="${male?'':'pp-front'}" src="${male?'img/igrok-m-profile.webp':PHOTO.f}" alt=""></picture></div>
           <div class="pp-tools">
             <button type="button" class="pp-fav" aria-pressed="${fav}"><span>${IC.star}</span>Избранное</button>
             <details class="pp-switch"><summary>Состав</summary>
@@ -1488,11 +1538,11 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
           </div>
         </div>
         <div class="pp-right">
-          <section>
+          <section class="pp-numbers">
             <div class="pp-sub"><h3>Статистика сезона</h3><a href="#rating">Рейтинг игроков →</a></div>
             <div class="pp-stats"></div>
           </section>
-          <section>
+          <section class="pp-matches">
             <div class="pp-sub"><h3>Встречи команды</h3><a href="#schedule">Расписание →</a></div>
             <div class="pp-mtabs" role="group" aria-label="Встречи команды">
               <button type="button" data-mt="last" aria-pressed="false">Прошлая</button>
@@ -1500,7 +1550,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
             </div>
             <div class="pp-mc" aria-live="polite"></div>
           </section>
-          <section>
+          <section class="pp-about">
             <div class="pp-sub"><h3>Об игроке</h3><a href="#media">Медиа →</a></div>
             <dl class="pp-facts">${facts}</dl>
           </section>
