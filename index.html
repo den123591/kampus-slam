@@ -533,8 +533,10 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .vs.match-pair,.vs.training-teams{display:grid;grid-template-columns:minmax(0,1fr) 4.5ch minmax(0,1fr);gap:8px;max-width:780px}
 .vs .sched-team{overflow-wrap:anywhere}
 .training-teams>.lbl{grid-column:1/-1;justify-self:start}
-.training-teams>.sched-team:nth-of-type(even){grid-column:1}
-.training-teams>.sched-team:nth-of-type(odd){grid-column:3}
+.vs.training-teams{grid-template-columns:fit-content(48%) minmax(0,1fr);column-gap:22px}
+@media(max-width:680px){
+  .vs.training-teams{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .match-pair>:is(i,.sc){justify-self:center;white-space:nowrap}
 .slotline .match-pair .sc{margin:0}
 .match-pair .live{grid-column:1/-1;justify-self:start}
