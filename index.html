@@ -434,6 +434,32 @@ html.pp-open{overflow:hidden}
 .pp-stat div::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 25%,transparent 45%,transparent 55%,rgba(255,255,255,.16) 75%,transparent)}
 .pp-stat b{position:relative;font:600 50px/1 var(--cond);font-variant-numeric:tabular-nums}
 .pp-stat svg{position:relative;width:11px;height:11px;margin:2px 0 0 8px;fill:none;stroke:#ffd9da;stroke-width:1.8}
+@media(min-width:700px){
+  .pp{grid-template-columns:minmax(0,1fr);padding:clamp(12px,1.5vw,28px) 2vw 0}
+  .pp-card{width:auto;margin:0 0 124px}
+  .pp-logo.big.img{grid-template-columns:100%;grid-template-rows:100%}
+  .pp-facts{max-width:80%}
+  .pp-right{padding-right:18px}
+  .pp-stats{width:60%}
+  .pp-vis{max-width:700px;width:100%;justify-self:center}
+}
+@media(min-width:1460px){
+  .pp-links a,.pp-facts dt,.pp-facts dd,.pp-hw span,.pp-stat small{font-size:clamp(12px,.75vw,15px)}
+  .pp-team small,.pp-hw small{font-size:12px}
+  .pp-namewrap h2{font-size:clamp(54px,3.55vw,72px)}
+  .pp-team{font-size:clamp(24px,1.5vw,30px)}
+  .pp-facts{padding:30px 0 110px}
+  .pp-vid{flex-basis:calc(50% - 6px);max-width:300px}
+}
+@media(min-width:700px) and (max-height:900px){
+  .pp{padding-top:10px}
+  .pp-main{grid-template-rows:46px minmax(330px,auto) auto}
+  .pp-info{padding-block:14px 18px}
+  .pp-namewrap,.pp-team,.pp-team+.pp-hw{margin-top:16px}
+  .pp-facts{padding-block:20px 104px}
+  .pp-facts dt,.pp-facts dd{padding-block:6px}
+  .pp-right{padding-block:16px}
+}
 @media(max-width:699px){
   .pp{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0;background:#0b0b0b}
   .pp-card{width:auto;zoom:1;grid-template-columns:8px minmax(0,1fr);margin-bottom:24px}
@@ -1344,7 +1370,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     }
     if (vis) { vis.style.height = ''; vis.style.removeProperty('--vh'); }
     const cs = getComputedStyle(pp), avail = pp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const sc = Math.min(1, avail / 1180);
+    const sc = Math.min(avail / 1180, Math.max(1, Math.min(1.35, pp.clientHeight / 950)));
     pp.style.setProperty('--s', sc.toFixed(4));
     const low = $('.pp-lower', pp);
     if (low) pp.style.setProperty('--split', Math.round(low.getBoundingClientRect().top - pp.getBoundingClientRect().top + pp.scrollTop) + 'px');
