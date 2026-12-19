@@ -1570,7 +1570,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
       '<aside class="pp-side" aria-hidden="true"><span class="pp-burger"><i></i><i></i><i></i></span></aside>' +
       '<div class="pp-main">' +
         '<header class="pp-nav"><span class="pp-brand"><img class="lg" src="img/logo-stl.webp" alt="СТЛ"></span>' +
-          '<nav class="pp-links" aria-label="Разделы"><a href="#standings">Таблица</a><a href="#schedule">Расписание</a><a href="#media">Медиа</a><a href="#ambassadors">Амбассадоры</a><a href="#teams">Игроки</a><a href="#teams">Команды</a></nav>' +
+          '<nav class="pp-links" aria-label="Разделы"><a href="#standings">Таблица</a><a href="#schedule">Расписание</a><a href="#media">Медиа</a><a href="#ambassadors">Амбассадоры</a><a href="#rating">Рейтинг</a><a href="#teams">Команды</a></nav>' +
           '<button type="button" class="pp-close" aria-label="Закрыть профиль"><span>✕</span></button></header>' +
         '<div class="pp-lower" aria-hidden="true"></div>' +
         '<div class="pp-info">' +
@@ -1653,7 +1653,14 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     if (dd && !dd.contains(e.target)) { dd.open = false; if (!e.target.closest('button,a')) return; }
     if (e.target === pp || e.target.closest('.pp-close')) return closePlayer(false);
     const a = e.target.closest('.pp-links a');
-    if (a) { e.preventDefault(); closePlayer(false); const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: motion() ? 'smooth' : 'auto' }); return; }
+    if (a) {
+      e.preventDefault();
+      const hash = a.getAttribute('href');
+      closePlayer(true);
+      history.replaceState(null, '', hash);
+      document.querySelector(hash)?.scrollIntoView({ behavior: motion() ? 'smooth' : 'auto' });
+      return;
+    }
     const f = e.target.closest('.pp-fav');
     if (f) { const v = f.getAttribute('aria-pressed') !== 'true'; f.setAttribute('aria-pressed', String(v)); favSet(favKey(ppCur.i, ppCur.k), v); if (v && motion()) f.querySelector('span').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 360, easing: EASE }); return; }
     const sw = e.target.closest('[data-sw]');
