@@ -455,8 +455,10 @@ html.pp-open{overflow:hidden}
 .pp-vis{grid-column:2;grid-row:2/4;position:relative;z-index:2;container-type:inline-size;pointer-events:none}
 .pp-word{position:absolute;left:50%;top:22px;transform:translateX(-50%);font:700 calc(var(--k,30) * 1cqw)/.86 var(--cond);text-transform:uppercase;letter-spacing:.005em;color:#fff;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.05)}
 .pp-ring{position:absolute;left:50%;top:41%;width:88%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #ffffff24;border-radius:50%}
-.pp-num{position:absolute;left:-3cqw;top:33%;font:400 43cqw/.8 var(--cond);color:var(--pr);letter-spacing:-.02em}
-.pp-num sup{font-size:.3em;vertical-align:top;position:relative;top:.06em;margin-right:.02em}
+.pp-rating{position:absolute;left:0;top:34%;z-index:2;pointer-events:auto;display:grid;justify-items:start;gap:6px;color:#fff;text-decoration:none;text-shadow:0 2px 12px #000b}
+.pp-rating b{font:900 15cqw/.95 Rubik,sans-serif;letter-spacing:-.055em;color:var(--pr);transform:scaleX(.82);transform-origin:left center}
+.pp-rating small{padding-left:3px;font:700 clamp(11px,2.7cqw,18px)/1.2 Rubik,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.pp-rating:hover small{color:var(--pr)}
 
 .pp-photo{position:absolute;left:50%;top:-22px;bottom:-120px;width:86%;transform:translateX(-50%);margin:0;display:flex;align-items:flex-end;justify-content:center}
 .pp-photo img{height:100%;width:auto;max-width:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 24px 30px rgba(0,0,0,.28))}
@@ -482,10 +484,7 @@ html.pp-open{overflow:hidden}
   .pp-mtabs button{font-size:13px}
   .pp-mc{padding-inline:6px}
 }
-.pp-info-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.pp-rating{display:flex;align-items:center;gap:8px;color:#ccc;font:600 11px/1.2 Rubik,sans-serif;text-decoration:none}
-.pp-rating b{color:var(--pr);font:900 26px/1 Rubik,sans-serif;letter-spacing:-.04em}
-.pp-rating:hover{color:#fff}
+.pp-info-top{display:flex;align-items:center}
 .pp-fav{font-size:13px}
 .pp-namewrap h2{font-weight:800;letter-spacing:-.04em}
 .pp-team small,.pp-hw small{color:var(--pq)}
@@ -567,15 +566,14 @@ html.pp-open{overflow:hidden}
   .pp-vis{order:2;height:min(122vw,470px);overflow:hidden}
   .pp-word{top:10px}
   .pp-ring{top:46%;width:92%}
-  .pp-num{left:0;top:41%;font-size:40cqw}
+  .pp-rating{left:4%;top:41%}
 
   .pp-photo{top:30px;bottom:-60px;width:100%}
   .pp-stats{order:3;position:relative;left:auto;bottom:auto;transform:none;width:auto;margin:-58px 12px 0;gap:8px}
   .pp-stat small{font-size:8.5px;padding:9px 4px 8px;min-height:40px;display:grid;place-items:center}
   .pp-stat div{padding:10px 4px 12px}
   .pp-stats .pp-stat b{font-size:30px}
-  .pp-rating{font-size:10px;gap:5px}
-  .pp-rating b{font-size:21px}
+  .pp-rating b{font-size:17cqw}
   .pp-fav{font-size:11px}
 
   .pp-stat svg{width:9px;height:9px;margin-left:4px}
@@ -1587,7 +1585,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
       '<div class="pp-versus">'+side(a)+'<b>'+esc(value)+'<small>'+caption+'</small></b>'+side(b)+'</div>';
   }
   function renderPlayer(i, k) {
-    const t = teams[i], cap = k === 0, num = cap ? 1 : k;
+    const t = teams[i], cap = k === 0;
     const male = cap || k <= 3, racket = cap ? 1 : ((k - 1) % 3) + 1;
     const d = demoOf(i, k) || {}, nm = pname(k, i), word = WORD[i], kk = Math.min(36, 118 / (word.length * .5)).toFixed(1);
     const fact = (a, b) => '<dt>' + a + '</dt><dd>' + b + '</dd>';
@@ -1602,7 +1600,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
           '<button type="button" class="pp-close" aria-label="Закрыть профиль"><span>✕</span></button></header>' +
         '<div class="pp-lower" aria-hidden="true"></div>' +
         '<div class="pp-info">' +
-          '<div class="pp-info-top"><button type="button" class="pp-fav" aria-pressed="' + fav + '"><span>' + IC.star + '</span>Избранное</button><a class="pp-rating" href="#rating">Стартовый рейтинг <b>1000</b></a></div>' +
+          '<div class="pp-info-top"><button type="button" class="pp-fav" aria-pressed="' + fav + '"><span>' + IC.star + '</span>Избранное</button></div>' +
           '<div class="pp-namewrap"><h2 id="pp-title"' + (d.last ? ' class="long"' : '') + '>' + nm[0] + '<br><span>' + nm[1] + '</span></h2>' +
             '<details class="pp-switch"><summary aria-label="Состав команды"></summary><div class="pp-menu">' +
             '<div class="pp-menu-h"><b>Состав</b><span>' + esc(t[0]) + '</span></div>' +
@@ -1612,7 +1610,8 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
           '<div class="pp-team"><span class="pp-logo big' + (LOGO[i] ? ' img' : '') + '">' + (LOGO[i] ? '<img src="' + BD_LOGO(profileTeam(i)) + '" alt="">' : '<b>' + mkOf(i) + '</b><small>лого</small>') + '</span><div><small>Вуз</small>' + esc(t[0]) + '</div></div>' +
           '<div class="pp-hw"><div><small>Рост</small><b>' + (d.h || '—') + '<i>см</i></b><span>' + (d.hs || '/ уточняется') + '</span></div><div><small>Игровая рука</small><b>' + (d.hand || '—') + '</b><span>' + (d.hands || '/ правая или левая') + '</span></div></div>' +
         '</div>' +
-        '<div class="pp-vis" aria-hidden="true"><span class="pp-word stl">СТЛ</span><span class="pp-ring"></span><span class="pp-num"><sup>#</sup>' + num + '</span>' +
+        '<div class="pp-vis"><span class="pp-word stl" aria-hidden="true">СТЛ</span><span class="pp-ring"></span>' +
+          '<a class="pp-rating" href="#rating" aria-label="Стартовый рейтинг 1000. Открыть рейтинг игроков"><b>1000</b><small>Рейтинг</small></a>' +
           '<figure class="pp-photo"><img src="' + (male ? PHOTO.m : PHOTO.f) + '" alt="" decoding="async" onerror="this.outerHTML=SIL_PH"></figure></div>' +
         '<div class="pp-right">' +
           '<div class="pp-mtabs" role="tablist"><button type="button" role="tab" data-mt="last" aria-selected="false">Прошлая встреча</button><button type="button" role="tab" data-mt="next" aria-selected="true">Следующая</button></div>' +
