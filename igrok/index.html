@@ -888,10 +888,6 @@ a{color:inherit}
         M.get(k)[m.a === c.v ? 'a' : 'b'].push(c.id);
       });
     });
-    applyRatings(out, M);
-    ovrKey = key; return (ovrCache = out);
-  }
-  function applyRatings(out, M) {
     const R = id => out[id].ovr, avg = l => l.length ? l.reduce((t, id) => t + R(id), 0) / l.length : ELO0; /* соперник не известен (нет в заявке) — считаем его 1000 */
     [...M.values()].sort((x, y) => (x.m.d + x.m.time + x.m.start).localeCompare(y.m.d + y.m.time + y.m.start)).forEach(({ m, a, b }) => {
       if ((!a.length && !b.length) || m.ga + m.gb === 0) return;
@@ -902,29 +898,7 @@ a{color:inherit}
       b.forEach(id => { out[id].ovr -= d; out[id].n++; });
     });
     Object.values(out).forEach(o => o.ovr = Math.round(o.ovr));
-  }
-  const mixIds = ['6-1','6-3','6-2','6-4'];
-  let mix = null, mixFailed = false, mixOn = false;
-  function mixScores(m) {
-    const out = Object.fromEntries(mixIds.map(id=>[id,{ovr:ELO0,n:0}]));
-    if (m?.confirmed) applyRatings(out, [{m,a:mixIds.slice(0,2),b:mixIds.slice(2)}]);
-    return out;
-  }
-  function mixPanel(p) {
-    if (!loaded || !API || DEMO || !mixIds.includes(store.get()) || p.id !== store.get() || !['me','league'].includes(tab)) return '';
-    const button = '<button type="button" id="toggle-mix" style="background:#222;color:#ff8128;padding:12px;border-radius:12px;font-weight:700;width:100%">' +
-      (mixOn ? 'Закрыть тест' : 'Тест микста · вне сезона') + '</button>';
-    if (!mixOn) return button;
-    const scores = mixScores(mix);
-    if (mixFailed) return '<div role="status">Тест · нет связи с сервером. Повторяем запрос…</div>' + button;
-    const status = !mix ? 'Ожидаем счёт с пульта' :
-      mix.ga + ':' + mix.gb + (mix.confirmed ? ' · итог сохранён' : ' · ждём подтверждения');
-    return '<section style="margin:10px 0;padding:16px;border:1px solid #ff6a00;border-radius:16px;background:#171717;line-height:1.55">' +
-      '<b>ТЕСТ МИКСТА · ВНЕ СЕЗОНА</b><div role="status">' + status + '</div>' +
-      '<strong style="font-size:32px;color:#ff8128">' + scores[p.id].ovr + '</strong> · ваш тестовый рейтинг' +
-      mixIds.map((id,i)=> (i%2 ? '' : '<div style="margin-top:8px;color:#aaa">Пара ' + (i ? 'Б':'А') + '</div>') +
-        '<div>' + esc(byId(id) ? short(byId(id)) : '—') + '<b style="float:right">' + scores[id].ovr + '</b></div>').join('') +
-      button + '<div style="text-align:center">Ниже — официальный сезон</div></section>';
+    ovrKey = key; return (ovrCache = out);
   }
   function ovrBlock(p) {
     const a = ovrAll()[p.id]; if (!a) return '';
@@ -1243,7 +1217,6 @@ a{color:inherit}
   const SHOWV = false;
   function render() {
     const id = cur;
-    if (!mixIds.includes(store.get())) { mixOn = false; mix = null; }
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
     $('#tabs').hidden = !p;
@@ -1252,7 +1225,7 @@ a{color:inherit}
     const own = byId(store.get()) || p, mb = $('#meBtn');
     mb.hidden = false; $('#meLbl').hidden = false; mb.innerHTML = '<span class="av"><img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt=""></span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
     $('#ttl span').textContent = ({ me: own.id === p.id ? 'Профиль' : 'Игрок', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
-    view.innerHTML = mixPanel(p) + ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
+    view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
@@ -1336,11 +1309,6 @@ a{color:inherit}
 
   /* ---------- данные: Google Таблица (как на сайте), запасной вариант — data/liga.json ---------- */
   let jsonpN = 0;
-  function unpack(res) {
-    if (!res?.table) throw Error('Нет данных');
-    const heads = res.table.cols.map(c => String(c.label || '').trim().toLowerCase());
-    return (res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
-  }
   function sheet(id, name) {
     return new Promise((ok, bad) => {
       const cb = '__ig' + (++jsonpN), sc = document.createElement('script');
@@ -1348,13 +1316,13 @@ a{color:inherit}
       const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
       window[cb] = res => {
         done();
-        if (!res || res.status === 'error' || (name === null ? !res.matchi : !res.table)) return bad(new Error('sheet'));
-        if (name === null) return ok(res);
-        ok(unpack(res));
+        if (!res || res.status === 'error' || !res.table) return bad(new Error('sheet'));
+        const heads = res.table.cols.map(c => String(c.label || '').trim().toLowerCase());
+        ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
       };
       sc.onerror = () => { done(); bad(new Error('load')); };
       /* DT 10.12: таблица закрыта — читаем через скрипт (pult_api), он отдает только открытые листы и столбцы */
-      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify(name === null ? {action:'mixSnapshot'} : { action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
+      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify({ action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
         : 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
       document.head.appendChild(sc);
     });
@@ -1398,38 +1366,8 @@ a{color:inherit}
     const sost = () => sheet(id, 'Составы').then(l => l.filter(r => 'ракетка' in r && 'пол' in r)).catch(() => []);
     const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи'), sost()]).then(([v, m, so]) => { setSostav(so); raw = { v, m }; loaded = true; reload(); });
     if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
-    let timer, busy = false, again = false;
-    function schedule() {
-      clearTimeout(timer);
-      if (id && !document.hidden) timer = setTimeout(refresh, mixOn ? 6000 + Math.random()*3000 : liveDay ? 30000 : 300000);
-    }
-    async function refresh() {
-      if (!id || document.hidden) return;
-      if (busy) { again = true; return; }
-      busy = true;
-      try {
-        if (mixOn) {
-          const snap = await sheet(id, null);
-          if (!mixOn) return;
-          const v = unpack(snap.vuzy), m = unpack(snap.matchi), so = unpack(snap.sostav);
-          mix = snap.mix; mixFailed = false;
-          setSostav(so); raw = {v,m}; loaded = true; reload();
-        } else await load();
-      } catch (_) {
-        if (mixOn) { mix = null; mixFailed = true; render(); }
-      } finally {
-        busy = false;
-        if (again) { again = false; refresh(); } else schedule();
-      }
-    }
-    view.addEventListener('click', e => {
-      if (!e.target.closest('#toggle-mix')) return;
-      mixOn = !mixOn; mix = null; mixFailed = false; render();
-      if (mixOn) refresh(); else schedule();
-    });
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('online', refresh);
-    schedule();
+    const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
+    loop();
   })();
   /* DT 09.12: приложение = иконка на экране «Домой». Подсказка показывается сама, пока не установил или не закрыл */
   (() => {
