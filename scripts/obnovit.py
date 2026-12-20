@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Запасная копия онлайн-таблицы лиги.
-
-Сайт читает Google Таблицу сам, каждые 30 секунд. Этот скрипт раз в 15 минут
-сохраняет копию листов «Вузы» и «Матчи» в data/liga.json: если Google
-недоступен, сайт покажет последнюю копию. Считает таблицу сам сайт.
-
-Настройки — data/istochniki.json. Только стандартная библиотека Python.
-Запуск: python3 scripts/obnovit.py  (так делает GitHub Actions каждые 15 минут).
-Для проверки без сети: --csv-vuzy файл.csv, --csv-matchi файл.csv
+"""Публикация результатов игрового дня через час после последнего подтверждения.
+Расписание и реестр доступны до первого матча. Время московское.
 """
+from datetime import datetime, timezone, timedelta
+from collections import defaultdict
 import argparse
 import csv
 import io
@@ -90,6 +85,53 @@ def read_list(cfg, name):
     return rows(sheet_csv(cfg.get('google_tablica', '').strip(), name))
 
 
+def snapshot(vz, mt, players, lineups, now):
+    """Проверяем все назначенные корты каждого дня, пропускаем пустой резерв."""
+    days = defaultdict(list)
+    for r in mt:
+        if r.get('вуз а') and r.get('вуз б') and r.get('дата'):
+            days[r['дата']].append(r)
+
+    def complete(day, games):
+        by_meet = defaultdict(set)
+        times = []
+        for r in games:
+            if r.get('статус матча') != 'Подтверждён':
+                return False
+            if not all(r.get(k, '').isdigit() and 0 <= int(r[k]) <= 40 for k in ('геймы а', 'геймы б')):
+                return False
+            try:
+                first = datetime.strptime(r['первое подтверждение'], '%Y-%m-%d %H:%M:%S')
+                start = datetime.strptime(day + ' ' + r['время'], '%d.%m.%Y %H:%M')
+            except (KeyError, ValueError):
+                return False
+            if first < start:
+                return False
+            times.append(first)
+            by_meet[r['время'], r['вуз а'], r['вуз б']].add((r['блок'], r['корт']))
+        if any(len(slots) != 12 for slots in by_meet.values()):
+            return False
+        return now >= max(times) + timedelta(hours=1)
+
+    ready = {d for d, games in days.items() if complete(d, games)}
+    def fields(r, keys):
+        return {k: r[k] for k in keys if k in r}
+    matches = []
+    for r in mt:
+        row = fields(r, ('тур','дата','время','блок','корт','матч','вуз а','вуз б'))
+        visible = r.get('дата') in ready and r.get('вуз а') and r.get('вуз б')
+        for k in ('геймы а','геймы б'):
+            row[k] = r.get(k, '') if visible else ''
+        matches.append(row)
+    return {
+        'vuzy': vz, 'matchi': matches,
+        'igroki': [fields(p, ('вуз','№','фио','пол','ракетка','фото','№ ссылки'))
+                   for p in players if p.get('фио') and not p.get('пример')],
+        'sostav': [fields(p, ('дата','время','вуз','пол','ракетка','№'))
+                   for p in lineups if p.get('дата') in ready],
+    }
+
+
 def update_liga(cfg, csv_vuzy=None, csv_matchi=None):
     url = cfg.get('google_tablica', '').strip() or cfg.get('pult_api', '').strip()
     if not (url or csv_matchi):
@@ -98,7 +140,15 @@ def update_liga(cfg, csv_vuzy=None, csv_matchi=None):
     lv, lm = cfg.get('list_vuzy', 'Вузы'), cfg.get('list_matchi', 'Матчи')
     vz = rows(open(csv_vuzy, encoding='utf-8').read()) if csv_vuzy else read_list(cfg, lv)
     mt = rows(open(csv_matchi, encoding='utf-8').read()) if csv_matchi else read_list(cfg, lm)
-    liga = {'vuzy': vz, 'matchi': mt}
+    players, lineups = [], []
+    if not csv_matchi:
+        api = cfg['pult_api']
+        players = sheet_api(api, cfg.get('list_igroki','Игроки'))
+        lineups = sheet_api(api, 'Составы')
+    if not mt or not vz or (not csv_matchi and not players):
+        raise ValueError('Неполные данные для публикации')
+    now = datetime.now(timezone(timedelta(hours=3))).replace(tzinfo=None)
+    liga = snapshot(vz, mt, players, lineups, now)
     if not liga['matchi']:
         print('Таблица: лист «%s» пустой, файл не трогаю' % lm)
         return False

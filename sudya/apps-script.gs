@@ -257,7 +257,7 @@ function head_(sh) {
   }
   return {
     tur: col('тур'), data: col('дата'), vremya: col('время'), blok: col('блок'), kort: col('корт'), match: col('матч'),
-    a: col('вуз а'), b: col('вуз б'), ga: col('геймы а'), gb: col('геймы б'), sudya: col('судья'), obn: col('обновл'),
+    a: col('вуз а'), b: col('вуз б'), ga: col('геймы а'), gb: col('геймы б'), sudya: col('судья'), obn: col('обновл'), final: col('статус матча'), first: col('первое подтверждение'),
     width: h.length
   };
 }
@@ -317,6 +317,18 @@ function tokNew_(pin) {
   return tok;
 }
 
+// Только уникальная запись с явной ролью на закрытом листе судей.
+function seasonAdmin_(ss, pin) {
+  var rows = ss.getSheetByName(LIST_SUDYI).getDataRange().getValues();
+  var role = rows.shift().map(function(x){return String(x).trim().toLowerCase();}).indexOf('роль');
+  if (role < 2 || !pin || String(pin).length < PIN_MIN) return false;
+  var found = rows.filter(function(r){return cellText_(r[1]) === pin;});
+  return found.length === 1 && cellText_(found[0][role]) === 'Администратор сезона';
+}
+function pastDay_(d) {
+  var date = String(d).split('.').reverse().join('-');
+  return date < Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+}
 function handle_(req) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), name = '', newTok = '';
   if (req.tok) {
@@ -330,17 +342,22 @@ function handle_(req) {
     if (!name) { pinFail_(); return { ok: false, error: 'Неверный PIN' }; }
     newTok = tokNew_(pin);
   }
-  var res = handleJudge_(ss, req, name);
+  var admin = seasonAdmin_(ss, req.tok ? t.pin : pin);
+  var res = handleJudge_(ss, req, name, admin);
+  if (res.ok && res.rows) res.seasonAdmin = admin;
   if (newTok && res.ok) res.tok = newTok;
   return res;
 }
 
-function handleJudge_(ss, req, name) {
+function handleJudge_(ss, req, name, admin) {
   var sh = ss.getSheetByName(LIST_MATCHI);
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
 
-  if (req.action === 'sostav') return saveSostav_(ss, req, name);
+  if (req.action === 'sostav') {
+    if (!admin && pastDay_(req.data)) return {ok:false,error:'Прошедший тур исправляет администратор сезона'};
+    return saveSostav_(ss, req, name);
+  }
 
   if (req.action === 'save') {
     var row = Number(req.row);
@@ -351,20 +368,49 @@ function handleJudge_(ss, req, name) {
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
+      H = head_(sh);
+      var final = req.final === true;
+      if (final && (!Number.isInteger(ga) || !Number.isInteger(gb))) return {ok:false,error:'Проверьте счёт'};
+      if (final && H.final < 0) {
+        H.final = H.width++;
+        sh.getRange(1,H.final+1).setValue('Статус матча');
+      }
+      if (final && H.first < 0) {
+        H.first = H.width++;
+        sh.getRange(1,H.first+1).setValue('Первое подтверждение');
+      }
       var cur = sh.getRange(row, 1, 1, H.width).getValues()[0];
+      if (!admin && pastDay_(cellText_(cur[H.data]))) return {ok:false,error:'Прошедший тур исправляет администратор сезона'};
+      if (H.final >= 0 && cur[H.final] === 'Подтверждён') {
+        if (!final) return {ok:false,error:'Итог уже подтверждён. Обновите список матчей.'};
+        if (String(cur[H.ga]) !== req.beforeA || String(cur[H.gb]) !== req.beforeB) {
+          if (String(cur[H.ga]) === String(ga) && String(cur[H.gb]) === String(gb))
+            return {ok:true,confirmed:true,name:name,saved:{row:row,ga:ga,gb:gb}};
+          return {ok:false,error:'Счёт уже изменился. Обновите список и проверьте матч.'};
+        }
+      }
       // защита от сдвига строк: проверяем, что это тот же матч
       if (req.key && req.key !== cellText_(cur[H.data]) + ' ' + timeText_(cur[H.vremya]) + ' ' + cellText_(cur[H.blok]) + '/' + cellText_(cur[H.kort])) {
         return { ok: false, error: 'Таблица изменилась, обновите пульт' };
       }
-      try { audit_(ss, row, H, cur, ga, gb, name); } catch (err) { console.error(err); }
+      if (admin && final) audit_(ss, row, H, cur, ga, gb, 'Администратор · ' + name);
+      else try { audit_(ss, row, H, cur, ga, gb, name); } catch (err) { console.error(err); }
+      // Правка приостанавливает публикацию до нового подтверждения. Срок не сдвигается.
+      if (!final && H.final >= 0) sh.getRange(row,H.final+1).clearContent();
       sh.getRange(row, H.ga + 1).setValue(ga);
       sh.getRange(row, H.gb + 1).setValue(gb);
       if (H.sudya >= 0) sh.getRange(row, H.sudya + 1).setValue(name);
       if (H.obn >= 0) sh.getRange(row, H.obn + 1).setValue(Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm:ss'));
+      if (final) {
+        if (!cur[H.first]) sh.getRange(row,H.first+1).setNumberFormat('@').setValue(Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd HH:mm:ss'));
+        sh.getRange(row,H.final+1).setValue('Подтверждён');
+      }
+      SpreadsheetApp.flush();
+      CacheService.getScriptCache().remove('sheet:' + LIST_MATCHI);
     } finally {
       lock.releaseLock();
     }
-    return { ok: true, name: name, saved: { row: row, ga: ga, gb: gb } };
+    return { ok: true, name: name, confirmed:final, saved: { row: row, ga: ga, gb: gb } };
   }
 
   // action: list — все матчи для пульта
@@ -377,6 +423,7 @@ function handleJudge_(ss, req, name) {
       row: i + 1, tur: cellText_(v[H.tur]), data: cellText_(v[H.data]), vremya: timeText_(v[H.vremya]),
       blok: cellText_(v[H.blok]), kort: cellText_(v[H.kort]), match: cellText_(v[H.match]),
       a: cellText_(v[H.a]), b: cellText_(v[H.b]), ga: cellText_(v[H.ga]), gb: cellText_(v[H.gb]),
+      confirmed: H.final >= 0 && v[H.final] === 'Подтверждён',
       sudya: H.sudya >= 0 ? cellText_(v[H.sudya]) : ''
     });
   }

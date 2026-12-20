@@ -990,7 +990,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
           <thead><tr><th>#</th><th>Вуз</th><th>Игры</th><th>Очки</th></tr></thead>
           <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-hse.svg" alt="" width="30" height="30"></span>Высшая школа экономики</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-gubkin.webp" alt="" width="30" height="30"></span>Губкинский университет</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-mgimo.svg" alt="" width="30" height="30"></span>МГИМО</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-bauman.svg" alt="" width="30" height="30"></span>МГТУ им. Н. Э. Баумана</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-reu.webp" alt="" width="30" height="30"></span>РЭУ им. Г. В. Плеханова</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-finu.svg" alt="" width="30" height="30"></span>Финансовый университет</span></td><td>0</td><td class="g">0</td></tr></tbody>
         </table></div>
-        <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко. <a href="#rating">Рейтинг игроков ↓</a></p>
+        <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко. Итоги публикуются после часа на проверку всех встреч дня. <a href="#rating">Рейтинг игроков ↓</a></p>
       </div>
     </div>
   </section>
@@ -1262,7 +1262,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   };
   const normTime = v => { v = String(v ?? '').trim(); let m = v.match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)/); if (m) return m[1].padStart(2, '0') + ':' + m[2].padStart(2, '0'); m = v.match(/(\d{1,2})[:.](\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : v; };
   const nowMsk = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
-  let liveTick = false;
+
   // Публичный рейтинг. Правила совпадают с igrok/index.html.
   function seasonRanking(roster, matches, lineups, now) {
     function slots(name) {
@@ -1418,12 +1418,12 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     });
     const list = [...meets.values()].sort((p, q) => (p.d + p.time).localeCompare(q.d + q.time));
     if (!list.length) return false;
-    const now = nowMsk(); liveTick = false;
+    const now = nowMsk();
     const byDay = new Map();
     list.forEach(x => {
       const start = x.d + 'T' + x.time, endT = new Date(Date.parse(start + ':00Z') + 3.5 * 3600e3).toISOString().slice(0, 16);
       x.live = x.a && now >= start && now <= endT;
-      if (x.d === now.slice(0, 10)) liveTick = true;
+
       if (!byDay.has(x.d)) byDay.set(x.d, [x.d, x.t, []]);
       byDay.get(x.d)[2].push(x.a ? [x.time, x.a + ' — ' + x.b, x.n ? x.ga + ':' + x.gb : '', x.live] : [x.time, x.note || 'Резерв на перенос']);
     });
@@ -1447,26 +1447,6 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     return true;
   }
 
-  /* чтение таблицы через JSONP: через скрипт pult_api (таблица закрыта), запасной путь — gviz */
-  let jsonpN = 0;
-  function sheet(id, name) {
-    return new Promise((ok, bad) => {
-      const cb = '__liga' + (++jsonpN), sc = document.createElement('script');
-      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
-      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
-      window[cb] = res => {
-        done();
-        if (!res || res.status === 'error' || !res.table) return bad(new Error('sheet'));
-        const heads = res.table.cols.map(c => String(c.label || '').trim().toLowerCase());
-        ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
-      };
-      sc.onerror = () => { done(); bad(new Error('load')); };
-      /* DT 10.12: таблица закрыта — читаем через скрипт (pult_api), он отдает только открытые листы и столбцы */
-      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify({ action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
-        : 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
-      document.head.appendChild(sc);
-    });
-  }
   /* трансляции: ссылка на VK Видео в data/istochniki.json → "translyaciya" */
   function setupTv(cfg) {
     const url = String(cfg.translyaciya || '').trim();
@@ -1482,50 +1462,32 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   (async () => {
     const cfg = await getJson('data/istochniki.json') || {};
     try { setupTv(cfg); } catch (e) {}
-    const id = String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
-    const cached = async () => { const L = await getJson('data/liga.json'); if (L) applyLiga(L.vuzy, L.matchi); };
     const status = $('#lb-status');
-    let busy=false, roster=null, rosterAt=0, lastRead=0, previous='';
+    let busy=false, previous='';
     async function load() {
-      if (busy) return;
+      if (busy || document.hidden) return;
       busy=true;
-      lastRead=Date.now();
       try {
-        if (!id) throw Error('config');
-        const updateRoster = !roster || lastRead-rosterAt >= 300000;
-        const people = Promise.all([
-          updateRoster ? sheet(id,cfg.list_igroki || 'Игроки') : roster,
-          sheet(id,'Составы')
-        ]).catch(()=>null);
-        const [v,m] = await Promise.all([sheet(id,cfg.list_vuzy || 'Вузы'), sheet(id,cfg.list_matchi || 'Матчи')]);
-        liveLoaded=applyLiga(v,m) || liveLoaded;
-        const data = await people;
-        if (!data || !m.length) throw Error('ranking');
-        roster=data[0];
-        if (updateRoster) rosterAt=lastRead;
-        const next=seasonRanking(roster,m,data[1],nowMsk());
-        const signature=JSON.stringify([v,next]);
+        const data=await getJson('data/liga.json');
+        if (!data || !Array.isArray(data.igroki) || !Array.isArray(data.sostav) ||
+            !applyLiga(data.vuzy,data.matchi)) throw Error('snapshot');
+        const next=seasonRanking(data.igroki,data.matchi,data.sostav,nowMsk());
+        const signature=JSON.stringify([data.vuzy,next]);
         if (signature!==previous) {
           ranking=next;
           showRanking();
           previous=signature;
         }
-      } catch (e) {
+      } catch {
         previous='';
-        status.textContent=ranking.length ? 'Показаны последние доступные данные.' : 'Рейтинг временно недоступен.';
+        status.textContent=ranking.length?'Показаны последние доступные данные.':'Рейтинг временно недоступен.';
         if (!ranking.length) $('#lb-count').textContent='Рейтинг игроков';
-        if (!id || !liveLoaded) await cached();
       } finally { busy=false; }
     }
-    let liveLoaded=false;
-    await load();
-    document.addEventListener('visibilitychange',()=>{ if (!document.hidden && Date.now()-lastRead>15000) load(); });
+    load();
+    document.addEventListener('visibilitychange',load);
     window.addEventListener('online',load);
-
-
-
-    const loop = () => setTimeout(async () => { if (!document.hidden) { try { await load(); } catch (e) {} } loop(); }, liveTick ? 30e3 : 300e3);
-    loop();
+    setInterval(load,300000);
   })();
 
   const DEMO = { '0-3': { last: 'Иванов', first: 'Иван Иванович', h: '190', hs: '/ 1,90 м', hand: 'Правая', hands: '/ двуручный бэкхенд', born: '14.03.2005', age: '21 год', fac: 'Финансовый факультет', course: '3-й курс' } };

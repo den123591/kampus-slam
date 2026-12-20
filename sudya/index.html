@@ -278,18 +278,21 @@ body>*{max-width:560px;margin-inline:auto}
       return '<button type="button" class="' + (l.length === 6 ? 'ok' : '') + '" data-sv="' + vnum(v) + '"><b>' + vuz(v) + '</b><small>' + (l.length === 6 ? '✓ Состав отмечен' + (out ? '<i> · не вышли ' + out + '</i>' : '') : 'Отметить состав') + '</small></button>'; }).join('');
     const blocks = [...new Set(ms.map(r => r.blok))].sort();
     if (!blocks.includes(block)) block = blocks[0];
-    $('#tabs').innerHTML = blocks.map(k => { const n = ms.filter(r => r.blok === k && r.ga !== '' && r.gb !== '').length, all = ms.filter(r => r.blok === k).length;
+    $('#tabs').innerHTML = blocks.map(k => { const n = ms.filter(r => r.blok === k && r.confirmed).length, all = ms.filter(r => r.blok === k).length;
       return '<button type="button" data-b="' + k + '" aria-pressed="' + (k === block) + '">Блок ' + k + '<small>' + n + ' из ' + all + '</small></button>'; }).join('');
     $('#courts').innerHTML = ms.filter(r => r.blok === block).sort((p, q) => p.kort - q.kort).map(r => {
       const done = r.ga !== '' && r.gb !== '';
-      return '<button type="button" class="court' + (done ? ' done' : '') + '" data-row="' + r.row + '"><span class="k">Корт<b>' + r.kort + '</b></span><span class="m">' + r.match + names(r) + '<small>' + vuz(r.a) + ' — ' + vuz(r.b) + (r.sudya ? ' · ' + r.sudya : '') + '</small></span><span class="s">' + (done ? r.ga + ':' + r.gb : '—') + livePts(r) + '</span></button>';
+      return '<button type="button" class="court' + (done ? ' done' : '') + '" data-row="' + r.row + '"><span class="k">Корт<b>' + r.kort + '</b></span><span class="m">' + (r.confirmed?'✓ ':'') + r.match + names(r) + '<small>' + vuz(r.a) + ' — ' + vuz(r.b) + (r.sudya ? ' · ' + r.sudya : '') + '</small></span><span class="s">' + (done ? r.ga + ':' + r.gb : '—') + livePts(r) + '</span></button>';
     }).join('');
   }
 
   /* ===== состав на встречу (DT 07.12): судья отмечает 3+3 каждого вуза ===== */
-  let sostav = [], igroki = [], fileIgroki = [];
+  let seasonAdmin = false, sostav = [], igroki = [], fileIgroki = [];
   const vnum = v => +(String(v).match(/\d+/) || [0])[0];
-  function setData(res) { sostav = res.sostav || []; igroki = res.igroki && res.igroki.length ? res.igroki : fileIgroki; setRows(res.rows); }
+  function setData(res) {
+    seasonAdmin = res.seasonAdmin === true;
+    $('#who-name').textContent = (seasonAdmin ? 'Администратор сезона · ' : '') + res.name;
+    sostav = res.sostav || []; igroki = res.igroki && res.igroki.length ? res.igroki : fileIgroki; setRows(res.rows); }
   const sostOf = (m, v) => sostav.filter(x => x.data === m.data && x.vremya === m.vremya && x.vuz === vnum(v));
   const roster = (v, pol) => igroki.filter(p => p.vuz === vnum(v) && p.pol === pol).sort((a, b) => a.nomer - b.nomer);
   const shortFio = f => { const w = String(f).split(/\s+/); return w[0] + (w[1] ? ' ' + w[1][0] + '.' : ''); };
@@ -357,6 +360,7 @@ body>*{max-width:560px;margin-inline:auto}
   const ptsKey = () => 'liga-pts-' + cur.row + '-' + cur.data;
   function openMatch(row) {
     cur = rows.find(r => r.row === row); if (!cur) return;
+    if (cur.d < today && !seasonAdmin) { alert('Прошедший тур исправляет администратор сезона.'); return; }
     single = /одиноч/i.test(cur.match);
     $('#sc-where').textContent = 'Блок ' + cur.blok + ' · корт ' + cur.kort;
     $('#sc-match').textContent = cur.match;
@@ -417,9 +421,9 @@ body>*{max-width:560px;margin-inline:auto}
   function setStatus(t, cls) { const s = $('#status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
 
   let timer = null, seq = 0, pending = Promise.resolve();
-  function writeScore(match, ga, gb) {
+  function writeScore(match, ga, gb, final=false) {
     const key = match.data + ' ' + match.vremya + ' ' + match.blok + '/' + match.kort;
-    const job = pending.then(() => call({action:'save',row:match.row,key,ga,gb}));
+    const job = pending.then(() => call({action:'save',row:match.row,key,ga,gb,final,beforeA:String(match.ga),beforeB:String(match.gb)}));
     pending = job.catch(() => {});
     return job;
   }
@@ -434,7 +438,7 @@ body>*{max-width:560px;margin-inline:auto}
       return vuz(v) + ' · ' + (lineup || 'состав не указан') + ' — ' + (i?st.gb:st.ga);
     }).join('\n');
     $('#review-note').textContent = (st.pa || st.pb ? 'Очки '+$('#pa').textContent+':'+$('#pb').textContent+' в незавершённом гейме не учитываются. ' : '') +
-      'Геймы уже отправляются онлайн.';
+      (cur.confirmed ? 'Было ' + cur.ga + ':' + cur.gb + ' → станет ' + st.ga + ':' + st.gb + '. Пересчитаются личная статистика и итоги тура.' : 'Геймы уже отправляются онлайн.');
     review.showModal();
   };
   editScore.onclick = () => review.close();
@@ -447,13 +451,17 @@ body>*{max-width:560px;margin-inline:auto}
     confirmScore.textContent = 'Сохраняю…';
     try {
       clearTimeout(timer); ++seq;
-      const result = await writeScore(match,ga,gb);
+      const result = await writeScore(match,ga,gb,true);
       if (result.relogin) { review.close(); return; }
+      if (result.ok && !result.confirmed) {
+        $('#review-error').textContent = 'Геймы записаны, но сервер не подтвердил итог. Сообщите организатору.';
+        return;
+      }
       if (!result.ok) {
         $('#review-error').textContent = result.error || 'Сервер отклонил результат';
         return;
       }
-      match.ga=String(ga); match.gb=String(gb); match.sudya=result.name;
+      match.confirmed=true; match.ga=String(ga); match.gb=String(gb); match.sudya=result.name;
       st.pa=st.pb=0; hist=[]; gameMsg=''; draw();
       review.close();
       setStatus('Результат сохранён ✓ '+ga+':'+gb,'ok');
@@ -466,6 +474,10 @@ body>*{max-width:560px;margin-inline:auto}
     }
   };
   function queueSave(clear) {
+    if (cur.confirmed) {
+      setStatus('Черновик правки. Проверьте и сохраните итог.', '');
+      return;
+    }
     const match=cur, ga=clear?'':st.ga, gb=clear?'':st.gb, my=++seq;
     clearTimeout(timer); $('#back').disabled = true; setStatus('Сохраняю…');
     timer = setTimeout(async () => {
