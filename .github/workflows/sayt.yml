@@ -35,7 +35,6 @@ jobs:
 
       - name: Забрать данные из Google Таблицы
         id: run
-        continue-on-error: true
         run: python3 scripts/obnovit.py
 
       - name: Есть ли что выкладывать
@@ -67,7 +66,3 @@ jobs:
         id: deploy
         if: steps.nado.outputs.da == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
-
-      - name: Отметить ошибку обновления
-        if: steps.run.outcome == 'failure'
-        run: echo "::warning::Часть данных не обновилась, подробности в шаге «Забрать данные»"
