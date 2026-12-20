@@ -788,6 +788,7 @@ a{color:inherit}
       const nomer = num(pick(r, 'nomer', '№', 'номер'));
       const p = { v, pol, rk: rk && rk <= 3 ? rk : null, last, first, nomer, num: String(pick(r, 'igrovoj', 'игровой') || '').trim(), kurs: String(pick(r, 'kurs', 'курс') || '').trim(), fak: String(pick(r, 'fakultet', 'факультет') || '').trim(), rost: String(pick(r, 'rost', 'рост') || '').trim(), ruka: String(pick(r, 'ruka', 'рука') || '').trim(), razr: String(pick(r, 'razryad', 'разряд') || '').trim(), foto: String(pick(r, 'foto', 'фото') || '').trim(), primer: !!pick(r, 'primer', 'пример') };
       p.id = num(v) + '-' + nomer;
+      p.publicId = String(r['№ ссылки'] || '').trim();
       return p;
     }).filter(p => p.v && p.last && p.nomer);
   }
@@ -1227,7 +1228,11 @@ a{color:inherit}
   }
   function go(id, push) {
     cur = id; tab = 'me'; viewMatches.w = '';
-    const u = new URL(location.href); if (id) u.searchParams.set('id', id); else u.searchParams.delete('id');
+    const u = new URL(location.href);
+    const key = DEMO ? id : byId(id)?.publicId;
+    u.searchParams.delete('tgWebAppStartParam');
+    if (key && (DEMO || validPublicId(key))) u.searchParams.set('id', key);
+    else u.searchParams.delete('id');
     history[push ? 'pushState' : 'replaceState'](null, '', u);
     render(); scrollTo(0, 0);
   }
@@ -1266,7 +1271,7 @@ a{color:inherit}
     document.querySelector('.pose-switch [aria-pressed=true]')?.focus({preventScroll:true});
   });
   document.addEventListener('input', e => { if (e.target.name === 'k') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); e.target.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v; } });
-  addEventListener('popstate', () => { cur = new URLSearchParams(location.search).get('id') || store.get(); render(); });
+  addEventListener('popstate', () => { resolveProfile(); render(); });
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
   document.addEventListener('click', e => {
@@ -1322,17 +1327,21 @@ a{color:inherit}
     liveDay = rows.some(x => x.d === nowMsk().slice(0, 10));
     render();
   }
-  /* личная ссылка в Telegram: t.me/studenttennisleague_bot?startapp=6-1 → Telegram передает tgWebAppStartParam */
-  const sp = /^\d+-\d+$/.test(qs.get('tgWebAppStartParam') || '') ? qs.get('tgWebAppStartParam') : '';
-  const qid = qs.get('id') || sp;
-  cur = qid || store.get();
-  const claim = () => { if (!useKod() && qid && !store.get()) store.set(qid); };
+  // Публичная ссылка никогда не назначает владельца профиля.
+  const validPublicId = key => /^[a-f0-9]{32}$/.test(key);
+  function resolveProfile() {
+    const params = new URLSearchParams(location.search);
+    const key = params.get('id') ?? params.get('tgWebAppStartParam');
+    if (key === null) { cur = store.get(); return; }
+    const matches = players.filter(p => DEMO ? p.id === key : validPublicId(key) && p.publicId === key);
+    cur = matches.length === 1 ? matches[0].id : null;
+    if (cur) tab = 'me';
+  }
   render();
   (async () => {
     const cfg = await getJson('../data/istochniki.json') || {};
     const id = DEMO || qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
-    claim();
     if (API && qs.get('kod')) {
       const k = qs.get('kod');
       // код из QR сразу убираем из адресной строки и истории браузера
@@ -1340,10 +1349,10 @@ a{color:inherit}
       loginKod(k);
     }
     const J = await getJson(DEMO ? '../data/igroki-demo.json' : '../data/igroki.json');
-    setPlayers(J && J.igroki); ready = true; render();
+    setPlayers(J && J.igroki); resolveProfile(); ready = true; render();
     if (id) {
       /* лист «Игроки» главнее файла, если DT его заведет (нужен столбец «Фамилия») */
-      sheet(id, cfg.list_igroki || 'Игроки').then(list => { if (list.length && Object.keys(list[0]).some(h => /^(фамил|фио)/.test(h))) { setPlayers(list); render(); } }).catch(() => {});
+      sheet(id, cfg.list_igroki || 'Игроки').then(list => { if (list.length && Object.keys(list[0]).some(h => /^(фамил|фио)/.test(h))) { setPlayers(list); resolveProfile(); render(); } }).catch(() => {});
     }
     const cached = async () => { const L = await getJson('../data/liga.json'); if (L) { raw = { v: L.vuzy, m: L.matchi }; loaded = true; reload(); } };
     /* «Составы» — пишет пульт судьи; если листа еще нет, Google может отдать другой лист — берем только строки с «Ракетка» и «Пол» */
