@@ -223,7 +223,8 @@ body.menu-lock{overflow:hidden}
 .lb-change.up{color:#55df94}
 .lb-change.up svg{transform:scaleY(-1)}
 .lb-change.down{color:#ff6969}
-.lb-cover .lb-face{width:42%;right:8%;top:12%}
+.lb-cover .lb-face{width:42%;right:8%;top:9%}
+.lb-mock{position:absolute;right:4%;bottom:5%;font:500 clamp(10px,2.4cqw,14px)/1.2 var(--disp);color:#e2ded9;background:#111c;border-radius:4px;padding:3px 6px}
 .lb-cover:has(.lb-face) .lb-crest{width:12%;right:2%;top:4%}
 .lb-profile{display:block;color:#ff984d;margin-top:12px;font-weight:600}
 @media(max-width:420px){.lb-person img{display:none}.lb-cols{font-size:10px;letter-spacing:0}.lb-sort span{display:none}}
@@ -1367,15 +1368,18 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     if (!active) { card.innerHTML=''; return; }
     const p = active, rank = group.findIndex(x=>x.score===p.score)+1;
     const title = !played ? 'До старта сезона' : rank===1 ? 'Лидер сезона' : rank+' место';
-    const portrait = /^(?:https:\/\/|\/?img\/)/i.test(p.photo) ? p.photo : '';
+    const photo = /^(?:https:\/\/|\/?img\/)/i.test(p.photo) ? p.photo : '';
     const n = p.lastDelta;
     const label = n>0 ? '+'+n : n<0 ? '−'+Math.abs(n) : '0';
     const arrow = n ? '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 4L16 17M6 17H16V7"/></svg>' : '';
     const change = n==null ? '' : '<span class="lb-change '+(n>0?'up':n<0?'down':'')+'" title="За последний матч" aria-label="За последний матч '+label+'">'+arrow+label+'</span>';
+    // Только первые четыре участника Финуниверситета, до появления их реальных фотографий.
+    const mock = !photo && /^Вуз 6:[1-4]$/.test(p.id);
+    const portrait = mock ? (p.gender==='f' ? 'img/igrok-zh.webp' : 'img/igrok-m-profile.webp') : photo;
     card.innerHTML='<div class="lb-cover" data-place="'+(played ? rank : '')+'">'+
       (portrait ? '<img class="lb-face" src="'+esc(portrait)+'" alt="" referrerpolicy="no-referrer">' : '')+badge(p,'lb-crest')+
       '<div class="lb-copy"><small>'+title+' · 2027</small><strong>'+change+p.score+'</strong><small>Рейтинг в лиге</small>'+
-      '<h3>'+esc(p.name)+'</h3><p>'+nm(p.team)+'</p></div></div>'+
+      '<h3>'+esc(p.name)+'</h3><p>'+nm(p.team)+'</p></div>'+(mock ? '<span class="lb-mock">ИИ-макет</span>' : '')+'</div>'+
       '<div class="lb-stats">'+[['Матчи',p.played],['Победы',p.wins],['Очки',p.points],['Вклад',p.contribution.toLocaleString('ru-RU')]]
         .map(([label,value])=>'<div><b>'+value+'</b>'+label+'</div>').join('')+'</div>'+
       (/^[a-f0-9]{32}$/.test(p.publicId) ? '<a class="lb-profile" href="igrok/?id='+p.publicId+'">Профиль игрока →</a>' : '');
