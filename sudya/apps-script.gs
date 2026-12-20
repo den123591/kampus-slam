@@ -46,6 +46,9 @@ function doGet(e) {
   var req = {};
   try { req = JSON.parse(q); } catch (err) {}
   var cb = e && e.parameter && e.parameter.cb;
+  if (req.action === 'mixSnapshot') return jsonp_({
+    mix: mixRead_(), vuzy: publicSheet_('Вузы'), matchi: publicSheet_('Матчи'), sostav: publicSheet_('Составы')
+  }, cb);
   if (req.action === 'sheet') return jsonp_(publicSheet_(req.list), cb);
   if (req.action === 'kod') return jsonp_(loginKod_(req.kod), cb);
   // PIN только через POST: в адресе (GET) он попадает в журналы и историю браузера
@@ -253,7 +256,32 @@ function handle_(req) {
   return res;
 }
 
+// Один временный микст. В хранилище только счёт, без персональных данных.
+function mixRead_() {
+  var raw = PropertiesService.getScriptProperties().getProperty('practice:mix1');
+  var m = raw && JSON.parse(raw);
+  return m && m.expires > Date.now() ? m : null;
+}
+
+function mixWrite_(req) {
+  var clear = req.ga === '' && req.gb === '';
+  var valid = function(n) { return Number.isInteger(n) && n >= 0 && n <= 40; };
+  if (req.row !== -1 || (!clear && (!valid(req.ga) || !valid(req.gb))) ||
+      (req.final && (clear || req.ga + req.gb === 0))) return {ok:false,error:'Проверьте счёт микста'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var m = {ga:req.ga,gb:req.gb,confirmed:req.final === true,expires:Date.now()+4*3600000};
+    if (clear) props.deleteProperty('practice:mix1');
+    else props.setProperty('practice:mix1', JSON.stringify(m));
+    return {ok:true,practice:true,confirmed:m.confirmed,saved:{row:-1,ga:m.ga,gb:m.gb}};
+  } finally { lock.releaseLock(); }
+}
+
 function handleJudge_(ss, req, name) {
+  if (req.action === 'mixWrite') return mixWrite_(req);
+  if (req.action === 'mixOpen') return {ok:true,practice:true,mix:mixRead_()};
   var sh = ss.getSheetByName(LIST_MATCHI);
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
