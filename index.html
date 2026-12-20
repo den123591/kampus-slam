@@ -988,7 +988,7 @@ window.addEventListener('resize',function(){if(innerWidth>760)set(false)});})();
         <div class="gd"><div><b>Каждый гейм делает <span>разницу</span></b><small>Место в таблице — сумма выигранных геймов за сезон</small></div><div class="wl">Соорганизатор <img src="img/winline-logo.png" alt="WINLINE"></div></div>
         <div class="tbl-wrap"><table>
           <thead><tr><th>#</th><th>Вуз</th><th>Игры</th><th>Очки</th></tr></thead>
-          <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk">Ф</span>Финансовый университет</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk">2</span>Вуз 2</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk">3</span>Вуз 3</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk">4</span>Вуз 4</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk">5</span>Вуз 5</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk">6</span>Вуз 6</span></td><td>0</td><td class="g">0</td></tr></tbody>
+          <tbody><tr class="po"><td class="pos">1</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-hse.svg" alt="" width="30" height="30"></span>Высшая школа экономики</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">2</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-gubkin.webp" alt="" width="30" height="30"></span>Губкинский университет</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">3</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-mgimo.svg" alt="" width="30" height="30"></span>МГИМО</span></td><td>0</td><td class="g">0</td></tr><tr class="po"><td class="pos">4</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-bauman.svg" alt="" width="30" height="30"></span>МГТУ им. Н. Э. Баумана</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">5</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-reu.webp" alt="" width="30" height="30"></span>РЭУ им. Г. В. Плеханова</span></td><td>0</td><td class="g">0</td></tr><tr><td class="pos">6</td><td><span class="uni"><span class="mk lg"><img src="img/vuz-finu.svg" alt="" width="30" height="30"></span>Финансовый университет</span></td><td>0</td><td class="g">0</td></tr></tbody>
         </table></div>
         <p class="tbl-note"><i></i>Зона плей-офф. Очки — выигранные геймы, 1 гейм = 1 очко. <a href="#rating">Рейтинг игроков ↓</a></p>
       </div>
@@ -1245,8 +1245,8 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   function renderTable(rows) {
     $('#standings tbody').innerHTML = rows.map((r, i) => {
       const own = names[r.v] && !/^вуз\s*\d/i.test(names[r.v]) ? names[r.v] : '';
-      const name = own || (TBL_VUZ[r.v] || [r.v])[0], logo = own ? '' : (TBL_VUZ[r.v] || [])[1];
-      const mk = logo ? '<img src="' + logo + '" alt="" width="30" height="30" loading="lazy">' : esc(own ? name.trim()[0].toUpperCase() : (TBL_VUZ[r.v] ? '?' : (r.v.match(/\d+/) || [i + 1])[0]));
+      const name = own || (TBL_VUZ[r.v] || [r.v])[0], logo = BD_LOGO(r.v);
+      const mk = logo ? '<img src="' + logo + '" alt="" width="30" height="30">' : esc(own ? name.trim()[0].toUpperCase() : (TBL_VUZ[r.v] ? '?' : (r.v.match(/\d+/) || [i + 1])[0]));
       return '<tr' + (i < 4 ? ' class="po"' : '') + '><td class="pos">' + (i + 1) + '</td><td><span class="uni"><span class="mk' + (logo ? ' lg' : '') + '">' + mk + '</span>' + esc(name) + '</span></td><td>' + r.i + '</td><td class="g">' + r.pts + '</td></tr>';
     }).join('');
   }
