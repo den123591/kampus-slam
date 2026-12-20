@@ -107,7 +107,23 @@ def update_liga(cfg, csv_vuzy=None, csv_matchi=None):
     return changed
 
 
+def stamp_profiles():
+    """Пишем версию только при сборке сайта, независимо от доступности таблицы."""
+    import hashlib
+    from pathlib import Path
+    marker = b'__STL_PROFILE_BUILD__'
+    for page in Path(ROOT).glob('*/index.html'):
+        src = page.read_bytes()
+        if marker not in src:
+            continue
+        version = hashlib.sha256(src).hexdigest()[:16]
+        page.write_bytes(src.replace(marker, version.encode('ascii')))
+        page.with_name('profile-version.txt').write_text(version, encoding='ascii')
+
+
 def main():
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        stamp_profiles()
     ap = argparse.ArgumentParser()
     ap.add_argument('--csv-vuzy')
     ap.add_argument('--csv-matchi')
