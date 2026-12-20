@@ -669,6 +669,7 @@ a{color:inherit}
 .bio dl>div{border-top:1px solid #393939;padding:10px 0}
 .bio dt{font:400 13px var(--disp);color:#c8c3bd;flex:none}
 .bio dd{font:600 15px var(--disp);text-align:right}
+
 </style>
 </head>
 <body>
@@ -731,7 +732,7 @@ a{color:inherit}
 
   let names = {}, rows = [], players = [], loaded = false, ready = false, tab = DEMO && qs.get('tab') === 'matches' ? 'matches' : 'league', cur = null; /* DT 16.12: первым открывается «Лига», профиль — 4-я вкладка и кнопка в шапке */
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
-  const mark = (v, cls = 'mk') => { const z = VUZ[v] || [], own = names[v] && !/^вуз\s*\d/i.test(names[v]); return '<span class="' + cls + '">' + (!own && z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
+  const mark = (v, cls = 'mk') => { const z = VUZ[v] || []; return '<span class="' + cls + '">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
 
   /* какие ракетки играют матч: «Одиночка, парни, 3-я ракетка», «Мужская пара 1 (парни 1 и 2)», «Микст 1 (парень 2 и девушка 2)» */
   function slots(name) {
@@ -846,7 +847,7 @@ a{color:inherit}
 
   /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
   function rating(pol) {
-    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; }).filter(r => DEMO || r.c.rk || r.n)
+    const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; })
       .sort((a, b) => b.ovr - a.ovr || b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
     l.forEach((r, i) => r.pl = i && r.ovr === l[i - 1].ovr ? l[i - 1].pl : i + 1);
     return l;
@@ -908,13 +909,20 @@ a{color:inherit}
       '<div class="h">' + kindLine(m) + '</div><div class="sc">' + sc + '</div>' +
       '<div class="s"><span class="op">против ' + mark(m.opp, 'mk s') + esc(vName(m.opp)) + '</span>' + tourL(m.t) + ' · корт ' + esc(m.kort) + ' · ' + m.start + '–' + m.end + '</div></div>';
   }
+  // Встречи вуза до объявления состава показываем только в календаре.
+  function teamCalendar(p, personal) {
+    const keys = new Set(personal.map(x => x.d + x.time));
+    const extra = rows.filter(x => !x.past && (x.a === p.v || x.b === p.v) && !keys.has(x.d + x.time))
+      .map(x => ({ ...x, opp: x.a === p.v ? x.b : x.a, teamOnly: true, has: false }));
+    return personal.concat(extra).sort((a,b) => (a.d+a.time+a.start).localeCompare(b.d+b.time+b.start));
+  }
   function nextCard(list) {
     const n = list.find(m => !m.past);
     if (!n) return list.length ? '<div class="next"><div class="k">Сезон</div><div class="t">Все матчи сыграны</div><div class="m">Финал — 12 июня 2027</div></div>' : '';
     const days = Math.round((Date.parse(n.d + 'T00:00:00Z') - Date.parse(nowMsk().slice(0, 10) + 'T00:00:00Z')) / 864e5);
     const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня';
     const meet = list.filter(m => m.d === n.d && m.time === n.time);
-    return '<div class="sec duels upcoming"><div class="up-title">Следующий матч<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
+    return '<div class="sec duels upcoming"><div class="up-title">' + (n.teamOnly ? 'Встреча вуза' : 'Следующий матч') + '<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
       tickets(meet, list) + '</div>';
   }
   /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
@@ -963,7 +971,7 @@ a{color:inherit}
         '<div class="tile"><b>' + s.avg + '</b><small>Очков за матч</small></div>' +
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
         rankStrip(p) + '</section>' + chart(list)) +
-      '<section class="sec">' + (nextCard(list) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
+      '<section class="sec">' + (nextCard(teamCalendar(p, list)) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
       aboutBlock(p, rk) + '</div>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
@@ -986,7 +994,7 @@ a{color:inherit}
   const f1 = x => x.toFixed(1).replace('.', ',');
   const ord = p => p.pol === 'm' ? 'среди парней' : 'среди девушек';
   function statsV(p, list, s, share) {
-    const R = rankInfo(p), cols = perTour(list), done = cols.filter(c => c.has), pl = R.me && R.me.n ? R.me.pl : null;
+    const R = rankInfo(p), cols = perTour(teamCalendar(p, list)), done = cols.filter(c => c.has), pl = R.me ? R.me.pl : null;
     const head = '<h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2>';
     const lbl = c => (/^\d+$/.test(c.m.t) ? 'Т' + c.m.t : '');
     if (SV === 'a') {
@@ -994,11 +1002,11 @@ a{color:inherit}
       const C = 2 * Math.PI * 42, off = C * (1 - Math.min(share, 100) / 100);
       const dn = cols.filter(c => c.has), mx = Math.max(...dn.map(c => c.pts), 1);
       const W = 300, H = 100, n = Math.max(cols.length - 1, 1), xy = (i, v) => [(i / n * W).toFixed(1), (H - v / mx * (H - 22) - 4).toFixed(1)];
-      const P = cols.map((c, i) => c.has ? xy(i, c.pts) : null), pts = P.filter(Boolean);
+      const P = cols.map((c, i) => c.has || !done.length ? xy(i, c.pts) : null), pts = P.filter(Boolean);
       const graph = pts.length ? '<div class="sa-ch"><div class="sa-ct">Очки по турам<small>сколько геймов взял за встречу</small></div>' +
         '<div class="lg2"><svg viewBox="-12 -4 ' + (W + 24) + ' ' + (H + 8) + '" preserveAspectRatio="none"><path class="ar" d="M' + pts[0][0] + ',' + H + ' L' + pts.map(q => q.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + H + 'Z"/><polyline class="ln" points="' + pts.map(q => q.join(',')).join(' ') + '"/></svg>' +
-        cols.map((c, i) => { const [x, y] = xy(i, c.has ? c.pts : 0); return c.has ? '<span class="dt" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((+y + 4) / (H + 8)) * 100).toFixed(1) + '%"><b>' + c.pts + '</b></span>' : '<span class="dt no" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((H + 4) / (H + 8)) * 100).toFixed(1) + '%"></span>'; }).join('') + '</div>' +
-        '<div class="lg2-l">' + cols.map((c, i) => '<span style="left:' + ((((i / n * W) + 12) / (W + 24)) * 100).toFixed(1) + '%">' + mark(c.m.opp, 'mk s') + lbl(c).replace('Т', 'Тур ') + '<small>' + (c.has ? esc(SHORT[c.m.opp] || '') : 'скоро') + '</small></span>').join('') + '</div></div>' : '';
+        cols.map((c, i) => { const [x, y] = xy(i, c.has ? c.pts : 0); return c.has || !done.length ? '<span class="dt" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((+y + 4) / (H + 8)) * 100).toFixed(1) + '%"><b>' + c.pts + '</b></span>' : '<span class="dt no" style="left:' + (((+x + 12) / (W + 24)) * 100).toFixed(1) + '%;top:' + (((H + 4) / (H + 8)) * 100).toFixed(1) + '%"></span>'; }).join('') + '</div>' +
+        '<div class="lg2-l">' + cols.map((c, i) => '<span style="left:' + ((((i / n * W) + 12) / (W + 24)) * 100).toFixed(1) + '%">' + mark(c.m.opp, 'mk s') + lbl(c).replace('Т', 'Тур ') + '<small>' + (esc(SHORT[c.m.opp] || '')) + '</small></span>').join('') + '</div></div>' : '';
       return '<section class="sec">' + head + '<div class="sa' + (SC ? ' t-' + SC : '') + '">' +
         '<div class="sa-top"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + share + '%</b><small>очков вуза<br>принес игрок</small></div>' +
         '<div class="sa-r"><div class="pts">' + s.gw + '<small>' + och(s.gw) + ' за сезон<br>(выигранные геймы)</small></div>' +
@@ -1077,7 +1085,6 @@ a{color:inherit}
     const dates = [...new Set(season.map(m => m.d + m.time))].sort();
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
     const me = p0();
-    const ph = (p, v) => p && portraits[p.id] || '../img/duel/' + me.pol + (VUZY.indexOf(v) + 1) + '.webp';
     const lg = v => {
       const [name, logo, letter] = VUZ[v] || [];
       const label = (name || vName(v)).replace('Н. Э.', 'Н. Э.').replace('Г. В.', 'Г. В.');
@@ -1091,11 +1098,12 @@ a{color:inherit}
       const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
       const [a, b] = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
       const date = +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1];
+      const photos = !m.teamOnly && op && portraits[me.id] && portraits[op.id];
       return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
-        '<span class="portraits"><img class="pa" src="' + esc(ph(me, me.v)) + '" alt=""><img class="pb" src="' + esc(ph(op, m.opp)) + '" alt=""></span>' +
+        (!photos ? '' : '<span class="portraits"><img class="pa" src="' + esc(portraits[me.id]) + '" alt=""><img class="pb" src="' + esc(portraits[op.id]) + '" alt=""></span>') +
         '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + lg(me.v) + lg(m.opp) + '</span>' +
         '<img class="sponsor" src="../img/winline-logo.png" alt="Winline"></div></div>' +
-        '<div class="info"><span>Сокольники</span><span>Старт в <b>' + m.time + '</b></span>' +
+        '<div class="info"><span>' + (m.teamOnly ? 'Встреча вуза' : 'Сокольники') + '</span><span>Старт в <b>' + m.time + '</b></span>' +
         (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' : '') + '</div></article>';
     }).join('');
   }
@@ -1103,11 +1111,10 @@ a{color:inherit}
   const MV = 'c'; /* DT 07.12: билеты, один на встречу */
   function viewMatches(p) {
     const list = myMatches(p), done = list.filter(m => m.past).reverse();
-    /* DT 07.12: в предстоящих — только 3 ближайшие встречи */
-    const near = [...new Set(list.filter(m => !m.past).map(m => m.d + m.time))].slice(0, 3), up = list.filter(m => !m.past && near.includes(m.d + m.time));
+    const calendar = teamCalendar(p, list), up = calendar.filter(m => !m.past);
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
     const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
-    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, list) : meetBlocks(show);
+    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, calendar) : meetBlocks(show);
     return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
       '<div class="seg"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
       '<section class="sec duels">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
@@ -1161,7 +1168,7 @@ a{color:inherit}
     const vz = r => esc(SHORT[r.c.v] || vName(r.c.v));
     const mine = r => r.c.id === p.id ? ' mi' : '';
     const seg = '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-    let body = '<div class="empty">Рейтинг появится после первых матчей</div>';
+    let body = '<div class="empty">Пока нет игроков в этой категории</div>';
     if (l.length) {
       const L = l[0], VZ = VUZ[L.c.v] || [vName(L.c.v), '', ''];
       const ph = L.c.foto || (L.c.pol === 'f' ? PHOTO.f : '../img/igrok-m-profile.webp');
@@ -1170,10 +1177,10 @@ a{color:inherit}
         '<span class="sc"><b>' + L.ovr + '</b><small>Рейтинг в лиге</small>' + (VZ[1] ? '<img class="lgm" src="' + esc(dk(VZ[1])) + '" alt="' + esc(VZ[0]) + '">' : '') /* DT 17.12: логотип в родных цветах */ + '</span>' +
         '<span class="nmL">' + nm(L) + '</span></button>';
       const two = l.slice(1, 3).map(r => '<button type="button" class="c' + mine(r) + '" data-id="' + esc(r.c.id) + '">' + img(r.c) + '<span class="n"><i>' + r.pl + ' место</i>' + nm(r) + '<small>' + vz(r) + '</small><b>' + r.ovr + '</b></span></button>').join('');
-      const rest = l.slice(3, 10).map(r => '<button type="button" class="ln' + mine(r) + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + img(r.c) + '<span class="n">' + nm(r) + '<small>' + vz(r) + '</small></span><b>' + r.ovr + '</b></button>').join('');
+      const rest = l.slice(3).map(r => '<button type="button" class="ln' + mine(r) + '" data-id="' + esc(r.c.id) + '"><span class="p">' + r.pl + '</span>' + img(r.c) + '<span class="n">' + nm(r) + '<small>' + vz(r) + '</small></span><b>' + r.ovr + '</b></button>').join('');
       body = lead + (two ? '<div class="rb6t">' + two + '</div>' : '') + (rest ? '<div class="rb2">' + rest + '</div>' : '');
     }
-    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>Топ-10</small></h2>' + seg + body + '</section>'; /* DT 17.12: пояснение про Эло под рейтингом убрано */
+    return '<section class="sec rbx" id="rating"><h2>Рейтинг игроков<small>' + l.length + '</small></h2>' + seg + body + '</section>'; /* DT 17.12: пояснение про Эло под рейтингом убрано */
   }
   const plIn = q => '<img src="' + esc(q.foto || PHOTO[q.pol]) + '" alt=""><b>' + esc(q.nomer) + '</b><i>' + (q.pol === 'm' ? 'М' : 'Ж') + (q.rk ? ' · Р' + q.rk : '') + '</i><span>' + esc(q.last) + '<small>' + esc(q.first) + '</small></span>';
   /* DT 10.12: «мой» профиль — только по личному коду (выдает ответственный вуза), как PIN у судей.
