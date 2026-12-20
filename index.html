@@ -1772,6 +1772,92 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 function pos(){var r=w.getBoundingClientRect();d.style.top=r.bottom+'px';d.style.left=Math.min(r.left,innerWidth-d.offsetWidth-8)+'px'}
 w.addEventListener('mouseenter',pos);w.addEventListener('focusin',pos);})();
 </script>
+<!-- Временный виджет микста. Удаляется целиком вместе с demoRating_ в Apps Script. -->
+<style>
+#demo-rating{margin:18px 0 0;background:#111;color:#fff;border-radius:14px;font:500 15px/1.35 Rubik,Arial,sans-serif;overflow:hidden;text-align:left}
+#demo-rating summary{padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;letter-spacing:0;text-transform:none;color:#fff}
+#demo-rating summary::-webkit-details-marker{display:none}
+#demo-rating summary:after{content:'+';margin-left:auto;font-size:22px;color:#ff812a;border:0;transform:none;width:auto;height:auto}
+#demo-rating[open] summary:after{content:'−'}
+#demo-rating summary span{color:#ff812a;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+#demo-rating .dm-body{padding:0 16px 16px}
+#demo-rating .dm-score{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;color:#ddd;padding:12px;background:#201810;border-radius:10px}
+#demo-rating .dm-score b{color:#ff812a;font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+#demo-rating .dm-player{display:grid;grid-template-columns:20px minmax(0,1fr) auto 48px;align-items:center;gap:6px;border-bottom:1px solid #333;min-height:44px;overflow-wrap:anywhere}
+#demo-rating .dm-player span:first-child{color:#ff812a}
+#demo-rating .dm-player span:last-child{text-align:right;font-size:14px}
+#demo-rating .dm-player b{font-size:18px;font-variant-numeric:tabular-nums}
+#demo-rating .dm-note{margin-top:12px;color:#ccc;font-size:13px}
+#demo-rating .dm-state{margin-top:8px;color:#ffaf74;font-size:14px}
+</style>
+<script>
+(() => {
+  const box=document.createElement('details');
+  box.id='demo-rating';
+  box.innerHTML='<summary>Демо рейтинга <span>Вне сезона</span></summary>'+
+    '<div class="dm-body"><div class="dm-output"></div><div class="dm-state" role="status">Загружаем микст…</div>'+
+    '<div class="dm-note">Один тестовый матч. Стартовый рейтинг — 1000. Счёт меняется по ходу игры, рейтинг — после подтверждения судьёй. В сезон не входит.</div></div>';
+  document.getElementById('standings').append(box);
+  const state=box.querySelector('.dm-state'), output=box.querySelector('.dm-output');
+  let timer, pending=false, api, previous='';
+  function draw(data) {
+    const {names,score,final}=data;
+    if (!data.ok || !data.demo || !Array.isArray(names) || names.length!==4 ||
+        typeof final!=='boolean' || (score===null ? final : !Array.isArray(score) || score.length!==2 ||
+        !score.every(x=>Number.isInteger(x) && x>=0 && x<=40))) throw Error('demo');
+    state.textContent=final?'Микст · Результат подтверждён':score?'Микст · Идёт игра':'Микст · До начала матча';
+    const signature=JSON.stringify(data);
+    if(signature===previous) return;
+    const board=document.createElement('div');
+    board.className='dm-score';
+    board.innerHTML='Пара А <b></b> Пара Б';
+    board.querySelector('b').textContent=score?score.join(' : '):'– : –';
+    output.replaceChildren(board);
+    // В этом миксте обе пары стартуют с 1000. Эло K=60, ожидание каждой пары 0,5.
+    const delta=final?30*Math.sign(score[0]-score[1]):0;
+    names.forEach((name,i)=>{
+      const row=document.createElement('div'), d=i<2?delta:-delta;
+      row.className='dm-player';
+      row.innerHTML='<span></span><span></span><b></b><span></span>';
+      const [pair,player,rating,change]=row.children;
+      pair.textContent=i<2?'А':'Б';
+      player.textContent=name;
+      rating.textContent=1000+d;
+      if(final){
+        change.textContent=d>0?'↗ +'+d:d<0?'↘ −'+Math.abs(d):'0';
+        change.style.color=d>0?'#64e7a3':d<0?'#ff7373':'#ccc';
+      }
+      output.append(row);
+    });
+    previous=signature;
+  }
+  async function refresh(){
+    clearTimeout(timer);
+    if(!box.open || document.hidden || pending) return;
+    pending=true;
+    const controller=new AbortController(), signal=controller.signal;
+    const limit=setTimeout(()=>controller.abort(),15000);
+    try {
+      if(!api) api=(await (await fetch('data/istochniki.json',{signal,cache:'no-cache'})).json()).pult_api;
+      if(!api) throw Error('config');
+      const response=await fetch(api,{method:'POST',credentials:'omit',signal,
+        body:JSON.stringify({action:'demoRating'})});
+      draw(await response.json());
+    } catch {
+      state.textContent=previous?'Нет связи. Показаны последние данные.':'Демо пока недоступно. Повторяем подключение…';
+    } finally {
+      clearTimeout(limit);
+      pending=false;
+      if(box.open && !document.hidden) timer=setTimeout(refresh,15000);
+    }
+  }
+  box.addEventListener('toggle',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('online',refresh);
+  if(location.hash==='#demo-rating'){box.open=true;box.scrollIntoView({block:'center'});}
+})();
+</script>
+<!-- Конец временного виджета -->
 <script src="/cookie.js" defer></script>
 </body>
 </html>

@@ -85,9 +85,30 @@ function sandbox_(req) {
   })};
 }
 
+/* Временный публичный виджет. Фиксированный микст, только чтение. */
+function demoRating_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Тест');
+  if (!sh || sh.getSheetId() !== 771203) return {ok:false};
+  var row = sh.getRange('B5:D5').getValues()[0];
+  var empty = row.every(function(x) { return x === ''; });
+  if (!empty && (['Идёт','Подтверждён'].indexOf(row[2]) < 0 ||
+      !row.slice(0,2).every(function(x) { return Number.isInteger(x) && x >= 0 && x <= 40; }))) return {ok:false};
+  var list = readIgroki_(ss);
+  var names = [1,3,2,4].map(function(n) {
+    var found = list.filter(function(p) { return p.vuz === 6 && p.nomer === n; });
+    if (found.length !== 1) return '';
+    var fio = found[0].fio.trim().split(/\s+/);
+    return fio[0] + (fio[1] ? ' ' + fio[1][0] + '.' : '');
+  });
+  if (names.indexOf('') >= 0) return {ok:false};
+  return {ok:true, demo:true, names:names, score:empty ? null : row.slice(0,2), final:row[2] === 'Подтверждён'};
+}
+
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  if (req.action === 'demoRating') return json_(demoRating_());
   if (req.action === 'sandbox') return json_(sandbox_(req));
   if (req.action === 'kod') return json_(loginKod_(req.kod)); // профиль игрока: код в теле запроса, не в адресе
   if (req.update_id) {
