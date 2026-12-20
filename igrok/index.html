@@ -621,6 +621,13 @@ a{color:inherit}
 .rb6c .sc small{margin:6px 0 0 3px;font:700 11px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:#bdb8b0}
 .rb6c .lgm{display:block;width:150px;height:62px;margin:16px 0 0 3px;object-fit:contain;object-position:left center} /* DT 17.12: официальный логотип вуза как есть, без обводок */
 .rb6c .nmL{position:absolute;left:16px;bottom:20px;z-index:2;font:900 26px/1 var(--disp);letter-spacing:-.01em}
+.rbx{container-type:inline-size}
+@container (max-width:460px){
+  .rb6c .ph{right:4%;max-width:65%;object-fit:contain;object-position:center top}
+  .rb6c .sc b{font-size:min(84px,19cqw)}
+  .rb6c .sc small,.rb6c .cr{font-size:min(11px,2.8cqw)}
+  .rb6c .lgm{width:min(150px,39cqw)}
+}
 .rb6t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rb6t .c{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:#fff;text-align:left}
 .rb6t .c img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8;border:2px solid var(--red)}
