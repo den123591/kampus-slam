@@ -161,7 +161,7 @@ tr.po .pos{color:var(--red)}
 </div>
 
 <main id="doc"></main>
-<p class="note">Счет приходит сам из пульта судьи. В игровой день страница обновляется каждые 30 секунд, в другие дни — раз в 5 минут. Нажмите на встречу, чтобы открыть ее протокол.</p>
+<p class="note">После подтверждения всех матчей дня у судей есть час на проверку. Затем результаты публикуются автоматически. Нажмите на встречу, чтобы открыть ее протокол.</p>
 
 <script>
 (() => {
@@ -196,7 +196,7 @@ tr.po .pos{color:var(--red)}
   const mark = (v, cls = 'mk') => { const l = vLogo(v); return '<span class="' + cls + '">' + (l ? '<img src="' + l + '" alt="">' : '?') + '</span>'; };
   const uni = (v, side = '') => { const n = vName(v), tbd = /определя/i.test(n); return '<span class="uni ' + side + '">' + (side ? '' : mark(v)) + '<span class="' + (tbd ? 'tbd' : '') + '">' + esc(n) + '</span>' + (side ? mark(v) : '') + '</span>'; };
 
-  let meets = [], extras = [], updated = '', fromCopy = false, liveDay = false, current = 1;
+  let meets = [], extras = [], updated = '', current = 1;
 
   function build(vuzy, matchi) {
     names = {};
@@ -216,13 +216,13 @@ tr.po .pos{color:var(--red)}
       if (ga !== null && gb !== null) { x.ga += ga; x.gb += gb; x.n++; }
     });
     meets = [...map.values()].sort((p, q) => (p.d + p.time).localeCompare(q.d + q.time));
-    const now = nowMsk(); liveDay = false;
+    const now = nowMsk();
     meets.forEach((x, i) => {
       x.no = i + 1; x.vn = x.time < '17:00' ? 1 : 2; x.tl = /^\d+$/.test(x.t) ? 'Тур ' + x.t : x.t;
       const start = x.d + 'T' + x.time, end = new Date(Date.parse(start + ':00Z') + 3.5 * 3600e3).toISOString().slice(0, 16);
       x.started = now >= start; x.live = x.started && now <= end; x.over = now > end;
       x.done = x.n === x.rows.length && x.n > 0;
-      if (x.d === now.slice(0, 10)) liveDay = true;
+
       x.rows.sort((p, q) => (+p.blok || 9) - (+q.blok || 9) || (+p.kort || 9) - (+q.kort || 9));
     });
     return meets.length > 0;
@@ -314,8 +314,8 @@ tr.po .pos{color:var(--red)}
     const sel = $('#pick');
     sel.innerHTML = meets.map(x => '<option value="' + x.no + '"' + (x.no === current ? ' selected' : '') + '>' + esc(x.tl) + ' · Встреча ' + x.vn + ' · ' + human(x.d) + ' · ' + esc(vName(x.a)) + ' — ' + esc(vName(x.b)) + '</option>').join('');
     window.scrollTo(0, keep);
-    const s = $('#st'); s.className = 'st' + (fromCopy ? '' : ' on');
-    s.innerHTML = '<i></i>' + (fromCopy ? 'Копия таблицы' : 'Онлайн') + ' · ' + esc(updated);
+    const s = $('#st'); s.className = 'st';
+    s.innerHTML = '<i></i>' + 'Итоги тура' + ' · ' + esc(updated);
   }
 
   document.addEventListener('click', e => {
@@ -336,36 +336,24 @@ tr.po .pos{color:var(--red)}
   /* ссылка ?print=main|all|N — сразу нужный вид (для PDF) */
   const q = new URLSearchParams(location.search).get('print');
 
-  /* чтение Google Таблицы (как на сайте): JSONP gviz, запасной вариант — data/liga.json */
-  let jsonpN = 0;
-  function sheet(id, name) {
-    return new Promise((ok, bad) => {
-      const cb = '__vs' + (++jsonpN), sc = document.createElement('script');
-      const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
-      const t = setTimeout(() => { done(); bad(new Error('timeout')); }, 15000);
-      window[cb] = res => {
-        done();
-        if (!res || res.status === 'error' || !res.table) return bad(new Error('sheet'));
-        const heads = res.table.cols.map(c => String(c.label || '').trim().toLowerCase());
-        ok(res.table.rows.map(r => Object.fromEntries(heads.map((h, i) => [h, r.c[i] ? (typeof r.c[i].v === 'number' ? r.c[i].v : (r.c[i].v ?? r.c[i].f ?? '')) : '']))).filter(o => Object.values(o).some(v => v !== '')));
-      };
-      sc.onerror = () => { done(); bad(new Error('load')); };
-      /* DT 10.12: таблица закрыта — читаем через скрипт (pult_api), он отдает только открытые листы и столбцы */
-      sc.src = /^https:\/\/script\.google/.test(id) ? id + '?q=' + encodeURIComponent(JSON.stringify({ action: 'sheet', list: name })) + '&cb=' + cb + '&_=' + Date.now()
-        : 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(name) + '&tqx=responseHandler:' + cb + '&_=' + Date.now();
-      document.head.appendChild(sc);
-    });
-  }
   const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-  const stamp = () => { const n = nowMsk(); return 'обновлено ' + human(n.slice(0, 10)) + ' ' + n.slice(0, 4) + ', ' + n.slice(11, 16) + ' МСК'; };
+  const stamp = () => { const n = nowMsk(); return 'проверено ' + human(n.slice(0, 10)) + ' ' + n.slice(0, 4) + ', ' + n.slice(11, 16) + ' МСК'; };
   (async () => {
-    const cfg = await getJson('../data/istochniki.json') || {};
-    const id = q === 'copy' ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
-    const cached = async () => { const L = await getJson('../data/liga.json'); if (L && build(L.vuzy, L.matchi)) { fromCopy = true; updated = stamp(); render(); } };
-    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи')]).then(([v, m]) => { if (build(v, m)) { fromCopy = false; updated = stamp(); render(); } });
-    if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
-    const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
-    loop();
+    let busy=false;
+    async function load() {
+      if (busy || document.hidden) return;
+      busy=true;
+      try {
+        const data=await getJson('../data/liga.json');
+        if (data && build(data.vuzy,data.matchi)) {
+          updated=stamp(); render();
+        } else $('#st').textContent='Не удалось обновить результаты';
+      } finally { busy=false; }
+    }
+    load();
+    document.addEventListener('visibilitychange',load);
+    window.addEventListener('online',load);
+    setInterval(load,300000);
   })();
 })();
 </script>
