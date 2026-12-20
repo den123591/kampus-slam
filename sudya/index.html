@@ -158,6 +158,8 @@ body>*{max-width:560px;margin-inline:auto}
 </section>
 
 <section id="v-list" hidden>
+  <button class="btn" type="button" id="mix-open">Тест микста · вне сезона</button>
+  <p id="mix-error" class="hint" role="status"></p>
   <label for="meet">Встреча</label>
   <select id="meet"></select>
   <div class="meet-total" id="total"></div>
@@ -305,6 +307,7 @@ body>*{max-width:560px;margin-inline:auto}
   }
   /* игроки стороны матча по составу: [{fio}|null(не вышел)] или [] если состав не отмечен */
   function side(r, v) {
+    if (r.practice) return r.pairs[v];
     const sl = slots(r.match), l = sostOf(r, v); if (!sl || l.length !== 6) return [];
     return ['м', 'ж'].flatMap(pol => sl[pol].map(rk => { const x = l.find(y => y.pol === pol && y.rk === rk); return x && x.nomer !== '' ? x : null; }));
   }
@@ -355,10 +358,29 @@ body>*{max-width:560px;margin-inline:auto}
   const PT = ['0', '15', '30', '40'];
   let st = { ga: 0, gb: 0, pa: 0, pb: 0 }, hist = [], single = false;
   const ptsKey = () => 'liga-pts-' + cur.row + '-' + cur.data;
-  function openMatch(row) {
-    cur = rows.find(r => r.row === row); if (!cur) return;
+  $('#mix-open').onclick = async function () {
+    this.disabled = true;
+    $('#mix-error').textContent = 'Загрузка микста…';
+    try {
+      const pairs = {'Пара А':[1,3], 'Пара Б':[2,4]};
+      for (const key of Object.keys(pairs)) {
+        pairs[key] = pairs[key].map(n => igroki.find(p => +p.vuz === 6 && +p.nomer === n));
+        if (pairs[key].some((p,i) => !p || p.pol !== (i ? 'ж':'м'))) throw Error('Проверьте четырёх игроков в заявке');
+      }
+      const res = await call({action:'mixOpen'});
+      if (!res.ok || !res.practice) throw Error('Сервер теста пока недоступен');
+      if ($('#v-list').hidden) return;
+      $('#mix-error').textContent = '';
+      openMatch(-1, {practice:true,row:-1,pairs,a:'Пара А',b:'Пара Б',tur:'Тест',data:'Микст',vremya:'вне сезона',
+        match:Object.values(pairs).map(team=>team.map(p=>shortFio(p.fio)).join(' / ')).join(' — '),
+        ga:res.mix?.ga ?? '',gb:res.mix?.gb ?? ''});
+    } catch (e) { $('#mix-error').textContent = e.message; }
+    finally { this.disabled = false; }
+  };
+  function openMatch(row, test) {
+    cur = test || rows.find(r => r.row === row); if (!cur) return;
     single = /одиноч/i.test(cur.match);
-    $('#sc-where').textContent = 'Блок ' + cur.blok + ' · корт ' + cur.kort;
+    $('#sc-where').textContent = cur.practice ? 'Тест микста · вне сезона' : 'Блок ' + cur.blok + ' · корт ' + cur.kort;
     $('#sc-match').textContent = cur.match;
     const A = vuz(cur.a), B = vuz(cur.b);
     ['#sc-a', '#pt-a', '#fx-a'].forEach(s => $(s).textContent = A);
@@ -417,9 +439,15 @@ body>*{max-width:560px;margin-inline:auto}
   function setStatus(t, cls) { const s = $('#status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
 
   let timer = null, seq = 0, pending = Promise.resolve();
-  function writeScore(match, ga, gb) {
+  function writeScore(match, ga, gb, final = false) {
     const key = match.data + ' ' + match.vremya + ' ' + match.blok + '/' + match.kort;
-    const job = pending.then(() => call({action:'save',row:match.row,key,ga,gb}));
+    const job = pending.then(async () => {
+      if (!match.practice) return call({action:'save',row:match.row,key,ga,gb});
+      const res = await call({action:'mixWrite',row:-1,ga,gb,final});
+      if (res.ok && (!res.practice || res.confirmed !== final || res.saved?.row !== -1 ||
+          res.saved.ga !== ga || res.saved.gb !== gb)) throw Error('Нет подтверждения');
+      return res;
+    });
     pending = job.catch(() => {});
     return job;
   }
@@ -434,7 +462,7 @@ body>*{max-width:560px;margin-inline:auto}
       return vuz(v) + ' · ' + (lineup || 'состав не указан') + ' — ' + (i?st.gb:st.ga);
     }).join('\n');
     $('#review-note').textContent = (st.pa || st.pb ? 'Очки '+$('#pa').textContent+':'+$('#pb').textContent+' в незавершённом гейме не учитываются. ' : '') +
-      'Геймы уже отправляются онлайн.';
+      (cur.practice ? 'Только тест. Сезонный рейтинг не изменится.' : 'Геймы уже отправляются онлайн.');
     review.showModal();
   };
   editScore.onclick = () => review.close();
@@ -447,7 +475,7 @@ body>*{max-width:560px;margin-inline:auto}
     confirmScore.textContent = 'Сохраняю…';
     try {
       clearTimeout(timer); ++seq;
-      const result = await writeScore(match,ga,gb);
+      const result = await writeScore(match,ga,gb,true);
       if (result.relogin) { review.close(); return; }
       if (!result.ok) {
         $('#review-error').textContent = result.error || 'Сервер отклонил результат';
