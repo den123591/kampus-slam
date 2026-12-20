@@ -26,9 +26,69 @@ var LIST_SOSTAV = 'Составы';
 var LIST_IGROKI = 'Игроки';
 var TZ = 'Europe/Moscow';
 
+function renewTest_() {
+  var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var cache = CacheService.getScriptCache();
+  if (cache.get('test-day') === day) return;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Тест');
+    if (!sh || sh.getSheetId() !== 771203) return;
+    if (sh.getRange('B3').getDisplayValue() !== day) {
+      var code = Utilities.getUuid().replace(/-/g,'').slice(0,20).toUpperCase();
+      sh.getRange('B2:B3').setNumberFormat('@').setValues([[code],[day]]);
+      SpreadsheetApp.flush();
+    }
+    cache.put('test-day',day,14400);
+  } finally { lock.releaseLock(); }
+}
+
+function onOpen() { renewTest_(); }
+
+function sandbox_(req) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Тест');
+  var denied = {ok:false,error:'Проверьте код или войдите заново'};
+  if (!sh || sh.getSheetId() !== 771203) return denied;
+  var cache = CacheService.getScriptCache();
+  var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (req.op === 'login') {
+    renewTest_();
+    var code = String(req.code || '').trim().toUpperCase();
+    if (!/^[A-F0-9]{20}$/.test(code) || code !== sh.getRange('B2').getDisplayValue()) return denied;
+    var token = Utilities.getUuid();
+    cache.put('sandbox:' + token, day, 14400);
+    return {ok:true,session:token};
+  }
+  var key = 'sandbox:' + String(req.session || '');
+  if (key.length !== 44 || cache.get(key) !== day) return denied;
+  if (req.op === 'logout') { cache.remove(key); return {ok:true}; }
+  if (req.op === 'mixWrite') {
+    var clear = req.ga === '' && req.gb === '' && req.final === false;
+    var valid = function(n) { return Number.isInteger(n) && n >= 0 && n <= 40; };
+    if (req.row !== -1 || typeof req.final !== 'boolean' || (!clear && (!valid(req.ga) || !valid(req.gb))) ||
+        (req.final && req.ga + req.gb === 0)) return {ok:false,error:'Проверьте счёт'};
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      sh.getRange('B5:D5').setValues([[req.ga,req.gb,clear ? '' : req.final ? 'Подтверждён' : 'Идёт']]);
+      SpreadsheetApp.flush();
+    } finally { lock.releaseLock(); }
+    return {ok:true,practice:true,confirmed:req.final,saved:{row:-1,ga:req.ga,gb:req.gb}};
+  }
+  if (req.op !== 'mixOpen') return denied;
+  var row = sh.getRange('B5:D5').getValues()[0];
+  var mix = row[0] === '' || row[1] === '' ? null : {ga:Number(row[0]),gb:Number(row[1]),confirmed:row[2] === 'Подтверждён'};
+  return {ok:true,practice:true,mix:mix,igroki:readIgroki_(ss).filter(function(p) {
+    return p.vuz === 6 && p.nomer >= 1 && p.nomer <= 4;
+  })};
+}
+
 function doPost(e) {
   var req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  if (req.action === 'sandbox') return json_(sandbox_(req));
   if (req.action === 'kod') return json_(loginKod_(req.kod)); // профиль игрока: код в теле запроса, не в адресе
   if (req.update_id) {
     // защита от поддельных сообщений «от Telegram»: в ссылке webhook стоит секрет ?s=… (свойство TG_WEBHOOK_SECRET)
@@ -46,9 +106,7 @@ function doGet(e) {
   var req = {};
   try { req = JSON.parse(q); } catch (err) {}
   var cb = e && e.parameter && e.parameter.cb;
-  if (req.action === 'mixSnapshot') return jsonp_({
-    mix: mixRead_(), vuzy: publicSheet_('Вузы'), matchi: publicSheet_('Матчи'), sostav: publicSheet_('Составы')
-  }, cb);
+  if (req.action === 'sheet' && req.list === 'Вузы') { try { renewTest_(); } catch (_) {} }
   if (req.action === 'sheet') return jsonp_(publicSheet_(req.list), cb);
   if (req.action === 'kod') return jsonp_(loginKod_(req.kod), cb);
   // PIN только через POST: в адресе (GET) он попадает в журналы и историю браузера
@@ -256,32 +314,7 @@ function handle_(req) {
   return res;
 }
 
-// Один временный микст. В хранилище только счёт, без персональных данных.
-function mixRead_() {
-  var raw = PropertiesService.getScriptProperties().getProperty('practice:mix1');
-  var m = raw && JSON.parse(raw);
-  return m && m.expires > Date.now() ? m : null;
-}
-
-function mixWrite_(req) {
-  var clear = req.ga === '' && req.gb === '';
-  var valid = function(n) { return Number.isInteger(n) && n >= 0 && n <= 40; };
-  if (req.row !== -1 || (!clear && (!valid(req.ga) || !valid(req.gb))) ||
-      (req.final && (clear || req.ga + req.gb === 0))) return {ok:false,error:'Проверьте счёт микста'};
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var props = PropertiesService.getScriptProperties();
-    var m = {ga:req.ga,gb:req.gb,confirmed:req.final === true,expires:Date.now()+4*3600000};
-    if (clear) props.deleteProperty('practice:mix1');
-    else props.setProperty('practice:mix1', JSON.stringify(m));
-    return {ok:true,practice:true,confirmed:m.confirmed,saved:{row:-1,ga:m.ga,gb:m.gb}};
-  } finally { lock.releaseLock(); }
-}
-
 function handleJudge_(ss, req, name) {
-  if (req.action === 'mixWrite') return mixWrite_(req);
-  if (req.action === 'mixOpen') return {ok:true,practice:true,mix:mixRead_()};
   var sh = ss.getSheetByName(LIST_MATCHI);
   if (!sh) return { ok: false, error: 'Нет листа «' + LIST_MATCHI + '»' };
   var H = head_(sh);
