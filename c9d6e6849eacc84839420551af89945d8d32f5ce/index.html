@@ -762,15 +762,16 @@ a{color:inherit}
         if (!res.ok) return leaveTest();
         if (res.igroki.length !== 4) throw Error('Состав');
         const next = JSON.stringify(res);
-        if (last !== next) {
+        if (last !== next && !editing()) {
           sampleMix=res.mix;
           setPlayers(res.igroki);
           rows=[]; ovrCache=null; ready=loaded=true;
           if (!byId(cur)) cur='6-1';
           render();
-          last=next;
+          last=next; checkBuild();
         }
       } catch (_) {
+        if (loaded) return;
         last='';
         view.innerHTML='<div class="empty">Тест · нет связи или неполный состав. Повторяем запрос…</div>';
       } finally { busy=false;timer=setTimeout(refresh,8000); }
@@ -1277,7 +1278,58 @@ a{color:inherit}
   const store = {get:()=>sandbox?'6-1':null,set:()=>{}};
   let pickVuz = '';
   const SHOWV = false;
+  // При смене сборки восстанавливаем экран, не переносим код входа в URL.
+  const buildId = '__STL_PROFILE_BUILD__';
+  const restoreKey = 'stl-view:' + location.pathname;
+  let checking = false, navigating = false, lastCheck = 0;
+  function editing() {
+    return document.activeElement?.matches('input,textarea,[contenteditable=true]') ||
+      !!document.querySelector('#kod input:not(:placeholder-shown), #kod button:disabled, dialog[open], .sheet');
+  }
+  function resumeView() {
+    if (!loaded || !ready || !cur || !location.search.includes('v='+buildId)) return;
+    try {
+      const state = JSON.parse(sessionStorage.getItem(restoreKey) || 'null');
+      if (!state || state.build !== buildId || Date.now()-state.at > 60000) return;
+      if (!byId(state.player) || !['me','matches','team','league'].includes(state.tab)) return;
+      sessionStorage.removeItem(restoreKey);
+      // В тесте выбранный игрок доступен только после входа.
+      cur=state.player; tab=state.tab; rPol=state.pol; teamV=state.team; findQ=state.search;
+      viewMatches.w=state.filter;
+      requestAnimationFrame(()=>scrollTo(0,state.y));
+    } catch (_) {}
+  }
+  async function checkBuild() {
+    if (checking || navigating || document.hidden || !navigator.onLine || editing() ||
+        !ready || DEMO || !/^[a-f0-9]{16}$/.test(buildId) || Date.now()-lastCheck<3000) return;
+    checking=true; lastCheck=Date.now();
+    const ctl=new AbortController(), stop=setTimeout(()=>ctl.abort(),12000);
+    try {
+      const fresh = async url => {
+        const response=await fetch(url,{cache:'no-store',signal:ctl.signal});
+        if (!response.ok) throw Error('offline');
+        return response.text();
+      };
+      const next=(await fresh('./profile-version.txt?t='+lastCheck)).trim();
+      if (!/^[a-f0-9]{16}$/.test(next) || next===buildId || editing() || document.hidden) return;
+      const url=new URL(location.href);
+      url.searchParams.delete('kod');
+      url.searchParams.set('v',next);
+      const html=await fresh(url.pathname+'?v='+next);
+      if (!html.includes("const buildId = '"+next+"'") || editing() || document.hidden) return;
+      sessionStorage.setItem(restoreKey, JSON.stringify({at:Date.now(),build:next,player:cur,tab,
+        pol:rPol,team:teamV,search:findQ,filter:viewMatches.w,y:scrollY}));
+      navigating=true;
+      location.replace(url.href);
+    } catch (_) { /* При потере связи оставляем текущий экран. */ }
+    finally { clearTimeout(stop); checking=false; }
+  }
+  window.addEventListener('online',checkBuild);
+  window.addEventListener('pageshow',checkBuild);
+  document.addEventListener('visibilitychange',checkBuild);
+  setInterval(checkBuild,30000);
   function render() {
+    resumeView();
     const id = cur;
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
@@ -1413,7 +1465,7 @@ a{color:inherit}
     const id = DEMO || qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
     if (sandbox) { runTest(); return; }
-    ready=true; render();
+    ready=true; render(); checkBuild();
   })();
   /* DT 09.12: приложение = иконка на экране «Домой». Подсказка показывается сама, пока не установил или не закрыл */
   (() => {

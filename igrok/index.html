@@ -1237,7 +1237,58 @@ a{color:inherit}
   const store = { get: () => { try { return localStorage.getItem('stl-me'); } catch (e) { return null; } }, set: v => { try { localStorage.setItem('stl-me', v); } catch (e) {} } };
   let pickVuz = '';
   const SHOWV = false;
+  // При смене сборки восстанавливаем экран, не переносим код входа в URL.
+  const buildId = '__STL_PROFILE_BUILD__';
+  const restoreKey = 'stl-view:' + location.pathname;
+  let checking = false, navigating = false, lastCheck = 0;
+  function editing() {
+    return document.activeElement?.matches('input,textarea,[contenteditable=true]') ||
+      !!document.querySelector('#kod input:not(:placeholder-shown), #kod button:disabled, dialog[open], .sheet');
+  }
+  function resumeView() {
+    if (!loaded || !ready || !cur || !location.search.includes('v='+buildId)) return;
+    try {
+      const state = JSON.parse(sessionStorage.getItem(restoreKey) || 'null');
+      if (!state || state.build !== buildId || Date.now()-state.at > 60000) return;
+      if (!byId(state.player) || !['me','matches','team','league'].includes(state.tab)) return;
+      sessionStorage.removeItem(restoreKey);
+      if (state.player !== cur) return;
+      cur=state.player; tab=state.tab; rPol=state.pol; teamV=state.team; findQ=state.search;
+      viewMatches.w=state.filter;
+      requestAnimationFrame(()=>scrollTo(0,state.y));
+    } catch (_) {}
+  }
+  async function checkBuild() {
+    if (checking || navigating || document.hidden || !navigator.onLine || editing() ||
+        !ready || DEMO || !/^[a-f0-9]{16}$/.test(buildId) || Date.now()-lastCheck<3000) return;
+    checking=true; lastCheck=Date.now();
+    const ctl=new AbortController(), stop=setTimeout(()=>ctl.abort(),12000);
+    try {
+      const fresh = async url => {
+        const response=await fetch(url,{cache:'no-store',signal:ctl.signal});
+        if (!response.ok) throw Error('offline');
+        return response.text();
+      };
+      const next=(await fresh('./profile-version.txt?t='+lastCheck)).trim();
+      if (!/^[a-f0-9]{16}$/.test(next) || next===buildId || editing() || document.hidden) return;
+      const url=new URL(location.href);
+      url.searchParams.delete('kod');
+      url.searchParams.set('v',next);
+      const html=await fresh(url.pathname+'?v='+next);
+      if (!html.includes("const buildId = '"+next+"'") || editing() || document.hidden) return;
+      sessionStorage.setItem(restoreKey, JSON.stringify({at:Date.now(),build:next,player:cur,tab,
+        pol:rPol,team:teamV,search:findQ,filter:viewMatches.w,y:scrollY}));
+      navigating=true;
+      location.replace(url.href);
+    } catch (_) { /* При потере связи оставляем текущий экран. */ }
+    finally { clearTimeout(stop); checking=false; }
+  }
+  window.addEventListener('online',checkBuild);
+  window.addEventListener('pageshow',checkBuild);
+  document.addEventListener('visibilitychange',checkBuild);
+  setInterval(checkBuild,30000);
   function render() {
+    resumeView();
     const id = cur;
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
@@ -1379,17 +1430,60 @@ a{color:inherit}
     }
     const J = await getJson(DEMO ? '../data/igroki-demo.json' : '../data/igroki.json');
     setPlayers(J && J.igroki); resolveProfile(); ready = true; render();
-    if (id) {
-      /* лист «Игроки» главнее файла, если DT его заведет (нужен столбец «Фамилия») */
-      sheet(id, cfg.list_igroki || 'Игроки').then(list => { if (list.length && Object.keys(list[0]).some(h => /^(фамил|фио)/.test(h))) { setPlayers(list); resolveProfile(); render(); } }).catch(() => {});
+    checkBuild();
+    const cached = async () => {
+      const L=await getJson('../data/liga.json');
+      if (L && !loaded) { raw={v:L.vuzy,m:L.matchi}; loaded=true; reload(); }
+    };
+    if (!id) { await cached(); return; }
+    let timer, busy=false, retry=false, lastRoster=0, deferred=false, lastPaint="";
+    const paint = () => {
+      if (editing()) { deferred=true; return; }
+      deferred=false; render();
+    };
+    document.addEventListener('focusout',()=>setTimeout(()=>{if(deferred) paint();},0));
+    async function refresh(force=false) {
+      if (document.hidden) return;
+      if (busy) { retry=retry || force; return; }
+      clearTimeout(timer);
+      busy=true;
+      try {
+        const rosterDue=force || Date.now()-lastRoster>=60000;
+        const [v,m,so,list]=await Promise.all([
+          !raw || force ? sheet(id,cfg.list_vuzy || 'Вузы').catch(()=>null) : raw.v,
+          sheet(id,cfg.list_matchi || 'Матчи').catch(()=>null),
+          sheet(id,'Составы').catch(()=>null),
+          rosterDue ? sheet(id,cfg.list_igroki || 'Игроки').catch(()=>null) : null
+        ]);
+        if (list?.length && Object.keys(list[0]).some(h=>/^(фамил|фио)/.test(h))) {
+          lastRoster=Date.now();
+          const oldTab=tab, oldCur=cur;
+          setPlayers(list);
+          if (!oldCur || !byId(oldCur)) resolveProfile();
+          if (oldCur && cur===oldCur) tab=oldTab;
+        }
+        if (so) setSostav(so.filter(r=>'ракетка' in r && 'пол' in r));
+        if (m?.length) { raw={v:v || raw?.v || [],m}; loaded=true; }
+        if (!raw) { await cached(); if (!raw) paint(); }
+        else {
+          const snapshot=JSON.stringify([raw,sostav,players,nowMsk().slice(0,16)]);
+          if (snapshot===lastPaint) return;
+          lastPaint=snapshot;
+          build(raw.v,raw.m);
+          liveDay=rows.some(x=>x.d===nowMsk().slice(0,10));
+          paint();
+        }
+      } finally {
+        busy=false;
+        if (retry) { retry=false; refresh(true); }
+        else timer=setTimeout(()=>refresh(),(liveDay?30000:60000)+Math.random()*2000);
+      }
     }
-    const cached = async () => { const L = await getJson('../data/liga.json'); if (L) { raw = { v: L.vuzy, m: L.matchi }; loaded = true; reload(); } };
-    /* «Составы» — пишет пульт судьи; если листа еще нет, Google может отдать другой лист — берем только строки с «Ракетка» и «Пол» */
-    const sost = () => sheet(id, 'Составы').then(l => l.filter(r => 'ракетка' in r && 'пол' in r)).catch(() => []);
-    const load = () => Promise.all([sheet(id, cfg.list_vuzy || 'Вузы'), sheet(id, cfg.list_matchi || 'Матчи'), sost()]).then(([v, m, so]) => { setSostav(so); raw = { v, m }; loaded = true; reload(); });
-    if (!id) await cached(); else { try { await load(); } catch (e) { await cached(); } }
-    const loop = () => setTimeout(async () => { if (!document.hidden && id) { try { await load(); } catch (e) {} } loop(); }, liveDay ? 30e3 : 300e3);
-    loop();
+    const resume=()=>{ if (!document.hidden) refresh(true); else clearTimeout(timer); };
+    document.addEventListener('visibilitychange',resume);
+    window.addEventListener('pageshow',event=>{ if(event.persisted) resume(); });
+    window.addEventListener('online',resume);
+    refresh(true);
   })();
   /* DT 09.12: приложение = иконка на экране «Домой». Подсказка показывается сама, пока не установил или не закрыл */
   (() => {
