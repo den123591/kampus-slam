@@ -575,6 +575,10 @@ a{color:inherit}
 .hero.ctr.cover .cn.ovr.ov-15{top:33%;left:14%;align-items:flex-start;z-index:4}
 .hero.ctr.cover .ov-15 b{font-size:28cqw!important;letter-spacing:-.025em;transform:scaleX(.78);transform-origin:left center;font-weight:800;text-shadow:0 2px 12px #0004}
 .hero.ctr.cover .ov-15.four b{font-size:22.5cqw!important}
+.hero.ctr.cover .cn.ovr .last-change{position:absolute;right:calc(100% + 1cqw);top:11.48cqw;transform:translateY(-50%);display:grid;place-items:center;width:11cqw;height:6.5cqw;border-radius:1.9cqw;font:700 3.65cqw/1 var(--disp);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ddd;background:#292929}
+.hero.ctr.cover .cn.ovr.four .last-change{top:9.225cqw}
+.hero.ctr.cover .cn.ovr .last-change.gain{color:#71f6ac;background:#0e3824}
+.hero.ctr.cover .cn.ovr .last-change.loss{color:#ff8585;background:#461b20}
 .hero.ctr.cover .ov-15 small{margin:10px 0 0 1cqw!important;border:0;padding:0!important;letter-spacing:.18em}
 .hero.ctr.cover .who{left:5%;right:5%;bottom:5%;overflow-wrap:anywhere}
 .hero.ctr.cover h1{font-size:clamp(24px,var(--name-size),48px);letter-spacing:-.045em;line-height:1.02;color:var(--hf)}
@@ -761,6 +765,7 @@ a{color:inherit}
   }
 
   function build(vuzy, matchi) {
+    ovrCache = null;
     names = {};
     (vuzy || []).forEach(r => { const k = vuzKey(pick(r, '№', 'номер')), v = String(pick(r, 'назв') || pick(r, 'вуз') || '').trim(); if (k && v) names[k] = v; });
     rows = [];
@@ -811,6 +816,7 @@ a{color:inherit}
      Пока состав встречи не отмечен — берем ракетку из заявки. */
   let sostav = {};
   function setSostav(list) {
+    ovrCache = null;
     sostav = {};
     (list || []).forEach(r => {
       const d = normDate(pick(r, 'дата')), v = num(pick(r, 'вуз')), rk = num(pick(r, 'ракетка')), pol = /^ж/i.test(String(pick(r, 'пол'))) ? 'f' : 'm';
@@ -871,9 +877,22 @@ a{color:inherit}
   let ovrCache = null, ovrKey = '';
   /* DT 16.12: рейтинг Эло. Все начинают с 1000. Матчи идут по порядку (дата, время, блок).
      Результат матча = доля взятых геймов (6:3 → 0,67). Ожидание E = 1 / (1 + 10^((Rсоп − Rсвой)/400)).
-     Изменение = K × (результат − E), K = 32. В паре/миксте сила пары — среднее двух, изменение у обоих одинаковое.
+     Изменение = K × (результат − E), K = 60. В паре/миксте сила пары — среднее двух, изменение у обоих одинаковое.
      Техпоражения не считаются. */
   const ELO0 = 1000, ELOK = 60; /* DT 17.12: матчей за сезон мало (~7–10), поэтому коэффициент выше обычного — рейтинги успевают разойтись */
+  function changeRating(player, delta) {
+    const before = Math.round(player.ovr);
+    player.ovr += delta;
+    player.lastDelta = Math.round(player.ovr) - before;
+    player.n++;
+  }
+  function lastChange(player) {
+    if (!player?.n) return '';
+    const n = player.lastDelta;
+    const label = n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
+    const tone = n > 0 ? 'gain' : n < 0 ? 'loss' : 'even';
+    return '<span class="last-change ' + tone + '" role="img" aria-label="За последний матч ' + label + '" title="За последний матч">' + label + '</span>';
+  }
   function ovrAll() {
     const key = rows.length + '|' + rows.reduce((t, x) => t + (x.has ? x.ga * 7 + x.gb : 0), 0) + '|' + players.length;
     if (ovrCache && ovrKey === key) return ovrCache;
@@ -894,8 +913,8 @@ a{color:inherit}
       /* DT 17.12: считаем только исход — победа 1, ничья 0.5, поражение 0; счёт по геймам не влияет.
          Победа над более сильным дает больше; в ничьей слабый получает плюс, сильный — минус. */
       const ea = 1 / (1 + Math.pow(10, (avg(b) - avg(a)) / 400)), sa = m.ga > m.gb ? 1 : m.ga < m.gb ? 0 : 0.5, d = ELOK * (sa - ea);
-      a.forEach(id => { out[id].ovr += d; out[id].n++; });
-      b.forEach(id => { out[id].ovr -= d; out[id].n++; });
+      a.forEach(id => changeRating(out[id], d));
+      b.forEach(id => changeRating(out[id], -d));
     });
     Object.values(out).forEach(o => o.ovr = Math.round(o.ovr));
     ovrKey = key; return (ovrCache = out);
@@ -964,8 +983,9 @@ a{color:inherit}
     const sample = cover && !p.foto && p.pol === 'm';
     const portrait = sample && !frontPose ? '../img/igrok-m-profile.webp' : foto;
     const poseSwitch = DEMO && sample ? '<div class="pose-switch"><button type="button" data-pose="side" aria-pressed="' + !frontPose + '">Вполоборота</button><button type="button" data-pose="front" aria-pressed="' + frontPose + '">Прямо</button></div>' : '';
+    const currentRating = ovrAll()[p.id];
     const heroC = LAY !== 'c' ? '' : poseSwitch + '<section class="hero hv-e ctr' + (cover ? ' cover' : '') + '" style="--name-size:' + Math.min(11, 117 / Math.max(1, nm[0].length)) + 'cqw"><span class="st2" aria-hidden="true">СТЛ</span>' +
-        (ovrAll()[p.id] ? '<div class="cn ovr ov-' + OV + (ovrAll()[p.id].ovr >= 1000 ? ' four' : '') + (+OV >= 17 ? ' pil' : '') + '" style="--p:' + ovrAll()[p.id].ovr + '"><span class="ic">★</span><b>' + ovrAll()[p.id].ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small><span class="of">/100</span><span class="bar"><i></i></span></div>' : '') +
+        (currentRating ? '<div class="cn ovr ov-' + OV + (currentRating.ovr >= 1000 ? ' four' : '') + (+OV >= 17 ? ' pil' : '') + '" style="--p:' + currentRating.ovr + '">' + (cover ? lastChange(currentRating) : '') + '<span class="ic">★</span><b>' + currentRating.ovr + '</b><small>' + (OV === '13' ? '<i>/100</i>' : '') + 'Рейтинг</small><span class="of">/100</span><span class="bar"><i></i></span></div>' : '') +
         (z[1] ? '<span class="clx"><img src="' + dk(z[1]) + '" alt="' + esc(z[0]) + '"></span>' : '') + /* DT 17.12: логотип вуза без белого круга, над фамилией */
         '<img class="photo' + (sample ? (frontPose ? ' front' : ' turned') : '') + '" src="' + esc(portrait) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
         '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
