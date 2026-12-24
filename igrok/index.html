@@ -668,7 +668,7 @@ a{color:inherit}
 .duel .school{width:20cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center}
 .duel .school span{font:400 max(8px,2.14cqw)/1.1 var(--disp);color:#ddd;letter-spacing:-.01em;text-shadow:0 1px 3px #000;white-space:normal;text-wrap:balance;width:100%;min-height:2.2em;display:grid;align-content:center}
 .duel .vlg img{width:15cqw;height:15cqw;object-fit:contain;filter:brightness(1.14) drop-shadow(0 0 .9cqw #ffffff26)}
-.duel .vlg img[src*="vuz-finu"]{object-fit:cover;object-position:left;filter:brightness(1.35) drop-shadow(0 0 .8cqw #ffffff1c)}
+.duel .vlg img[src$="vuz-finu-bw.svg"]{object-fit:contain;filter:none}
 .duel .sponsor{width:15.3cqw;height:auto}
 .duel .info{display:flex;justify-content:center;align-items:center;gap:2cqw;position:relative;padding-top:1.6cqw;font:400 max(10px,2.72cqw) var(--disp);color:#d8d8da}
 .duel .info span+span::before{content:"·";color:var(--red);margin-right:2cqw}
@@ -710,10 +710,10 @@ a{color:inherit}
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* как на сайте и в таблице встреч (DT 05.12) */
-  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu.svg', 'Ф'] };
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu-bw.svg', 'Ф'] };
   const VUZY = Object.keys(VUZ);
   /* DT 17.12: на тёмном фоне — версия логотипа для тёмного фона, где она есть */
-  const dk = f => /(finu|mgimo)\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
+  const dk = f => /mgimo\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
   const SHORT = { 'Вуз 1': 'Бауманка', 'Вуз 2': 'МГИМО', 'Вуз 3': 'Губкинский', 'Вуз 4': 'РЭУ', 'Вуз 5': 'ВШЭ', 'Вуз 6': 'Финансовый' };
   const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const MON3 = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
