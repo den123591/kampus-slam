@@ -382,7 +382,7 @@ button.player p{color:var(--red)}
 /* player profile — layout after DT's reference (30.11) */
 html.pp-open{overflow:hidden}
 .pp{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:safe center;background:linear-gradient(180deg,#0b0b0b 0 var(--split,462px),#1a1a1a var(--split,462px)) local;padding:calc(36px + env(safe-area-inset-top,0px)) var(--gr) 0 var(--gl);font-family:'Golos Text',system-ui,sans-serif}
-.pp-card{--pb:#ff6a00;--pb2:#e05a00;--pn:#0b0b0b;--pr:#ff6a00;--pi:#151515;--pq:#77726a;--pl:#ddd5c8;--t1:#ece8e1;--t2:#f7f4ef;--cond:'Oswald','Arial Narrow',sans-serif;color-scheme:light;position:relative;width:1180px;zoom:var(--s,1);margin:0 auto 170px;display:grid;grid-template-columns:28px minmax(0,1fr);color:var(--pi);border-radius:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.pp-card{--pb:#ff6a00;--pb2:#e05a00;--pn:#0b0b0b;--pr:#ff781d;--pi:#fff;--pq:#c4c0bc;--pl:#ffffff30;--t1:#0b0b0b;--t2:#191919;--cond:'Oswald','Arial Narrow',sans-serif;color-scheme:dark;position:relative;width:1180px;zoom:var(--s,1);margin:0 auto 170px;display:grid;grid-template-columns:28px minmax(0,1fr);color:var(--pi);border-radius:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
 .pp-side{display:grid;place-items:center;background:var(--pb);border-radius:8px 0 0 8px}
 .pp-burger{display:grid;gap:3px}
 .pp-burger i{display:block;width:10px;height:1.5px;background:#fff}
@@ -400,7 +400,7 @@ html.pp-open{overflow:hidden}
 .pp-lower{grid-column:1/-1;grid-row:3;background:var(--t2);border-radius:0 0 8px 0}
 .pp-info{grid-column:1;grid-row:2;position:relative;z-index:6;padding:26px 0 30px 36px}
 .pp-fav{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:0;color:var(--pi);font-size:11px}
-.pp-fav span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ddd5c8;transition:background-color .25s}
+.pp-fav span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--t2);transition:background-color .25s}
 .pp-fav svg{width:13px;height:13px;fill:none;stroke:var(--pq);stroke-width:1.8;stroke-linejoin:round;transition:fill .25s,stroke .25s}
 .pp-fav[aria-pressed=true] span{background:#fde7ea}
 .pp-fav[aria-pressed=true] svg{fill:var(--pr);stroke:var(--pr)}
@@ -442,7 +442,8 @@ html.pp-open{overflow:hidden}
 .pp-logo.big{width:64px;height:64px;display:grid;place-content:center;justify-items:center;gap:1px;border:1.5px dashed #c3baab;box-shadow:0 12px 24px -16px rgba(0,0,0,.4)}
 .pp-logo.big b{font:700 26px/1 var(--cond);color:var(--pr)}
 .pp-logo.big small{margin:0;font-size:7.5px;letter-spacing:.1em}
-.pp-logo.big.img{border-style:solid;border-color:var(--pl);background:#fff}
+.pp-logo.img img[src$="vuz-finu-mark.svg"]{filter:brightness(0);transform:translate(-4%,-3%);max-width:72%;max-height:72%}
+.pp-logo.big.img{grid-template:100% / 100%;border-style:solid;border-color:var(--pl);background:#fff}
 .pp-team{gap:18px;margin-top:24px;font:600 24px/1.12 'Golos Text',sans-serif;letter-spacing:-.015em}
 .pp-team small{margin-bottom:6px;font-size:10px;letter-spacing:.1em}
 .pp-logo.big{width:104px;height:104px;gap:3px;border-width:2px}
@@ -451,8 +452,8 @@ html.pp-open{overflow:hidden}
 .pp-team+.pp-hw{margin-top:30px}
 .pp-namewrap h2 span{white-space:nowrap}
 .pp-namewrap h2.long span{font-size:.56em;letter-spacing:-.01em}
-.pp-word.stl{top:6px;font-size:58cqw;line-height:.82;letter-spacing:.02em}
-.pp-logo{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--pl);background:#f7f4ef;font:700 12px var(--cond);color:var(--pr)}
+.pp-word.stl{top:1%;font:900 42cqw/.95 'Rubik',Arial,sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:2.5px #ff6a00cc;text-shadow:none;mask-image:linear-gradient(#000 38%,transparent 98%)}
+.pp-logo{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--pl);background:var(--t2);font:700 12px var(--cond);color:var(--pr)}
 .pp-hw{display:flex;gap:44px;margin-top:34px}
 .pp-hw small{display:block;font:600 9.5px 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pi)}
 .pp-hw b{display:block;margin-top:8px;font:400 24px/1 var(--cond);color:var(--pi)}
@@ -460,7 +461,7 @@ html.pp-open{overflow:hidden}
 .pp-hw span{display:block;margin-top:4px;font-size:10.5px;color:var(--pq)}
 .pp-vis{grid-column:2;grid-row:2/4;position:relative;z-index:2;container-type:inline-size;pointer-events:none}
 .pp-word{position:absolute;left:50%;top:22px;transform:translateX(-50%);font:700 calc(var(--k,30) * 1cqw)/.86 var(--cond);text-transform:uppercase;letter-spacing:.005em;color:#fff;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.05)}
-.pp-ring{position:absolute;left:50%;top:41%;width:88%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(21,21,21,.13);border-radius:50%}
+.pp-ring{position:absolute;left:50%;top:41%;width:88%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid var(--pl);border-radius:50%}
 .pp-num{position:absolute;left:-3cqw;top:33%;font:400 43cqw/.8 var(--cond);color:var(--pr);letter-spacing:-.02em}
 .pp-num sup{font-size:.3em;vertical-align:top;position:relative;top:.06em;margin-right:.02em}
 .pp-pos{position:absolute;right:6cqw;top:41%;font:500 7cqw/1 var(--cond);color:var(--pr)}
@@ -472,12 +473,14 @@ html.pp-open{overflow:hidden}
 .pp-right{grid-column:3;grid-row:2;position:relative;z-index:3;display:grid;align-content:start;padding:30px 0 24px 18px;min-width:0}
 .pp-mtabs{display:flex;margin-right:18px}
 .pp-mtabs button{border:0;background:none;padding:10px 16px 9px;font:600 10px 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pi);border-radius:6px 6px 0 0}
-.pp-mtabs button[aria-selected=true]{background:#f7f4ef}
-.pp-mc{margin-right:18px;padding:14px 18px 14px;background:#f7f4ef;border-radius:0 6px 6px 6px;box-shadow:0 14px 30px -20px rgba(0,0,0,.35);text-align:center}
+.pp-mtabs button[aria-selected=true]{background:var(--t2)}
+.pp-mc{margin-right:18px;padding:14px 18px 14px;background:var(--t2);border-radius:0 6px 6px 6px;box-shadow:0 14px 30px -20px rgba(0,0,0,.35);text-align:center}
 .pp-mtabs button[aria-selected=true]:not(:first-child)+.pp-mc,.pp-mc.r{border-radius:6px 0 6px 6px}
 .pp-lp{display:block;font:600 8.5px 'Golos Text',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--pq)}
-.pp-sc{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:8px;margin-top:10px}
+.pp-sc{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:4px;container-type:inline-size;margin-top:10px}
 .pp-sc .pp-logo{width:36px;height:36px;font-size:13px}
+#pp .pp-sc .pp-logo.img{width:clamp(44px,5vw,58px);height:clamp(44px,5vw,58px);background:#fff;border:0;grid-template:100% / 100%}
+#pp .pp-sc .pp-logo.img img{width:82%;height:82%;object-fit:contain}
 .pp-sc b{font:600 34px/1 var(--cond);color:var(--pi);font-variant-numeric:tabular-nums}
 .pp-fin{font:600 9px/1.3 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pi)}
 .pp-rec{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10px;color:var(--pq)}
@@ -498,7 +501,7 @@ html.pp-open{overflow:hidden}
 .pp-facts.r{grid-column:3;margin-left:18px}
 .pp-facts dt,.pp-facts dd{margin:0;padding:8px 0;border-bottom:1px solid var(--pl);font-size:10.5px}
 .pp-facts dt{padding-right:24px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--pi)}
-.pp-facts dd{color:#43403b}
+.pp-facts dd{color:#e4e0da}
 .pp-stats{position:absolute;z-index:4;left:50%;bottom:-30px;transform:translateX(-50%);width:min(60%,690px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .pp-stat{position:relative;overflow:hidden;display:grid;text-align:center;color:#fff;background:linear-gradient(180deg,var(--pb),var(--pb2));border-radius:4px;box-shadow:0 22px 34px -16px rgba(0,0,0,.55)}
 .pp-stat.n{background:linear-gradient(180deg,#1f1f1f,var(--pn))}
@@ -808,6 +811,9 @@ tr:nth-child(4) td{border-bottom:2px solid var(--red)}
 .pr-lh span{display:grid;gap:5px}
 .pr-lh small{color:#2549af;white-space:nowrap}
 @media(max-width:600px){
+  .pr-band{background:#000}
+  .pr-item:not(.pr-wl){background:#fff}
+  .pr-set .pr-item:last-child{border-right:0}
   .pr-item.pr-wl{padding:12px 22px;gap:8px}
   .pr-wl img{width:156px}
   .pr-wl small{font-size:11px}
@@ -1522,7 +1528,8 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   /* player profile — layout after DT's reference (30.11) */
   const pp = $('#pp'), ppCard = $('.pp-card', pp);
   let ppBack = null, ppCur = null;
-  const tagRe = i => new RegExp('Вуз ' + (i + 1) + '(?!\\d)');
+  const profileVuz = i => 'Вуз ' + [6,2,1,4,3,5][i];
+  const tagRe = i => new RegExp(profileVuz(i) + '(?!\\d)');
   const teamGames = i => games.filter(g => !g.f && tagRe(i).test(g.m));
   const mkOf = i => ['Ф', 'М', 'Б', 'П', 'Г', 'В'][i];
   const WORD = ['Финансовый', 'МГИМО', 'Бауманка', 'Плехановка', 'Губкинский', 'ВШЭ'];
@@ -1537,13 +1544,19 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     up: '<svg viewBox="0 0 12 12"><path d="M6 10.5V1.8M2.4 5.2L6 1.6l3.6 3.6"/></svg>'
   };
   const SIL = '<svg viewBox="0 0 300 560" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="silg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6cfc3"/><stop offset="1" stop-color="#c3baab"/></linearGradient></defs><ellipse cx="150" cy="70" rx="44" ry="52" fill="url(#silg)"/><path fill="url(#silg)" d="M128 116h44l4 24c22 6 44 12 58 26 16 16 20 50 24 92l10 128-34 6-16-120-6 104c4 70 6 120 6 184H82c0-64 2-114 6-184l-6-104-16 120-34-6 10-128c4-42 8-76 24-92 14-14 36-20 58-26z"/></svg>';
+  const profileLogo = id => id === 'Вуз 6' ? 'img/vuz-finu-mark.svg' : BD_LOGO(id);
+  function matchLogo(id) {
+    const src = profileLogo(id), name = nm(id);
+    if (!src) return '<span class="pp-logo">' + name + '</span>';
+    return '<span class="pp-logo img" title="' + name + '"><img src="' + src + '" alt="' + name + '"></span>';
+  }
   function matchHtml(i, mode) {
-    const list = teamGames(i);
-    if (mode === 'last') return '<span class="pp-lp">Студенческая теннисная лига</span><div class="pp-sc"><span class="pp-logo">' + mkOf(i) + '</span><b>–</b><span class="pp-fin">Сезон<br>впереди</span><b>–</b><span class="pp-logo">?</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'встреч еще не было</span><span>0 – 0</span></div>';
+    const list = games ? teamGames(i) : [];
+    if (mode === 'last') return '<span class="pp-lp">Студенческая теннисная лига</span><div class="pp-sc">' + matchLogo(profileVuz(i)) + '<b>–</b><span class="pp-fin">Сезон<br>впереди</span><b>–</b><span class="pp-logo" aria-label="Соперник пока не определён">–</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'встреч еще не было</span><span>0 – 0</span></div>';
     const g = list.find(x => x.d >= todayMsk) || list[0];
     if (!g) return '<span class="pp-lp">Расписание уточняется</span>';
     const opp = g.m.split(' — ').find(x => !tagRe(i).test(x));
-    return '<span class="pp-lp">' + g.t + ' · Сокольники</span><div class="pp-sc"><span class="pp-logo">' + mkOf(i) + '</span><b>–</b><span class="pp-fin">' + g.time + '</span><b>–</b><span class="pp-logo">' + esc(opp.replace('Вуз ', '')) + '</span></div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'Сб, ' + +g.d.slice(8) + ' ' + MON[+g.d.slice(5, 7) - 1] + ' 2027</span><span>0 – 0</span></div>';
+    return '<span class="pp-lp">' + g.t + ' · Сокольники</span><div class="pp-sc">' + matchLogo(profileVuz(i)) + '<b>–</b><span class="pp-fin">' + g.time + '</span><b>–</b>' + matchLogo(opp) + '</div><div class="pp-rec"><span>0 – 0</span><span class="pp-dt">' + IC.cal + 'Сб, ' + +g.d.slice(8) + ' ' + MON[+g.d.slice(5, 7) - 1] + ' 2027</span><span>0 – 0</span></div>';
   }
   function renderPlayer(i, k) {
     const t = teams[i], cap = k === 0, num = cap ? 1 : k;
@@ -1568,7 +1581,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
             [0, 1, 2, 3, 4, 5, 6].map(j => { const mj = j === 0 || j <= 3; return '<button type="button" class="pp-mini" data-sw="' + j + '"' + (j === k ? ' aria-current="true"' : '') + '><img src="' + (mj ? PHOTO.m : PHOTO.f) + '" alt="" loading="lazy" decoding="async"><b>' + (j === 0 ? 'К' : j) + '</b><i>' + (j === 0 ? 'Капитан' : (mj ? 'М' : 'Ж')) + '</i><span>' + (demoOf(i, j) ? demoOf(i, j).last + ' ' + demoOf(i, j).first.split(' ')[0] : pname(j).join(' ')) + '</span></button>'; }).join('') +
             '<a class="pp-mini add" href="https://forms.yandex.ru/u/6b0c481097a37767d67ee895/" target="_blank" rel="noopener"><b>+</b><span>Стать игроком</span></a>' +
             '</div></details></div>' +
-          '<div class="pp-team"><span class="pp-logo big' + (LOGO[i] ? ' img' : '') + '">' + (LOGO[i] ? '<img src="' + LOGO[i] + '" alt="">' : '<b>' + mkOf(i) + '</b><small>лого</small>') + '</span><div><small>Вуз</small>' + esc(t[0]) + '</div></div>' +
+          '<div class="pp-team"><span class="pp-logo big' + (LOGO[i] ? ' img' : '') + '">' + (LOGO[i] ? '<img src="' + profileLogo(profileVuz(i)) + '" alt="">' : '<b>' + mkOf(i) + '</b><small>лого</small>') + '</span><div><small>Вуз</small>' + esc(t[0]) + '</div></div>' +
           '<div class="pp-hw"><div><small>Рост</small><b>' + (d.h || '—') + '<i>см</i></b><span>' + (d.hs || '/ уточняется') + '</span></div><div><small>Игровая рука</small><b>' + (d.hand || '—') + '</b><span>' + (d.hands || '/ правая или левая') + '</span></div></div>' +
         '</div>' +
         '<div class="pp-vis" aria-hidden="true"><span class="pp-word stl">СТЛ</span><span class="pp-ring"></span><span class="pp-num"><sup>#</sup>' + num + '</span><span class="pp-pos">' + (male ? 'М' : 'Ж') + '</span>' +
@@ -1703,7 +1716,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   var sc=document.getElementById('pr-scroll');if(!sc)return;
   var set=sc.querySelector('.pr-set'),W=0,pos=0,paused=false,timer=0,last=0;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=reduce?20:40;
-  function measure(){W=set.offsetWidth;if(!pos){pos=W;sc.scrollLeft=pos}}
+  function measure(){W=set.getBoundingClientRect().width;if(!pos){pos=W;sc.scrollLeft=pos}}
   function wrap(){if(!W)return;if(sc.scrollLeft>=2*W){sc.scrollLeft-=W}else if(sc.scrollLeft<W*0.5){sc.scrollLeft+=W}}
   function stop(){paused=true;clearTimeout(timer)}
   function go(d){clearTimeout(timer);timer=setTimeout(function(){pos=sc.scrollLeft;last=0;paused=false},d||2500)}
@@ -1722,7 +1735,14 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
   sc.addEventListener('click',function(e){if(moved>6){e.preventDefault();moved=0}},true);
   function step(dir){stop();var it=sc.querySelector('.pr-item');sc.scrollBy({left:dir*(it?it.offsetWidth:300),behavior:'smooth'});go(3500)}
   sc.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
-  addEventListener('resize',function(){W=set.offsetWidth});
+  function remeasure(){
+    var width=set.getBoundingClientRect().width;
+    if(!width||width===W)return;
+    var offset=(paused?sc.scrollLeft:pos)-W;
+    W=width;pos=W+offset;sc.scrollLeft=pos;
+  }
+  if('ResizeObserver' in window)new ResizeObserver(remeasure).observe(set);
+  else addEventListener('resize',remeasure);
   measure();
   new IntersectionObserver(function(entries,observer){
     if (!entries[0].isIntersecting) return;
