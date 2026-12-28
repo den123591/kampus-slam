@@ -1119,7 +1119,7 @@ a{color:inherit}
     const pin = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
     const result = total !== null;
     const caption = result ? 'Очки игрока' : (m.past ? 'Без счёта' : 'Старт в');
-    return '<article class="fixture' + (m.teamOnly ? ' team-only' : '') + '" style="--a:' + a + ';--b:' + b + '">' +
+    return '<article class="fixture" style="--a:' + a + ';--b:' + b + '">' +
       '<header class="fixture-head"><span class="fixture-round">' + tourL(m.t) + '</span>' +
       '<time datetime="' + esc(m.d) + '"><span class="fixture-day">' + dow(m.d) + ',</span> ' + human(m.d) + '</time>' +
       '<span class="fixture-site">' + (m.teamOnly ? '' : pin) + venue + '</span></header>' +
@@ -1157,47 +1157,15 @@ a{color:inherit}
   }
   const p0 = () => byId(cur);
   const MV = 'c'; /* DT 07.12: билеты, один на встречу */
-  // Сравнение макетов доступно только на примере с параметром posters.
-  const compare = DEMO && qs.has('posters');
-  const styles = ['Эмблемы', 'Билет', 'Дуэль'];
-  let layout = 0;
-  if (compare) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = 'poster-demo.css';
-    document.head.append(link);
-  }
-  function posterDemo(html, p) {
-    if (!compare) return html;
-    const menu = '<div class="poster-picker" role="group" aria-label="Дизайн карточек">' +
-      styles.map((label, i) => '<button type="button" data-layout="' + i + '" aria-pressed="' + (i === layout) + '">' +
-        '<b>0' + (i + 1) + '</b> ' + label + '</button>').join('') + '</div>';
-    if (layout === 2) {
-      const tmp = document.createElement('template');
-      tmp.innerHTML = html;
-      tmp.content.querySelectorAll('.fixture').forEach((card, i) => {
-        const field = card.querySelector('.fixture-field');
-        const center = card.querySelector('.fixture-center');
-        const head = card.querySelector('.fixture-head');
-        const badge = center.querySelector('img');
-        const face = n => '<img alt="" class="sample-face" src="../img/duel/' + p.pol + n + '.webp">';
-        if (!card.classList.contains('team-only')) field.insertAdjacentHTML('afterbegin', face(1) + face(i % 5 + 2));
-        field.append(badge);
-        head.append(center);
-        card.append(head);
-      });
-      html = tmp.innerHTML;
-    }
-    return menu + '<div class="sample-' + layout + '">' + html + '</div>';
-  }
   function viewMatches(p) {
     const list = myMatches(p), done = list.filter(m => m.past).reverse();
     const calendar = teamCalendar(p, list), up = calendar.filter(m => !m.past);
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
     const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
     const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, calendar, true) : meetBlocks(show);
-    return posterDemo((SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
+    return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
       '<div class="seg fixture-tabs"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
-      '<section class="sec fixtures">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>', p);
+      '<section class="sec fixtures">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
   }
   /* «Игроки»: все игроки лиги — вузы кнопками сверху и поиск по фамилии (DT 07.12) */
   let teamV = '', findQ = '';
@@ -1405,13 +1373,6 @@ a{color:inherit}
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
   document.addEventListener('click', e => {
-    const option = compare && e.target.closest('[data-layout]');
-    if (option) {
-      layout = Number(option.dataset.layout);
-      render();
-      view.querySelectorAll('[data-layout]')[layout].focus({preventScroll:true});
-      return;
-    }
     const t = e.target.closest('[data-rp],[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
     if (t.dataset.rp !== undefined) { rPol = t.dataset.rp; render(); return; }
     if (t.dataset.act === 'rating') { tab = 'league'; render(); const el = $('#rating'); if (el) el.scrollIntoView(); return; }

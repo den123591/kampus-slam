@@ -45,6 +45,10 @@
 .fixture .school span{width:100%;min-height:2.34em;display:grid;align-items:center;overflow-wrap:anywhere}
 .fixture .school img{height:18cqw;width:20cqw;object-fit:contain;filter:drop-shadow(0 1cqw 1.1cqw #05050770)}
 .fixture .school img[src*="mgimo"]{width:23cqw}
+.fixture .school img[src$="vuz-gubkin-na-temnom.webp"]{
+  width:18cqw;padding:.55cqw;border-radius:50%;background:#fff;
+  filter:saturate(1.3) drop-shadow(0 1cqw 1.1cqw #05050770)
+}
 .fixture .school b{font-size:10cqw}
 .fixture-center{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.45cqw}
 .fixture-center small{font:500 max(11px,3.05cqw)/1.25 var(--disp);color:#e1dedb}

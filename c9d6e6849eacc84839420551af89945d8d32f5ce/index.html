@@ -1169,7 +1169,7 @@ a{color:inherit}
     const pin = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
     const result = total !== null;
     const caption = result ? 'Очки игрока' : (m.past ? 'Без счёта' : 'Старт в');
-    return '<article class="fixture' + (m.teamOnly ? ' team-only' : '') + '" style="--a:' + a + ';--b:' + b + '">' +
+    return '<article class="fixture" style="--a:' + a + ';--b:' + b + '">' +
       '<header class="fixture-head"><span class="fixture-round">' + tourL(m.t) + '</span>' +
       '<time datetime="' + esc(m.d) + '"><span class="fixture-day">' + dow(m.d) + ',</span> ' + human(m.d) + '</time>' +
       '<span class="fixture-site">' + (m.teamOnly ? '' : pin) + venue + '</span></header>' +
