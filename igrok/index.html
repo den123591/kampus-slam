@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* «Мой профиль» — приложение игрока. Данные: лист «Матчи» Google Таблицы (пишет пульт судьи),
-   игроки — лист «Игроки» (если есть) или data/igroki.json. Цвета сайта: черный, красный, бежевый; Rubik. */
+   игроки — лист «Игроки» или опубликованный реестр из data/liga.json. Цвета сайта: черный, красный, бежевый; Rubik. */
 :root{--bg:#0b0b0b;--card:#161616;--card-2:#1f1f1f;--line:#2a2a2a;--ink:#f2f0ec;--soft:#bdb8b0;--quiet:#8c877f;--red:#ff6a00;--red-2:#a8161c;--beige:#efe7d8;--ok:#3fb950;--disp:'Rubik',Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000;color:var(--ink);font:15px/1.4 var(--disp);-webkit-tap-highlight-color:transparent}
@@ -741,9 +741,10 @@ a{color:inherit}
   const qs = new URLSearchParams(location.search);
   const DEMO = qs.has('primer');
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
-  const nowMsk = () => DEMO ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+  const nowMsk = () => DEMO && !qs.has('season') ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
-  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = DEMO && qs.get('tab') === 'matches' ? 'matches' : 'league', cur = null; /* DT 16.12: первым открывается «Лига», профиль — 4-я вкладка и кнопка в шапке */
+  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'matches', cur = null;
+  let rosterPending = false;
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
   const mark = (v, cls = 'mk') => { const z = VUZ[v] || []; return '<span class="' + cls + '">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
 
@@ -790,7 +791,7 @@ a{color:inherit}
   }
 
   /* игроки — из сезонной заявки вуза (Яндекс Форма → лист «Игроки»): Вуз, №, ФИО, Пол, Курс, Ракетка, Фото.
-     Профиль получает каждый игрок из заявки, ссылка ?id=<номер вуза>-<№ в заявке> */
+     Код входа определяет вуз и номер в заявке. В публичных ссылках используется отдельный идентификатор. */
   function setPlayers(list) {
     ovrCache = null;
     players = (list || []).map(r => {
@@ -804,7 +805,7 @@ a{color:inherit}
       p.id = num(v) + '-' + nomer;
       p.publicId = String(r['№ ссылки'] || '').trim();
       return p;
-    }).filter(p => p.v && p.last && p.nomer);
+    }).filter(p => p.v && p.last && p.nomer && (DEMO || !p.primer));
   }
   /* состав вуза: все игроки из заявки (сначала парни, потом девушки, по № в заявке) */
   const roster = v => players.filter(p => p.v === v).sort((a, b) => (a.pol > b.pol ? -1 : a.pol < b.pol ? 1 : 0) || a.nomer - b.nomer);
@@ -930,15 +931,7 @@ a{color:inherit}
   }
   /* ---------- экраны ---------- */
   const view = $('#view');
-  const withP = q => q.empty ? (q.pol === 'm' ? 'мужчиной' : 'девушкой') + ' №' + q.rk : esc(short(q));
-  const kindLine = m => m.sl.kind + (m.partner ? ' · с ' + withP(m.partner) : '');
   const tourL = t => /^\d+$/.test(t) ? 'Тур ' + t : esc(t);
-  function matchCard(m) {
-    const sc = m.has ? '<b>' + m.my + ':' + m.op + '</b>' + (m.res ? '<span>+' + m.my + ' ' + och(m.my) + '</span>' : '<span class="l">● Идет</span>') : '<b style="color:var(--quiet)">' + m.start + '</b><span>Корт ' + esc(m.kort) + '</span>';
-    return '<div class="mt' + (m.live ? ' live' : '') + '"><div class="d"><b>' + +m.d.slice(8) + '</b><small>' + MON3[+m.d.slice(5, 7) - 1] + '</small></div>' +
-      '<div class="h">' + kindLine(m) + '</div><div class="sc">' + sc + '</div>' +
-      '<div class="s"><span class="op">против ' + mark(m.opp, 'mk s') + esc(vName(m.opp)) + '</span>' + tourL(m.t) + ' · корт ' + esc(m.kort) + ' · ' + m.start + '–' + m.end + '</div></div>';
-  }
   // Встречи вуза до объявления состава показываем только в календаре.
   function teamCalendar(p, personal) {
     const keys = new Set(personal.map(x => x.d + x.time));
@@ -1089,18 +1082,6 @@ a{color:inherit}
       '<div class="ch-l">' + cols.map(c => '<span>' + (/^\d+$/.test(c.m.t) ? 'Т' + c.m.t : '') + '<small>' + esc(SHORT[c.m.opp] || '') + '</small></span>').join('') + '</div>' +
       '<div class="ch-n">Лучший тур — ' + tourL(best.m.t) + ' против ' + esc(SHORT[best.m.opp] || vName(best.m.opp)) + ': ' + best.pts + ' ' + och(best.pts) + '</div></div></section>';
   }
-  /* вариант b: по встречам — шапка встречи (соперник, сумма очков игрока) и 3 матча строками */
-  function meetBlocks(show) {
-    const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
-    return [...g.values()].map(ms => { ms = ms.slice().sort((x, y) => x.start.localeCompare(y.start));
-      const m0 = ms[0], tot = ms.filter(m => m.has).reduce((t, m) => t + m.my, 0), any = ms.some(m => m.has);
-      return '<div class="mg"><div class="mg-h">' + mark(m0.opp) + '<div class="t"><small>' + tourL(m0.t) + ' · ' + dow(m0.d) + ', ' + human(m0.d) + '</small><b>против ' + esc(vName(m0.opp)) + '</b><span>Сокольники · корты ' + [...new Set(ms.map(m => m.kort))].join(', ') + '</span></div>' +
-        (any ? '<div class="tot">' + tot + '<small>' + och(tot) + '</small></div>' : '') + '</div>' +
-        ms.map(m => '<div class="mg-r"><div class="tm">' + m.start + '<small>корт ' + esc(m.kort) + '</small></div><div class="k">' + m.sl.kind + (m.partner ? '<small>с ' + withP(m.partner) + '</small>' : '<small>' + (m.sl.m.length ? 'мужчины' : 'девушки') + ', ' + RK[(m.sl.m[0] || m.sl.f[0]) - 1] + ' ракетка</small>') + '</div>' +
-          (m.has ? '<div class="r">' + m.my + ':' + m.op + (m.res ? '<small>+' + m.my + '</small>' : '<small style="color:var(--red)">● идет</small>') + '</div>' : '<div class="r no">' + m.end + '</div>') + '</div>').join('') + '</div>';
-    }).join('');
-  }
-  /* вариант c: билеты — один билет на встречу (DT 07.12): дата и время встречи, соперник, очки игрока */
   // Боковые портреты по ID игрока, прозрачный фон, взгляд вправо.
   const portraits = {};
   // Пары идут по календарю игрока, независимо от фильтра и результатов.
@@ -1112,36 +1093,31 @@ a{color:inherit}
     ['#8294f4', '#f99a82'], ['#a0d8db', '#a27bd6'],
     ['#f2a1be', '#518bc6'], ['#b7d985', '#ed8967']
   ];
-  // В расписании показываем время встречи и личные очки, а не командный счёт.
-  function fixturePoster(m, colors, left, right, total, finished) {
+  function school(v, schedule = false) {
+    const [name, logo, letter] = VUZ[v] || [];
+    const label = (name || vName(v)).replace('Н. Э.', 'Н. Э.').replace('Г. В.', 'Г. В.');
+    const emblem = logo ? '<img src="' + esc(schedule && logo.endsWith('vuz-gubkin.webp') ? logo : dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
+    return '<span class="school">' + emblem + '<span>' + esc(label) + '</span></span>';
+  }
+  function fixturePoster(m, colors, v) {
     const [a, b] = colors;
-    const venue = m.teamOnly ? 'Встреча вуза' : 'Сокольники';
     const pin = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
-    const result = total !== null;
-    const caption = result ? 'Очки игрока' : (m.past ? 'Без счёта' : 'Старт в');
     return '<article class="fixture" style="--a:' + a + ';--b:' + b + '">' +
       '<header class="fixture-head"><span class="fixture-round">' + tourL(m.t) + '</span>' +
       '<time datetime="' + esc(m.d) + '"><span class="fixture-day">' + dow(m.d) + ',</span> ' + human(m.d) + '</time>' +
-      '<span class="fixture-site">' + (m.teamOnly ? '' : pin) + venue + '</span></header>' +
-      '<div class="fixture-field">' + left + '<div class="fixture-center"><small>' + caption + '</small>' +
-      (result ? '<strong class="points">' + total + '</strong><small>' + (finished ? 'Старт в ' + esc(m.time) : 'Идёт встреча') + '</small>' : '<strong>' + esc(m.time) + '</strong>') +
-      '<img src="../img/winline-logo.png" alt="Winline"></div>' + right + '</div></article>';
+      '<span class="fixture-site">' + pin + 'Сокольники</span></header>' +
+      '<div class="fixture-field">' + school(v, true) + '<div class="fixture-center"><small>Старт в</small>' +
+      '<strong>' + esc(m.time) + '</strong><img src="../img/winline-logo.png" alt="Winline"></div>' +
+      school(m.a === v ? m.b : m.a, true) + '</div></article>';
   }
-  function tickets(show, season, schedule = false) {
+  function tickets(show, season) {
     const dates = [...new Set(season.map(m => m.d + m.time))].sort();
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
-    const me = p0();
-    const lg = v => {
-      const [name, logo, letter] = VUZ[v] || [];
-      const label = (name || vName(v)).replace('Н. Э.', 'Н. Э.').replace('Г. В.', 'Г. В.');
-      const emblem = logo ? '<img src="' + esc(schedule && logo.endsWith('vuz-gubkin.webp') ? logo : dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
-      return '<span class="school">' + emblem + '<span>' + esc(label) + '</span></span>';
-    };
+    const me = byId(cur);
     return [...g.values()].map(ms => {
       const m = ms.find(x => x.sl.kind === 'Одиночка') || ms[0];
       const any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
       const colors = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
-      if (schedule) return fixturePoster(m, colors, lg(me.v), lg(m.opp), any ? tot : null, done);
       const [a, b] = colors;
       const L = lineup(m, m.opp), rk = m.sl[me.pol][0];
       const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
@@ -1149,23 +1125,32 @@ a{color:inherit}
       const photos = !m.teamOnly && op && portraits[me.id] && portraits[op.id];
       return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
         (!photos ? '' : '<span class="portraits"><img class="pa" src="' + esc(portraits[me.id]) + '" alt=""><img class="pb" src="' + esc(portraits[op.id]) + '" alt=""></span>') +
-        '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + lg(me.v) + lg(m.opp) + '</span>' +
+        '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + school(me.v) + school(m.opp) + '</span>' +
         '<img class="sponsor" src="../img/winline-logo.png" alt="Winline"></div></div>' +
         '<div class="info"><span>' + (m.teamOnly ? 'Встреча вуза' : 'Сокольники') + '</span><span>Старт в <b>' + m.time + '</b></span>' +
         (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' : '') + '</div></article>';
     }).join('');
   }
-  const p0 = () => byId(cur);
-  const MV = 'c'; /* DT 07.12: билеты, один на встречу */
+  // Одна карточка на встречу всего вуза, даже если ракетки ещё не распределены.
+  // Прошедшие встречи остаются в статистике и не влияют на цвета следующих.
   function viewMatches(p) {
-    const list = myMatches(p), done = list.filter(m => m.past).reverse();
-    const calendar = teamCalendar(p, list), up = calendar.filter(m => !m.past);
-    const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
-    const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
-    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, calendar, true) : meetBlocks(show);
-    return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
-      '<div class="seg fixture-tabs"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
-      '<section class="sec fixtures">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
+    if (!loaded) return rosterPending ? '<div class="empty">Загружаем расписание…</div>'
+      : '<div class="empty">Расписание временно недоступно. <button type="button" data-act="reload">Обновить</button></div>';
+    const meetings = new Map();
+    for (const m of rows) {
+      if (m.a !== p.v && m.b !== p.v) continue;
+      const key = m.d + m.time + '|' + m.a + '|' + m.b;
+      // Сохраняем встречу, пока не закончился последний блок.
+      if (!meetings.has(key) || meetings.get(key).end < m.end) meetings.set(key, m);
+    }
+    const cards = [];
+    let i = 0;
+    for (const m of meetings.values()) {
+      const colors = posterColors[i++ % posterColors.length];
+      if (!m.past) cards.push(fixturePoster(m, colors, p.v));
+    }
+    return '<section class="sec fixtures"><h1>Матчи вуза <small>Сезон 2027</small></h1>' +
+      (cards.join('') || '<div class="empty">Предстоящих встреч пока нет</div>') + '</section>';
   }
   /* «Игроки»: все игроки лиги — вузы кнопками сверху и поиск по фамилии (DT 07.12) */
   let teamV = '', findQ = '';
@@ -1243,6 +1228,7 @@ a{color:inherit}
       '<p class="note" style="padding:14px 0 0">Еще не в составе? <a href="' + FORM + '" target="_blank" rel="noopener" style="color:var(--red)">Заявка вуза</a></p></section>';
   }
   function viewPick(v) {
+    if (!preview && !API) return '<div class="empty">Не удалось подключиться к лиге. <button type="button" data-act="reload">Обновить</button></div>';
     if (useKod() && !pickVuz && !viewPick.browse) return viewKod();
     if (!v) return '<section class="pick"><h1>Найдите<br>себя</h1><p>Выберите вуз, потом себя в составе. Профиль запомнится на этом телефоне.</p>' +
       VUZY.map(k => '<button class="vz" type="button" data-vz="' + k + '">' + mark(k) + esc(vName(k)) + '</button>').join('') +
@@ -1252,7 +1238,19 @@ a{color:inherit}
   }
 
   /* ---------- навигация ---------- */
-  const store = { get: () => { try { return localStorage.getItem('stl-me'); } catch (e) { return null; } }, set: v => { try { localStorage.setItem('stl-me', v); } catch (e) {} } };
+  // Демонстрация и просмотр копии не меняют вход в официальное приложение.
+  const preview = DEMO || qs.has('copy');
+  let sessionPlayer = null;
+  const store = {
+    get() {
+      if (preview || sessionPlayer) return sessionPlayer;
+      try { return localStorage.getItem('stl-me'); } catch (_) { return null; }
+    },
+    set(id) {
+      sessionPlayer = id;
+      if (!preview) try { localStorage.setItem('stl-me', id); } catch (_) {}
+    }
+  };
   let pickVuz = '';
   const SHOWV = false;
   // При смене сборки восстанавливаем экран, не переносим код входа в URL.
@@ -1272,7 +1270,6 @@ a{color:inherit}
       sessionStorage.removeItem(restoreKey);
       if (state.player !== cur) return;
       cur=state.player; tab=state.tab; rPol=state.pol; teamV=state.team; findQ=state.search;
-      viewMatches.w=state.filter;
       requestAnimationFrame(()=>scrollTo(0,state.y));
     } catch (_) {}
   }
@@ -1295,7 +1292,7 @@ a{color:inherit}
       const html=await fresh(url.pathname+'?v='+next);
       if (!html.includes("const buildId = '"+next+"'") || editing() || document.hidden) return;
       sessionStorage.setItem(restoreKey, JSON.stringify({at:Date.now(),build:next,player:cur,tab,
-        pol:rPol,team:teamV,search:findQ,filter:viewMatches.w,y:scrollY}));
+        pol:rPol,team:teamV,search:findQ,y:scrollY}));
       navigating=true;
       location.replace(url.href);
     } catch (_) { /* При потере связи оставляем текущий экран. */ }
@@ -1311,10 +1308,28 @@ a{color:inherit}
     const p = id && byId(id);
     if (!ready) { view.innerHTML = '<div class="empty">Загрузка…</div>'; return; }
     $('#tabs').hidden = !p;
-    if (!p) { $('#meBtn').hidden = true; $('#meLbl').hidden = true; view.innerHTML = viewPick(pickVuz); return; }
+    if (!p) {
+      $('#meBtn').hidden = $('#meLbl').hidden = $('#demo').hidden = true;
+      if (rosterPending && (cur || qs.has('id') || qs.has('tgWebAppStartParam'))) {
+        view.innerHTML = '<div class="empty">Загружаем профиль…</div>';
+      } else if (cur && cur === store.get() && !preview) {
+        view.innerHTML = '<div class="empty">Профиль пока не найден в заявке. <button type="button" data-act="reload">Обновить</button></div>' + viewPick(pickVuz);
+      } else view.innerHTML = viewPick(pickVuz);
+      return;
+    }
     document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
     const own = byId(store.get()) || p, mb = $('#meBtn');
-    mb.hidden = false; $('#meLbl').hidden = false; mb.innerHTML = '<span class="av"><img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt=""></span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
+    const schedule = tab === 'matches', label = $('#meLbl');
+    const first = own.first.split(/\s+/)[0];
+    const avatar = schedule && !own.foto
+      ? esc((first.slice(0, 1) + own.last.slice(0, 1)).toUpperCase())
+      : '<img src="' + esc(own.foto || PHOTO[own.pol]) + '" alt="">';
+    mb.closest('.top').classList.toggle('schedule-top', schedule);
+    label.innerHTML = schedule
+      ? esc([first, own.last].filter(Boolean).join(' ')) + '<small>' + esc(vName(own.v)) + '</small>'
+      : 'Мой профиль <i aria-hidden="true">›</i>';
+    mb.hidden = label.hidden = false;
+    mb.innerHTML = '<span class="av">' + avatar + '</span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
     $('#ttl span').textContent = ({ me: own.id === p.id ? 'Профиль' : 'Игрок', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
     view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
@@ -1324,10 +1339,11 @@ a{color:inherit}
     d.hidden = !(other || guest);
     d.innerHTML = guest ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="login">Войти по коду</button>' : other ? 'Вы смотрите профиль: ' + esc(short(p)) + '<button type="button" data-act="mine">Мой профиль</button>' : '';
   }
-  function go(id, push) {
-    cur = id; tab = 'me'; viewMatches.w = '';
+  function go(id, push, destination = 'me') {
+    cur = id; tab = destination;
     const u = new URL(location.href);
-    const key = DEMO ? id : byId(id)?.publicId;
+    const key = DEMO ? id : (destination === 'matches' ? null : byId(id)?.publicId);
+    if (DEMO) u.searchParams.set('tab', destination);
     u.searchParams.delete('tgWebAppStartParam');
     if (key && (DEMO || validPublicId(key))) u.searchParams.set('id', key);
     else u.searchParams.delete('id');
@@ -1347,7 +1363,13 @@ a{color:inherit}
     kodErr = '';
     try {
       const r = await kodCall(kod);
-      if (r.ok && r.id) { store.set(r.id); viewPick.browse = false; go(r.id, false); return true; }
+      if (r.ok && r.id) {
+        store.set(r.id);
+        viewPick.browse = false;
+        teamV = findQ = pickVuz = '';
+        go(r.id, false, 'matches');
+        return true;
+      }
       kodErr = r.error || 'Код не подошел';
     } catch (e) { kodErr = 'Нет связи. Попробуйте еще раз'; }
     render(); return false;
@@ -1373,15 +1395,18 @@ a{color:inherit}
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-rp],[data-pv],[data-tv],[data-mv],[data-tab],[data-seg],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
+    const t = e.target.closest('[data-rp],[data-pv],[data-tv],[data-tab],[data-id],[data-me],[data-vz],[data-act]'); if (!t) return;
     if (t.dataset.rp !== undefined) { rPol = t.dataset.rp; render(); return; }
+    if (t.dataset.act === 'reload') { location.reload(); return; }
     if (t.dataset.act === 'rating') { tab = 'league'; render(); const el = $('#rating'); if (el) el.scrollIntoView(); return; }
     if (t.dataset.tv) { teamV = t.dataset.tv; findQ = ''; render(); return; }
-    if (t.dataset.tab === 'me' && store.get() && store.get() !== cur && byId(store.get())) { go(store.get(), true); return; }
+    const owner = byId(store.get());
+    if (['me', 'matches'].includes(t.dataset.tab) && owner && owner.id !== cur) {
+      go(owner.id, true, t.dataset.tab); return;
+    }
     if (t.dataset.tab) { tab = t.dataset.tab; render(); scrollTo(0, 0); }
-    else if (t.dataset.seg) { viewMatches.w = t.dataset.seg; render(); }
     else if (t.dataset.id) { go(t.dataset.id, true); }
-    else if (t.dataset.me) { store.set(t.dataset.me); go(t.dataset.me, false); }
+    else if (t.dataset.me && preview) { store.set(t.dataset.me); go(t.dataset.me, false, 'matches'); }
     else if (t.dataset.vz !== undefined) { pickVuz = t.dataset.vz; render(); scrollTo(0, 0); }
     else if (t.dataset.act === 'mine') { go(store.get(), true); }
     else if (t.dataset.act === 'other') { cur = null; pickVuz = ''; go(null, true); }
@@ -1430,7 +1455,7 @@ a{color:inherit}
   function resolveProfile() {
     const params = new URLSearchParams(location.search);
     const key = params.get('id') ?? params.get('tgWebAppStartParam');
-    if (key === null) { cur = store.get(); return; }
+    if (key === null) { cur = store.get(); tab = 'matches'; return; }
     const matches = players.filter(p => DEMO ? p.id === key : validPublicId(key) && p.publicId === key);
     cur = matches.length === 1 ? matches[0].id : null;
     if (cur) tab = DEMO && params.get('tab') === 'matches' ? 'matches' : 'me';
@@ -1440,20 +1465,27 @@ a{color:inherit}
     const cfg = await getJson('../data/istochniki.json') || {};
     const id = DEMO || qs.has('copy') ? '' : String(cfg.pult_api || '').trim() || (String(cfg.google_tablica || '').match(/\/d\/([\w-]+)/) || [])[1];
     API = /^https:\/\/script\.google/.test(id || '') ? id : '';
+    let qrLogin;
     if (API && qs.get('kod')) {
       const k = qs.get('kod');
       // код из QR сразу убираем из адресной строки и истории браузера
       qs.delete('kod'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
-      loginKod(k);
+      qrLogin = loginKod(k);
     }
-    const J = await getJson(DEMO ? '../data/igroki-demo.json' : '../data/igroki.json');
-    setPlayers(J && J.igroki); resolveProfile(); ready = true; render();
+    // В официальном приложении берём опубликованный реестр вместе с календарём.
+    // В data/igroki.json находятся только примеры, которые могут совпасть по номеру.
+    const [L, sample] = await Promise.all([
+      getJson('../data/liga.json'), DEMO ? getJson('../data/igroki-demo.json') : null
+    ]);
+    setPlayers(DEMO ? sample?.igroki : L?.igroki);
+    if (!DEMO && L?.sostav) setSostav(L.sostav);
+    rosterPending = !!id;
+    if (qrLogin) await qrLogin;
+    resolveProfile(); ready = true;
+    if (L?.matchi?.length) { raw = {v: L.vuzy, m: L.matchi}; loaded = true; reload(); }
+    else render();
     checkBuild();
-    const cached = async () => {
-      const L=await getJson('../data/liga.json');
-      if (L && !loaded) { raw={v:L.vuzy,m:L.matchi}; loaded=true; reload(); }
-    };
-    if (!id) { await cached(); return; }
+    if (!id) return;
     let timer, busy=false, retry=false, lastRoster=0, deferred=false, lastPaint="";
     const paint = () => {
       if (editing()) { deferred=true; return; }
@@ -1473,7 +1505,8 @@ a{color:inherit}
           sheet(id,'Составы').catch(()=>null),
           rosterDue ? sheet(id,cfg.list_igroki || 'Игроки').catch(()=>null) : null
         ]);
-        if (list?.length && Object.keys(list[0]).some(h=>/^(фамил|фио)/.test(h))) {
+        rosterPending = false;
+        if (Array.isArray(list) && (!list.length || Object.keys(list[0]).some(h=>/^(фамил|фио)/.test(h)))) {
           lastRoster=Date.now();
           const oldTab=tab, oldCur=cur;
           setPlayers(list);
@@ -1482,7 +1515,7 @@ a{color:inherit}
         }
         if (so) setSostav(so.filter(r=>'ракетка' in r && 'пол' in r));
         if (m?.length) { raw={v:v || raw?.v || [],m}; loaded=true; }
-        if (!raw) { await cached(); if (!raw) paint(); }
+        if (!raw) paint();
         else {
           const snapshot=JSON.stringify([raw,sostav,players,nowMsk().slice(0,16)]);
           if (snapshot===lastPaint) return;

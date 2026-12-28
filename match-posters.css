@@ -1,8 +1,18 @@
 /* Расписание в разделе «Матчи». Карточка в профиле оформляется отдельно. */
-.seg.fixture-tabs{margin:14px 14px 0;padding:3px;gap:3px}
-.fixture-tabs button{min-height:44px;font:600 clamp(12px,3.45vw,15px) var(--disp);padding:6px 3px}
-.fixture-tabs button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
-.fixture-tabs button[aria-pressed=true]{background:var(--ink)}
+.empty [data-act="reload"]{color:#ff873e;text-decoration:underline;min-height:44px}
+.schedule-top .brand{display:none}
+.schedule-top .me-btn .av{display:grid;place-items:center;background:#252326;color:white;font:700 20px var(--disp)}
+.schedule-top #ttl{flex:1}
+.schedule-top #meLbl{
+  display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;
+  font:750 clamp(16px,4.8vw,20px)/1.12 var(--disp);letter-spacing:-.015em
+}
+.schedule-top #meLbl small{
+  display:block;white-space:normal;margin-top:4px;color:#bebbb6;
+  font:450 clamp(11px,3.2vw,13px)/1.15 var(--disp);letter-spacing:0
+}
+.fixtures h1{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:800 6.2cqw/1.1 var(--disp);letter-spacing:-.035em}
+.fixtures h1 small{font:500 max(11px,3.4cqw)/1.1 var(--disp);letter-spacing:0;color:#bbb8b3}
 .sec.fixtures{container-type:inline-size;display:grid;gap:16px;padding:18px 14px 24px}
 .fixture{
   position:relative;isolation:isolate;overflow:hidden;
@@ -50,10 +60,8 @@
 .fixture-center{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.45cqw}
 .fixture-center small{font:500 max(11px,3.05cqw)/1.25 var(--disp);color:#e1dedb}
 .fixture-center strong{font:800 9.1cqw/1.17 var(--disp);letter-spacing:-.024em;font-variant-numeric:tabular-nums}
-.fixture-center .points{color:#ff873e}
 .fixture-center img{width:17cqw;height:auto;margin-top:2.2cqw}
 @media(max-width:360px){
   .sec.fixtures{padding-inline:9px;gap:13px}
-  .seg.fixture-tabs{margin-inline:9px}
   .fixture-head{gap:2cqw}
 }
