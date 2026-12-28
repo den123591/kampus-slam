@@ -808,8 +808,8 @@ a{color:inherit}
   /* состав вуза: все игроки из заявки (сначала парни, потом девушки, по № в заявке) */
   const roster = v => players.filter(p => p.v === v).sort((a, b) => (a.pol > b.pol ? -1 : a.pol < b.pol ? 1 : 0) || a.nomer - b.nomer);
   const byId = id => players.find(p => p.id === id) || null;
-  const pName = p => p.empty ? [p.pol === 'm' ? 'Парень' : 'Девушка', RK[p.rk - 1] + ' ракетка'] : [p.last, p.first];
-  const short = p => p.empty ? (p.pol === 'm' ? 'Парень ' : 'Девушка ') + p.rk : p.last + ' ' + (p.first[0] ? p.first[0] + '.' : '');
+  const pName = p => p.empty ? [p.pol === 'm' ? 'Мужчина' : 'Девушка', RK[p.rk - 1] + ' ракетка'] : [p.last, p.first];
+  const short = p => p.empty ? (p.pol === 'm' ? 'Мужчина ' : 'Девушка ') + p.rk : p.last + ' ' + (p.first[0] ? p.first[0] + '.' : '');
   const slotOf = (v, pol, rk) => players.find(q => q.v === v && q.pol === pol && q.rk === rk) || { v, pol, rk, empty: true };
 
   /* состав на встречу (DT 07.12): судья в пульте отмечает, кто сегодня 1-я, 2-я, 3-я ракетка (лист «Составы»).
@@ -929,7 +929,7 @@ a{color:inherit}
   }
   /* ---------- экраны ---------- */
   const view = $('#view');
-  const withP = q => q.empty ? (q.pol === 'm' ? 'парнем' : 'девушкой') + ' №' + q.rk : esc(short(q));
+  const withP = q => q.empty ? (q.pol === 'm' ? 'мужчиной' : 'девушкой') + ' №' + q.rk : esc(short(q));
   const kindLine = m => m.sl.kind + (m.partner ? ' · с ' + withP(m.partner) : '');
   const tourL = t => /^\d+$/.test(t) ? 'Тур ' + t : esc(t);
   function matchCard(m) {
@@ -968,7 +968,7 @@ a{color:inherit}
   function aboutBlock(p, rk) {
     const g = [['Курс', p.kurs], ['Рост', p.rost ? p.rost + ' см' : ''], ['Игровая рука', p.ruka], ['Ракетка', rk ? RK[rk - 1] : 'в заявке'], ['Разряд', p.razr]].filter(x => x[1]);
     const uni = [['Вуз', vName(p.v)], ['Факультет', p.fak]].filter(x => x[1]);
-    return '<section class="bio"><header>Об игроке<small>№ ' + p.nomer + '　/　' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</small></header>' +
+    return '<section class="bio"><header>Об игроке<small>№ ' + p.nomer + '　/　' + (p.pol === 'm' ? 'Мужчины' : 'Девушки') + '</small></header>' +
       '<dl>' + [...g, ...uni].map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></section>';
   }
   function viewMe(p) {
@@ -993,7 +993,7 @@ a{color:inherit}
         '<div class="who"><h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + esc(vName(p.v)) + '</div>' + '' + '</div></section>';
     return '<div class="flow">' + (heroC || ('<section class="hero' + (HV ? ' hv-' + HV : '') + '">' + wm +
       '<img class="photo" src="' + esc(foto) + '" alt="">' + (p.foto ? '' : '<span class="photo-note">' + (p.primer ? 'пример · ' : '') + 'фото-макет</span>') + '<span class="shade"></span>' +
-      '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Парни' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
+      '<div class="who"><div class="meta"><span>№ ' + esc(p.nomer) + ' · ' + (p.pol === 'm' ? 'Мужчины' : 'Девушки') + '</span><span>' + (rk ? RK[rk - 1] + ' ракетка' : 'в заявке') + '</span></div>' +
       '<h1>' + esc(nm[0]) + '<span>' + esc(nm[1]) + '</span></h1><div class="uni">' + mark(p.v) + esc(vName(p.v)) + '</div></div></section>')) +
       (SV ? statsV(p, list, s, share) : '<section class="sec"><h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2><div class="tiles">' +
         '<div class="tile r"><b>' + s.gw + '</b><small>Очки (выигранные геймы)</small></div>' +
@@ -1022,7 +1022,7 @@ a{color:inherit}
     return { all, me, g, mg, avg };
   }
   const f1 = x => x.toFixed(1).replace('.', ',');
-  const ord = p => p.pol === 'm' ? 'среди парней' : 'среди девушек';
+  const ord = p => p.pol === 'm' ? 'среди мужчин' : 'среди девушек';
   function statsV(p, list, s, share) {
     const R = rankInfo(p), cols = perTour(teamCalendar(p, list)), done = cols.filter(c => c.has), pl = R.me ? R.me.pl : null;
     const head = '<h2>Сезон 2027<small>' + (loaded ? 'счет из пульта судьи' : 'загрузка…') + '</small></h2>';
@@ -1076,7 +1076,7 @@ a{color:inherit}
     if (!p.rk) return '';
     const all = rating(), me = all.find(r => r.c.id === p.id), g = rating(p.pol), mg = g.find(r => r.c.id === p.id);
     if (!me || !me.n) return '';
-    return '<button type="button" class="rk-me" data-act="rating"><span class="pl1">' + me.pl + '</span><span class="tx"><b>Место в рейтинге лиги</b>из ' + all.length + ' игроков · среди ' + (p.pol === 'm' ? 'парней' : 'девушек') + ' ' + mg.pl + '-е</span><span class="ar">›</span></button>';
+    return '<button type="button" class="rk-me" data-act="rating"><span class="pl1">' + me.pl + '</span><span class="tx"><b>Место в рейтинге лиги</b>из ' + all.length + ' игроков · среди ' + (p.pol === 'm' ? 'мужчин' : 'девушек') + ' ' + mg.pl + '-е</span><span class="ar">›</span></button>';
   }
   /* очки по турам: столбик = геймы игрока за встречу */
   function chart(list) {
@@ -1095,7 +1095,7 @@ a{color:inherit}
       const m0 = ms[0], tot = ms.filter(m => m.has).reduce((t, m) => t + m.my, 0), any = ms.some(m => m.has);
       return '<div class="mg"><div class="mg-h">' + mark(m0.opp) + '<div class="t"><small>' + tourL(m0.t) + ' · ' + dow(m0.d) + ', ' + human(m0.d) + '</small><b>против ' + esc(vName(m0.opp)) + '</b><span>Сокольники · корты ' + [...new Set(ms.map(m => m.kort))].join(', ') + '</span></div>' +
         (any ? '<div class="tot">' + tot + '<small>' + och(tot) + '</small></div>' : '') + '</div>' +
-        ms.map(m => '<div class="mg-r"><div class="tm">' + m.start + '<small>корт ' + esc(m.kort) + '</small></div><div class="k">' + m.sl.kind + (m.partner ? '<small>с ' + withP(m.partner) + '</small>' : '<small>' + (m.sl.m.length ? 'парни' : 'девушки') + ', ' + RK[(m.sl.m[0] || m.sl.f[0]) - 1] + ' ракетка</small>') + '</div>' +
+        ms.map(m => '<div class="mg-r"><div class="tm">' + m.start + '<small>корт ' + esc(m.kort) + '</small></div><div class="k">' + m.sl.kind + (m.partner ? '<small>с ' + withP(m.partner) + '</small>' : '<small>' + (m.sl.m.length ? 'мужчины' : 'девушки') + ', ' + RK[(m.sl.m[0] || m.sl.f[0]) - 1] + ' ракетка</small>') + '</div>' +
           (m.has ? '<div class="r">' + m.my + ':' + m.op + (m.res ? '<small>+' + m.my + '</small>' : '<small style="color:var(--red)">● идет</small>') + '</div>' : '<div class="r no">' + m.end + '</div>') + '</div>').join('') + '</div>';
     }).join('');
   }
@@ -1158,9 +1158,9 @@ a{color:inherit}
     if (PV === 'c') return '<div class="roster">' + list.map(c => '<button type="button" class="pl" data-id="' + esc(c.id) + '"' + (c.id === p.id ? ' aria-current="true"' : '') + '>' + plIn(c) + '</button>').join('') + '</div>';
     if (PV === 'b') {
       const grp = (t, l) => l.length ? '<div class="lg"><div class="lg-h">' + t + '<small>' + l.length + '</small></div>' + l.map(c => '<button type="button" class="lr' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="av"><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""></span><span class="no">' + c.nomer + '</span><span class="nm">' + esc(c.last + ' ' + c.first) + '<small>' + esc([c.kurs, c.rk ? 'ракетка ' + c.rk : 'в заявке', SHORT[c.v]].filter(Boolean).join(' · ')) + '</small></span><span class="pt">' + ptsOf(c) + '<small>' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>' : '';
-      return grp('Парни', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
+      return grp('Мужчины', list.filter(c => c.pol === 'm')) + grp('Девушки', list.filter(c => c.pol === 'f'));
     }
-    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="player-rating"><span>Рейтинг</span><b>' + ratings[c.id].ovr + '</b></span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Парни' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
+    return '<div class="cards">' + list.map(c => '<button type="button" class="cd' + (c.id === p.id ? ' me' : '') + '" data-id="' + esc(c.id) + '"><span class="player-rating"><span>Рейтинг</span><b>' + ratings[c.id].ovr + '</b></span><img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt=""><span class="sh"></span><span class="t"><i>' + (c.pol === 'm' ? 'Мужчины' : 'Девушки') + (c.rk ? ' · Р' + c.rk : '') + '</i><b>' + esc(c.last) + '</b><small>' + esc(c.first) + ' · ' + ptsOf(c) + ' ' + och(ptsOf(c)) + '</small></span></button>').join('') + '</div>';
   }
   function viewTeam(p) {
     const v = teamV || p.v, ratings = ovrAll(), q = findQ.trim().toLowerCase();
@@ -1197,7 +1197,7 @@ a{color:inherit}
     const img = c => '<img src="' + esc(c.foto || PHOTO[c.pol]) + '" alt="" loading="lazy">';
     const vz = r => esc(SHORT[r.c.v] || vName(r.c.v));
     const mine = r => r.c.id === p.id ? ' mi' : '';
-    const seg = '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Парни'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
+    const seg = '<div class="seg" style="margin:0 0 12px">' + [['', 'Все'], ['m', 'Мужчины'], ['f', 'Девушки']].map(x => '<button type="button" data-rp="' + x[0] + '" aria-pressed="' + (rPol === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
     let body = '<div class="empty">Пока нет игроков в этой категории</div>';
     if (l.length) {
       const L = l[0], VZ = VUZ[L.c.v] || [vName(L.c.v), '', ''];
