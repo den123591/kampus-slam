@@ -1134,7 +1134,7 @@ a{color:inherit}
     const lg = v => {
       const [name, logo, letter] = VUZ[v] || [];
       const label = (name || vName(v)).replace('Н. Э.', 'Н. Э.').replace('Г. В.', 'Г. В.');
-      const emblem = logo ? '<img src="' + esc(dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
+      const emblem = logo ? '<img src="' + esc(schedule && logo.endsWith('vuz-gubkin.webp') ? logo : dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
       return '<span class="school">' + emblem + '<span>' + esc(label) + '</span></span>';
     };
     return [...g.values()].map(ms => {
