@@ -1,0 +1,58 @@
+/* Расписание в разделе «Матчи». Карточка в профиле оформляется отдельно. */
+.seg.fixture-tabs{margin:14px 14px 0;padding:3px;gap:3px}
+.fixture-tabs button{min-height:44px;font:600 clamp(12px,3.45vw,15px) var(--disp);padding:6px 3px}
+.fixture-tabs button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.fixture-tabs button[aria-pressed=true]{background:var(--ink)}
+.sec.fixtures{container-type:inline-size;display:grid;gap:16px;padding:18px 14px 24px}
+.fixture{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:#141416;color:#fff;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 4cqw),calc(100% - 4cqw) 100%,0 100%);
+}
+.fixture-head{
+  display:flex;align-items:center;gap:3cqw;min-height:10.5cqw;
+  background:#202023;border-bottom:1px solid #ffffff20;
+  font:600 max(12px,3.55cqw)/1.15 var(--disp)
+}
+.fixture-round{
+  display:grid;place-items:center;align-self:stretch;
+  padding:7px 5.3cqw 7px 3.5cqw;
+  background:#ff761d;color:#100f0d;clip-path:polygon(0 0,100% 0,calc(100% - 2.8cqw) 100%,0 100%);
+  text-transform:uppercase;letter-spacing:.01em;font-weight:800
+}
+.fixture-day{color:#bbbcc1;font-weight:400;margin-right:1cqw;text-transform:capitalize}
+.fixture-site{display:flex;align-items:center;gap:1cqw;margin-left:auto;padding-right:3.6cqw;color:#dddde1;font:500 max(11px,3.25cqw)/1.2 var(--disp)}
+.fixture-site svg{width:1.18em;height:1.18em;flex:none;stroke:#ff873e;stroke-width:2;fill:none}
+.fixture-field{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:34% 32% 34%;align-items:start;
+  padding:4.5cqw 0 4cqw;
+  background:linear-gradient(0deg,#121214 2%,#121214ed 18%,#12121400 69%),
+    linear-gradient(105deg,var(--a) 0%,#17171b 39%,#17171b 61%,var(--b) 100%)
+}
+.fixture-field::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(111deg,transparent 7%,#fff3 7% 8%,transparent 8% 12%,#fff2 12% 20%,transparent 20% 29%,#fff6 29% 29.35%,transparent 29.35% 70.65%,#fff6 70.65% 71%,transparent 71% 80%,#fff2 80% 88%,transparent 88% 92%,#fff3 92% 93%,transparent 93%);
+  mask-image:linear-gradient(#000,transparent 91%)
+}
+.fixture-field::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url(img/duel/grain.svg);opacity:.115
+}
+.fixture .school{
+  display:grid;justify-items:center;grid-template-rows:18cqw auto;align-items:center;gap:2.3cqw;
+  text-align:center;text-wrap:balance;letter-spacing:-.015em;font:500 max(11px,3.38cqw)/1.17 var(--disp)
+}
+.fixture .school span{width:100%;min-height:2.34em;display:grid;align-items:center;overflow-wrap:anywhere}
+.fixture .school img{height:18cqw;width:20cqw;object-fit:contain;filter:drop-shadow(0 1cqw 1.1cqw #05050770)}
+.fixture .school img[src*="mgimo"]{width:23cqw}
+.fixture .school b{font-size:10cqw}
+.fixture-center{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.45cqw}
+.fixture-center small{font:500 max(11px,3.05cqw)/1.25 var(--disp);color:#e1dedb}
+.fixture-center strong{font:800 9.1cqw/1.17 var(--disp);letter-spacing:-.024em;font-variant-numeric:tabular-nums}
+.fixture-center .points{color:#ff873e}
+.fixture-center img{width:17cqw;height:auto;margin-top:2.2cqw}
+@media(max-width:360px){
+  .sec.fixtures{padding-inline:9px;gap:13px}
+  .seg.fixture-tabs{margin-inline:9px}
+  .fixture-head{gap:2cqw}
+}

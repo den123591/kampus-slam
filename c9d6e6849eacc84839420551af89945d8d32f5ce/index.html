@@ -683,6 +683,7 @@ a{color:inherit}
 .bio dd{font:600 15px var(--disp);text-align:right}
 
 </style>
+<link rel="stylesheet" href="../match-posters.css">
 </head>
 <body>
 <div class="app">
@@ -1161,7 +1162,22 @@ a{color:inherit}
     ['#8294f4', '#f99a82'], ['#a0d8db', '#a27bd6'],
     ['#f2a1be', '#518bc6'], ['#b7d985', '#ed8967']
   ];
-  function tickets(show, season) {
+  // В расписании показываем время встречи и личные очки, а не командный счёт.
+  function fixturePoster(m, colors, left, right, total, finished) {
+    const [a, b] = colors;
+    const venue = m.teamOnly ? 'Встреча вуза' : 'Сокольники';
+    const pin = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+    const result = total !== null;
+    const caption = result ? 'Очки игрока' : (m.past ? 'Без счёта' : 'Старт в');
+    return '<article class="fixture' + (m.teamOnly ? ' team-only' : '') + '" style="--a:' + a + ';--b:' + b + '">' +
+      '<header class="fixture-head"><span class="fixture-round">' + tourL(m.t) + '</span>' +
+      '<time datetime="' + esc(m.d) + '"><span class="fixture-day">' + dow(m.d) + ',</span> ' + human(m.d) + '</time>' +
+      '<span class="fixture-site">' + (m.teamOnly ? '' : pin) + venue + '</span></header>' +
+      '<div class="fixture-field">' + left + '<div class="fixture-center"><small>' + caption + '</small>' +
+      (result ? '<strong class="points">' + total + '</strong><small>' + (finished ? 'Старт в ' + esc(m.time) : 'Идёт встреча') + '</small>' : '<strong>' + esc(m.time) + '</strong>') +
+      '<img src="../img/winline-logo.png" alt="Winline"></div>' + right + '</div></article>';
+  }
+  function tickets(show, season, schedule = false) {
     const dates = [...new Set(season.map(m => m.d + m.time))].sort();
     const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
     const me = p0();
@@ -1174,9 +1190,11 @@ a{color:inherit}
     return [...g.values()].map(ms => {
       const m = ms.find(x => x.sl.kind === 'Одиночка') || ms[0];
       const any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
+      const colors = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
+      if (schedule) return fixturePoster(m, colors, lg(me.v), lg(m.opp), any ? tot : null, done);
+      const [a, b] = colors;
       const L = lineup(m, m.opp), rk = m.sl[me.pol][0];
       const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
-      const [a, b] = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
       const date = +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1];
       const photos = !m.teamOnly && op && portraits[me.id] && portraits[op.id];
       return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
@@ -1194,10 +1212,10 @@ a{color:inherit}
     const calendar = teamCalendar(p, list), up = calendar.filter(m => !m.past);
     const which = viewMatches.w || (up.length ? 'up' : 'done'), show = which === 'up' ? up : done;
     const cnt = l => MV === 'c' ? new Set(l.map(m => m.d + m.time)).size : l.length;
-    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, calendar) : meetBlocks(show);
+    const body = MV === 'a' ? show.map(matchCard).join('') : MV === 'c' ? tickets(show, calendar, true) : meetBlocks(show);
     return (SHOWV ? '<div class="vsw"><b>Вид:</b>' + [['a', 'Список'], ['b', 'Встречи'], ['c', 'Билеты']].map(v => '<button type="button" data-mv="' + v[0] + '" aria-pressed="' + (MV === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') +
-      '<div class="seg"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
-      '<section class="sec duels">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
+      '<div class="seg fixture-tabs"><button type="button" data-seg="up" aria-pressed="' + (which === 'up') + '">Предстоящие · ' + cnt(up) + '</button><button type="button" data-seg="done" aria-pressed="' + (which === 'done') + '">Сыгранные · ' + cnt(done) + '</button></div>' +
+      '<section class="sec fixtures">' + (show.length ? body : '<div class="empty">' + (which === 'up' ? 'Предстоящих матчей нет' : 'Сыгранных матчей пока нет. Сезон стартует 30 января 2027') + '</div>') + '</section>';
   }
   /* «Игроки»: все игроки лиги — вузы кнопками сверху и поиск по фамилии (DT 07.12) */
   let teamV = '', findQ = '';
