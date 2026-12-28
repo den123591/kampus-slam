@@ -167,6 +167,7 @@ tr.po .pos{color:var(--red)}
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
+  const matchLabel = name => String(name ?? '').replace(/(^|[ (])парни(?=[ ,)]|$)/g, '$1мужчины').replace(/(^|[ (])парень(?=[ ,)]|$)/g, '$1мужчина');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* как на сайте (DT 05.12: Финансовый и Бауманка не играют в 1 туре): Вуз 1…6 → вузы; название с листа «Вузы» Google Таблицы главнее */
   const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.svg'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu-bw.svg'] };
@@ -298,7 +299,7 @@ tr.po .pos{color:var(--red)}
       if (r.blok !== lastB) { lastB = r.blok; const k = (+r.blok || 1) - 1; body += '<tr class="blk"><td colspan="7">Блок ' + esc(r.blok || '—') + (times[k] ? ' · разминка ' + addMin(times[k], -15) + ', игра ' + times[k] + '–' + addMin(times[k], 55) : '') + '</td></tr>'; }
       const has = r.ga !== null && r.gb !== null && x.started;
       const g = (m, o) => '<td class="g"><span class="' + (has && m > o ? 'w' : '') + '">' + (has ? m : '&nbsp;') + '</span></td>';
-      body += '<tr><td class="kort">' + esc(r.kort) + '</td><td>' + esc(r.match) + '</td><td class="who"><span></span></td>' + g(r.ga, r.gb) + g(r.gb, r.ga) + '<td class="who"><span></span></td><td class="sud">' + esc(has ? r.sudya : '') + '</td></tr>';
+      body += '<tr><td class="kort">' + esc(r.kort) + '</td><td>' + esc(matchLabel(r.match)) + '</td><td class="who"><span></span></td>' + g(r.ga, r.gb) + g(r.gb, r.ga) + '<td class="who"><span></span></td><td class="sud">' + esc(has ? r.sudya : '') + '</td></tr>';
     });
     return '<section class="sheet proto-sh' + (x.no === current ? ' cur' : '') + '" data-proto="' + x.no + '">' +
       head('Протокол встречи', esc(x.tl) + ' · Встреча ' + x.vn, human(x.d) + ' 2027, ' + dow(x.d) + ' · ' + x.time + '–' + addMin(x.time, 210) + ' · 12 матчей на время, засчитываются только завершенные геймы', '<b>' + esc(x.tl) + '</b>встреча ' + x.vn + ' из 2') +
