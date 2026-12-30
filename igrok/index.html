@@ -434,6 +434,7 @@ a{color:inherit}
 .install-video .phone-steps{margin-top:0}
 .sheet .video-toggle{float:right;min-height:44px;padding:0 4px 0 10px;font-size:14px;font-weight:600;color:#ff984c}
 .sheet .install-video+form .btn{margin-top:0}
+.sheet .install-done{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;font-weight:600;color:var(--soft)}
 /* рейтинг игроков (DT 07.12: по геймам, где игрок участвовал) */
 .rk-me{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border-radius:10px;background:#efe7d8;color:#111;text-align:left;width:100%}
 .rk-me .pl1{font:900 34px/1 var(--disp);color:var(--red);min-width:44px}
@@ -1241,7 +1242,13 @@ a{color:inherit}
   let API = '', kodErr = '';
   const useKod = () => API && !DEMO;
   let installPrompt = null;
-  let installed = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const installKey = 'stl-player-installed';
+  const standalone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let installed = standalone;
+  try {
+    if (standalone) localStorage.setItem(installKey, '1');
+    else installed = localStorage.getItem(installKey) === '1';
+  } catch (_) {}
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function installButton() {
@@ -1576,6 +1583,7 @@ a{color:inherit}
   // Установка до входа, в лиге и в своём профиле.
   function finishInstall() {
     installed = true;
+    try { localStorage.setItem(installKey, '1'); } catch (_) {}
     installPrompt = null;
     $('.inst')?.remove();
     $('.install-start')?.remove();
@@ -1654,16 +1662,24 @@ a{color:inherit}
     const dialog = document.createElement('dialog');
     dialog.className = 'sheet';
     dialog.setAttribute('aria-labelledby', 'install-title');
-    dialog.innerHTML = installHelp() + '<form method="dialog"><button class="btn r">Понятно</button></form>';
+    dialog.innerHTML = installHelp() + '<form method="dialog"><button class="btn r">Понятно</button>' +
+      '<button type="button" class="install-done">Уже установлено</button></form>';
+    $('.install-done', dialog).onclick = finishInstall;
     dialog.addEventListener('close', () => dialog.remove(), {once:true});
     document.body.appendChild(dialog);
     dialog.showModal();
     playInstallClip(dialog);
   }
   addEventListener('beforeinstallprompt', e => {
-    if (installed) return;
+    if (standalone) return;
     e.preventDefault();
     installPrompt = e;
+    // После удаления браузер может снова предложить установку.
+    if (installed) {
+      installed = false;
+      try { localStorage.removeItem(installKey); } catch (_) {}
+      if (!editing()) render();
+    }
     // Chrome может разрешить установку, пока подсказка уже открыта.
     const dialog = $('.sheet[open]');
     if (dialog && !dialog.querySelector('.cancel-install')) {
@@ -1676,6 +1692,9 @@ a{color:inherit}
     }
   });
   addEventListener('appinstalled', finishInstall);
+  addEventListener('storage', e => {
+    if (e.key === installKey && e.newValue === '1' && !installed) finishInstall();
+  });
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
 </script>
