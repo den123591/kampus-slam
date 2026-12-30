@@ -634,14 +634,16 @@ a{color:inherit}
 .r3 .it .nm{font:700 14.5px/1.2 var(--disp);min-width:0}.r3 .it .nm small{display:block;font:500 11px var(--disp);color:#8a8a8a}
 .r3 .it .pt{font:900 22px var(--disp)}.r3 .it.me{background:var(--red);border-color:var(--red)}.r3 .it.me .p,.r3 .it.me .nm small{color:#fff}
 .r3 .gap{text-align:center;color:#555;letter-spacing:.3em}
-/* DT 17.12: рейтинг топ-10 — лидер как обложка профиля */
+/* Рейтинг игроков — лидер как обложка профиля */
 .rbx h2{margin-bottom:10px}
+.rbx .seg button{min-height:44px}
+.rbx button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .rb6c{position:relative;display:block;width:100%;height:330px;margin-bottom:8px;border-radius:18px;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 75% 30%,#3a1a05,#0b0b0b 65%);border:1px solid #ff6a0055;color:#fff;text-align:left;padding:0}
 .rb6c .bg1{position:absolute;right:-5%;top:8%;font:900 290px/1 var(--disp);color:transparent;-webkit-text-stroke:2.5px #ff6a00aa;z-index:-1;letter-spacing:-.05em} /* DT 17.12: единица справа, видна целиком */
 .rb6c .ph{position:absolute;right:15%;top:6%;height:118%;width:auto;filter:drop-shadow(2px 8px 14px #000a);z-index:0} /* DT 17.12: игрок ближе к центру */
 .rb6c .sh{position:absolute;inset:0;background:linear-gradient(0deg,#0b0b0b 4%,transparent 45%),linear-gradient(60deg,#0b0b0bdd 25%,transparent 60%);z-index:1}
 .rb6c .cr{position:absolute;left:16px;top:16px;z-index:2;display:flex;align-items:center;gap:8px;padding-left:12px;border-left:3px solid var(--red);font:800 11px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#fff}
-.rb6c .cr i{font-style:normal;color:var(--red)}
+.rb6c .cr i{font-style:normal;color:var(--red);font-size:1.25em;letter-spacing:.06em}
 .rb6c .sc{position:absolute;left:14px;top:58px;z-index:2;display:flex;flex-direction:column}
 .rb6c .sc b{font:900 84px/.9 var(--disp);letter-spacing:-.03em;transform:scaleX(.82);transform-origin:left;color:var(--red);text-shadow:0 2px 14px #0006}
 .rb6c .sc small{margin:6px 0 0 3px;font:700 11px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:#bdb8b0}
@@ -654,15 +656,24 @@ a{color:inherit}
   .rb6c .sc small,.rb6c .cr{font-size:min(11px,2.8cqw)}
   .rb6c .lgm{width:min(150px,39cqw)}
 }
-.rb6t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.rb6t .c{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:#fff;text-align:left}
-.rb6t .c img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8;border:2px solid var(--red)}
-.rb6t .c .n{font:700 13px/1.15 var(--disp)}.rb6t .c .n small{display:block;color:#8a8a8a;font:500 10.5px var(--disp)}.rb6t .c .n b{display:block;font:900 17px var(--disp)}
-.rb6t .c .n i{display:block;font-style:normal;color:var(--red);font-size:11px}
+.rb6t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.rb6t .c{--medal:#d0d9e3;display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:#fff;text-align:left}
+.rb6t .c:nth-child(2){--medal:#eda36f}
+.rb6t .c:only-child{grid-column:1/-1}
+.rb6t .c img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8;border:2px solid var(--medal)}
+.rb6t .c .n{min-width:0;overflow-wrap:anywhere;font:700 13px/1.15 var(--disp)}
+.rb6t .c .n small{display:block;color:var(--soft);font:500 11px var(--disp)}
+.rb6t .c .n b{display:block;font:900 18px var(--disp)}
+.rb6t .c .n i{display:block;font:800 12px var(--disp);color:var(--medal);margin-bottom:3px}
+@container (max-width:340px){
+  .rb6t .c{padding:8px 6px;gap:5px}
+  .rb6t .c img{width:34px;height:34px}
+  .rb6t .c .n{font-size:12px}
+}
 .rb2{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .rb2 .ln{display:grid;grid-template-columns:34px 30px 1fr auto;gap:10px;align-items:center;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);width:100%;color:#fff;text-align:left}
 .rb2 .ln:nth-child(even){background:#1b1b1b}.rb2 .ln:first-child{border-top:0}
-.rb2 .ln .p{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--red);font:800 13px var(--disp);color:#fff}
+.rb2 .ln .p{display:grid;place-items:center;width:28px;height:28px;font:700 15px var(--disp);color:var(--soft);font-variant-numeric:tabular-nums}
 .rb2 .ln img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#efe7d8}
 .rb2 .ln .n{font:700 14px/1.15 var(--disp);min-width:0}.rb2 .ln .n small{display:block;font:500 11px var(--disp);color:#8a8a8a}
 .rb2 .ln b{font:900 18px var(--disp)}
@@ -881,11 +892,11 @@ a{color:inherit}
     return s;
   }
 
-  /* рейтинг игроков (DT 07.12): очки = геймы, выигранные в матчах, где игрок участвовал */
+  /* Место — позиция в выбранной категории. При равном Эло учитываем выигранные геймы, затем имя по алфавиту. */
   function rating(pol) {
     const O = ovrAll(), l = players.filter(c => !pol || c.pol === pol).map(c => { const s = stats(myMatches(c)); return { c, gw: s.gw, n: s.played, ovr: O[c.id] ? O[c.id].ovr : ELO0 }; })
       .sort((a, b) => b.ovr - a.ovr || b.gw - a.gw || (a.c.last + a.c.first).localeCompare(b.c.last + b.c.first));
-    l.forEach((r, i) => r.pl = i && r.ovr === l[i - 1].ovr ? l[i - 1].pl : i + 1);
+    l.forEach((r, i) => r.pl = i + 1);
     return l;
   }
 
@@ -1194,9 +1205,7 @@ a{color:inherit}
       ratingBlock(p); /* DT 17.12: кнопки «Все встречи» и «Сайт лиги» пока убраны */
   }
   let rPol = '';
-  /* DT 10.12: рейтинг ярче — пьедестал топ-3 с фото, ниже места с полосой от лидера */
-  /* DT 17.12: рейтинг — только топ-10. Лидер крупно (фото как на обложке профиля, Эло, логотип вуза),
-     2 и 3 места карточками, 4–10 списком. Остальных не показываем. */
+  /* Лидер крупно, второе и третье места рядом, остальные — списком. */
   function ratingBlock(p) {
     const l = rating(rPol);
     const nm = r => esc(r.c.last + ' ' + r.c.first.charAt(0) + '.');
@@ -1208,8 +1217,8 @@ a{color:inherit}
     if (l.length) {
       const L = l[0], VZ = VUZ[L.c.v] || [vName(L.c.v), '', ''];
       const ph = L.c.foto || (L.c.pol === 'f' ? PHOTO.f : '../img/igrok-m-profile.webp');
-      const lead = '<button type="button" class="rb6c' + mine(L) + '" data-id="' + esc(L.c.id) + '"><span class="bg1">1</span><img class="ph" src="' + esc(ph) + '" alt=""><span class="sh"></span>' +
-        '<span class="cr"><span>Лидер сезона</span><i>2027</i></span>' +
+      const lead = '<button type="button" class="rb6c' + mine(L) + '" data-id="' + esc(L.c.id) + '"><span class="bg1" aria-hidden="true">1</span><img class="ph" src="' + esc(ph) + '" alt=""><span class="sh"></span>' +
+        '<span class="cr"><i>' + L.pl + ' место</i><span>Сезон 2027</span></span>' +
         '<span class="sc"><b>' + L.ovr + '</b><small>Рейтинг в лиге</small>' + (VZ[1] ? '<img class="lgm" src="' + esc(dk(VZ[1])) + '" alt="' + esc(VZ[0]) + '">' : '') /* DT 17.12: логотип в родных цветах */ + '</span>' +
         '<span class="nmL">' + nm(L) + '</span></button>';
       const two = l.slice(1, 3).map(r => '<button type="button" class="c' + mine(r) + '" data-id="' + esc(r.c.id) + '">' + img(r.c) + '<span class="n"><i>' + r.pl + ' место</i>' + nm(r) + '<small>' + vz(r) + '</small><b>' + r.ovr + '</b></span></button>').join('');
