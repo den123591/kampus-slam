@@ -70,11 +70,9 @@ a{color:inherit}
 
 /* плашка примера */
 .demo{margin:10px 16px 0;padding:9px 12px;border-radius:8px;background:#2a1213;border:1px solid #5a1d20;color:#f3c9cb;font-size:12.5px;line-height:1.35;display:flex;gap:10px;align-items:center}
-.inst{margin:10px 16px 0;padding:11px 12px;border-radius:10px;background:#efe7d8;color:#111;font-size:13px;line-height:1.35;display:flex;gap:10px;align-items:center}
-.inst img{width:36px;height:36px;border-radius:9px;flex:none}
-.inst b{display:block;font:800 14px var(--disp)}
-.inst .go{margin-left:auto;flex:none;padding:8px 12px;border-radius:7px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
-.inst .x{flex:none;width:28px;height:28px;font-size:18px;color:#5d564b}
+.inst{margin:14px 16px 0;display:flex;gap:6px;align-items:center}
+.inst .x{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--soft);font-size:22px}
+.inst .install-start{min-height:44px;padding:10px}
 .demo button{margin-left:auto;flex:0 0 auto;padding:6px 10px;border-radius:6px;background:var(--red);color:#fff;font-weight:600;font-size:12px}
 
 /* герой профиля */
@@ -268,9 +266,10 @@ a{color:inherit}
 .pick{padding:24px 16px}
 .pick h1{font:900 30px/1.05 var(--disp);text-transform:uppercase}
 .pick p{margin-top:8px;color:var(--soft)}
-.pick .install-start{width:100%;min-height:48px;margin:0 0 24px;border-color:#ff6a0066;background:#21160f;color:#ff903f;font-weight:700;font-size:15px}
-.pick .install-start svg{width:20px;height:20px}
-.pick .install-start:hover{background:#352114}
+.pick .install-start{width:100%;min-height:48px;margin:0 0 24px}
+.btn.install-start{border-color:#ff6a0066;background:#21160f;color:#ff903f;font-weight:700;font-size:15px}
+.btn.install-start svg{width:20px;height:20px}
+.btn.install-start:hover{background:#352114}
 .install-start:focus-visible,.sheet button:focus-visible{outline:2px solid white;outline-offset:3px}
 .kod{display:flex;gap:8px;margin-top:20px}
 .kod input{flex:1;min-width:0;height:54px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:#fff;font:800 24px var(--disp);letter-spacing:.14em;text-transform:uppercase}
@@ -701,7 +700,6 @@ a{color:inherit}
     <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
   </header>
   <div id="demo" class="demo" hidden></div>
-  <div id="inst" class="inst" hidden></div>
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Разделы" hidden>
@@ -1230,10 +1228,21 @@ a{color:inherit}
   let installed = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  function viewKod() {
-    const install = installed ? '' : '<button class="btn install-start" type="button" data-act="home">' +
+  function installButton() {
+    return installed ? '' : '<button class="btn install-start" type="button" data-act="home">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Установить приложение</button>';
-    return '<section class="pick">' + install + '<h1>Мой<br>профиль</h1><p>Введите личный код игрока. Его выдает ответственный вашего вуза. Вводится один раз, дальше телефон запомнит.</p>' +
+  }
+  let hideMatchInstall = false;
+  try { hideMatchInstall = localStorage.getItem('stl-inst-off') === '1'; } catch (_) {}
+  function playerInstall(section) {
+    if (installed || !['matches', 'me'].includes(section)) return '';
+    if (section === 'matches' && hideMatchInstall) return '';
+    const dismiss = section === 'matches'
+      ? '<button type="button" class="x" data-act="hide-install" aria-label="Скрыть установку в матчах">×</button>' : '';
+    return '<div class="inst">' + installButton() + dismiss + '</div>';
+  }
+  function viewKod() {
+    return '<section class="pick">' + installButton() + '<h1>Мой<br>профиль</h1><p>Введите личный код игрока. Его выдает ответственный вашего вуза. Вводится один раз, дальше телефон запомнит.</p>' +
       '<form class="kod" id="kod"><input name="k" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC-123" aria-label="Личный код"><button class="btn r" type="submit">Войти</button></form>' +
       (kodErr ? '<p class="kod-err">' + esc(kodErr) + '</p>' : '') +
       '<button class="btn" type="button" data-act="browse" style="margin-top:22px">Посмотреть игроков лиги</button>' +
@@ -1343,7 +1352,8 @@ a{color:inherit}
     mb.hidden = label.hidden = false;
     mb.innerHTML = '<span class="av">' + avatar + '</span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
     $('#ttl span').textContent = ({ me: own.id === p.id ? 'Профиль' : 'Игрок', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
-    view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
+    const install = own.id === p.id && (preview || store.get()) ? playerInstall(tab) : '';
+    view.innerHTML = install + ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
@@ -1425,6 +1435,11 @@ a{color:inherit}
     else if (t.dataset.act === 'browse') { viewPick.browse = true; render(); }
     else if (t.dataset.act === 'login') { cur = null; pickVuz = ''; viewPick.browse = false; go(null, true); }
     else if (t.dataset.act === 'home') installApp();
+    else if (t.dataset.act === 'hide-install') {
+      hideMatchInstall = true;
+      try { localStorage.setItem('stl-inst-off', '1'); } catch (_) {}
+      t.closest('.inst')?.remove();
+    }
   });
   document.addEventListener('input', e => { if (e.target.id !== 'find') return; findQ = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#find'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (er) {} } });
 ;
@@ -1542,11 +1557,11 @@ a{color:inherit}
     window.addEventListener('online',resume);
     refresh(true);
   })();
-  // Установка до входа и из подсказки после входа.
+  // Установка до входа, в матчах и в своём профиле.
   function finishInstall() {
     installed = true;
     installPrompt = null;
-    $('#inst').hidden = true;
+    $('.inst')?.remove();
     $('.install-start')?.remove();
     $('.sheet[open]')?.close();
   }
@@ -1565,7 +1580,7 @@ a{color:inherit}
     const steps = ios ? [
       'Откройте страницу в Safari и нажмите «Поделиться».',
       'Выберите «На экран „Домой“». Если есть переключатель «Открыть как веб-приложение», включите его.',
-      'Нажмите «Добавить». Откройте СТЛ с экрана «Домой» и введите свой код.'
+      'Нажмите «Добавить». Откройте СТЛ с экрана «Домой». Если потребуется, введите личный код.'
     ] : /Android/i.test(navigator.userAgent) ? [
       'Откройте страницу в Chrome. Если вы в Telegram, выберите «Открыть в браузере» в меню.',
       'Нажмите ⋮ и выберите «Добавить на главный экран» или «Установить приложение».',
@@ -1573,7 +1588,7 @@ a{color:inherit}
     ] : [
       'Откройте страницу в Chrome или Edge.',
       'Нажмите значок установки в адресной строке или найдите установку приложения в меню браузера.',
-      'Если такой команды нет, вы можете войти по коду прямо на сайте.'
+      'Если такой команды нет, СТЛ можно пользоваться прямо в браузере.'
     ];
     const dialog = document.createElement('dialog');
     dialog.className = 'sheet';
@@ -1585,24 +1600,11 @@ a{color:inherit}
     document.body.appendChild(dialog);
     dialog.showModal();
   }
-  (() => {
-    const box = $('#inst'), off = () => { try { return localStorage.getItem('stl-inst-off'); } catch (e) { return 1; } };
-    const show = html => {
-      if (installed || off() || !store.get() || $('.install-start')) return;
-      box.innerHTML = '<img src="icon-192.png" alt="">' + html + '<button type="button" class="x" aria-label="Закрыть">×</button>';
-      box.hidden = false;
-    };
-    box.addEventListener('click', e => {
-      if (e.target.closest('.x')) { try { localStorage.setItem('stl-inst-off', '1'); } catch (er) {} box.hidden = true; }
-    });
-    addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      installPrompt = e;
-      show('<span><b>Профиль на экран телефона</b>Открывается как приложение</span><button type="button" class="go" data-act="home">Установить</button>');
-    });
-    addEventListener('appinstalled', finishInstall);
-    if (ios) setTimeout(() => show('<span><b>Профиль на экран телефона</b>Нажмите «Поделиться» ↑ и «На экран Домой»</span>'), 1500);
-  })();
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    installPrompt = e;
+  });
+  addEventListener('appinstalled', finishInstall);
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
 </script>
