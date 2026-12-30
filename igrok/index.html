@@ -428,6 +428,12 @@ a{color:inherit}
 .phone-steps li{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 0;font-weight:600}
 .phone-steps li+li{margin:0;border-top:1px solid var(--line)}
 .phone-steps svg{flex:none;width:24px;height:24px;margin:0 5px;fill:none;stroke:#ff903f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet .install-video{margin:12px 0}
+.install-video video{display:block;width:100%;max-height:52vh;max-height:52dvh;object-fit:contain;aspect-ratio:9/16;background:#0b0b0c;border-radius:12px;cursor:pointer}
+.install-video summary{cursor:pointer;color:#ff984c;font-weight:600;font-size:14px;padding:12px 0}
+.install-video .phone-steps{margin-top:0}
+.sheet .video-toggle{float:right;min-height:44px;padding:0 4px 0 10px;font-size:14px;font-weight:600;color:#ff984c}
+.sheet .install-video+form .btn{margin-top:0}
 /* рейтинг игроков (DT 07.12: по геймам, где игрок участвовал) */
 .rk-me{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border-radius:10px;background:#efe7d8;color:#111;text-align:left;width:100%}
 .rk-me .pl1{font:900 34px/1 var(--disp);color:var(--red);min-width:44px}
@@ -1591,15 +1597,43 @@ a{color:inherit}
       ['M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5', 'Добавить на главный экран'],
       ['M4 12l5 5L20 6', 'Установить']
     ];
-    const inSafari = ios && /Version\/.+Safari\//.test(navigator.userAgent);
-    const hint = ios ? (inSafari ? 'В Safari нажмите по порядку' : 'Откройте страницу в Safari') : 'Откройте страницу в Chrome';
+    const hint = ios ? 'Откройте страницу в Safari' : 'Откройте страницу в Chrome';
     const note = ios ? 'Если есть пункт «Открыть как веб-приложение», включите его.'
       : 'В Telegram сначала выберите «Открыть в браузере».';
-    return '<div class="phone-title"><img src="icon-180.png" alt=""><div>' +
-      '<h2 id="install-title">Установка СТЛ</h2><p>' + hint + '</p></div></div>' +
-      '<ol class="phone-steps" role="list">' + steps.map(([path, label]) =>
+    const list = '<ol class="phone-steps" role="list">' + steps.map(([path, label]) =>
         '<li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>' + label + '</li>'
       ).join('') + '</ol><p class="phone-note">' + note + '</p>';
+    if (ios) return '<button type="button" class="video-toggle" aria-controls="install-clip">Смотреть</button>' +
+      '<h2 id="install-title">Установка СТЛ</h2><p class="phone-note">Safari · 12 секунд</p>' +
+      '<div class="install-video"><video id="install-clip" aria-label="Как установить СТЛ через Safari" muted playsinline ' +
+      'poster="install-iphone.jpg" src="install-iphone.mp4"></video>' +
+      '<details><summary>Шаги без видео</summary><p class="phone-note">' + hint +
+      '. Если кнопки «Поделиться» нет, откройте меню страницы.</p>' + list + '</details></div>';
+    return '<div class="phone-title"><img src="icon-180.png" alt=""><div>' +
+      '<h2 id="install-title">Установка СТЛ</h2><p>' + hint + '</p></div></div>' + list;
+  }
+  function playInstallClip(dialog) {
+    const clip = $('#install-clip', dialog);
+    if (!clip) return;
+    const button = $('.video-toggle', dialog), details = $('details', dialog);
+    const toggle = () => {
+      if (!clip.paused) return clip.pause();
+      details.open = false;
+      clip.play().catch(() => { if (clip.error) fallback(); });
+    };
+    function fallback() {
+      clip.hidden = button.hidden = true;
+      details.open = true;
+    }
+    clip.onplay = () => { button.textContent = 'Пауза'; };
+    clip.onpause = () => { button.textContent = clip.ended ? 'Повторить' : 'Смотреть'; };
+    clip.onended = () => { button.textContent = 'Повторить'; };
+    clip.onerror = fallback;
+    details.ontoggle = () => { if (details.open) clip.pause(); };
+    button.onclick = clip.onclick = toggle;
+    dialog.addEventListener('close', () => clip.pause(), {once:true});
+    if (clip.error) fallback();
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) toggle();
   }
   let prompting = false;
   async function installApp() {
@@ -1624,6 +1658,7 @@ a{color:inherit}
     dialog.addEventListener('close', () => dialog.remove(), {once:true});
     document.body.appendChild(dialog);
     dialog.showModal();
+    playInstallClip(dialog);
   }
   addEventListener('beforeinstallprompt', e => {
     if (installed) return;
