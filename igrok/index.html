@@ -70,11 +70,9 @@ a{color:inherit}
 
 /* плашка примера */
 .demo{margin:10px 16px 0;padding:9px 12px;border-radius:8px;background:#2a1213;border:1px solid #5a1d20;color:#f3c9cb;font-size:12.5px;line-height:1.35;display:flex;gap:10px;align-items:center}
-.inst{margin:10px 16px 0;padding:11px 12px;border-radius:10px;background:#efe7d8;color:#111;font-size:13px;line-height:1.35;display:flex;gap:10px;align-items:center}
-.inst img{width:36px;height:36px;border-radius:9px;flex:none}
-.inst b{display:block;font:800 14px var(--disp)}
-.inst .go{margin-left:auto;flex:none;padding:8px 12px;border-radius:7px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
-.inst .x{flex:none;width:28px;height:28px;font-size:18px;color:#5d564b}
+.inst{margin:14px 16px 0;display:flex;gap:6px;align-items:center}
+.inst .x{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--soft);font-size:22px}
+.inst .install-start{min-height:44px;padding:10px}
 .demo button{margin-left:auto;flex:0 0 auto;padding:6px 10px;border-radius:6px;background:var(--red);color:#fff;font-weight:600;font-size:12px}
 
 /* герой профиля */
@@ -268,6 +266,11 @@ a{color:inherit}
 .pick{padding:24px 16px}
 .pick h1{font:900 30px/1.05 var(--disp);text-transform:uppercase}
 .pick p{margin-top:8px;color:var(--soft)}
+.pick .install-start{width:100%;min-height:48px;margin:0 0 24px}
+.btn.install-start{border-color:#ff6a0066;background:#21160f;color:#ff903f;font-weight:700;font-size:15px}
+.btn.install-start svg{width:20px;height:20px}
+.btn.install-start:hover{background:#352114}
+.install-start:focus-visible,.sheet button:focus-visible{outline:2px solid white;outline-offset:3px}
 .kod{display:flex;gap:8px;margin-top:20px}
 .kod input{flex:1;min-width:0;height:54px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:#fff;font:800 24px var(--disp);letter-spacing:.14em;text-transform:uppercase}
 .kod input:focus{outline:none;border-color:var(--red)}
@@ -409,11 +412,28 @@ a{color:inherit}
 .tabs button[aria-current]{color:#fff}
 .tabs button[aria-current] svg{stroke:var(--red)}
 
-.sheet{position:fixed;inset:0;z-index:50;display:grid;align-items:end;background:rgba(0,0,0,.6)}
-.sheet>div{max-width:480px;width:100%;margin:0 auto;padding:20px 18px calc(22px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:#151515;border-top:1px solid #2a2a2a}
-.sheet h3{font:800 18px var(--disp)}
-.sheet ol{margin:12px 0 0 18px;color:var(--soft);font-size:14px;line-height:1.55}
-.sheet .btn{margin-top:16px;width:100%}
+.sheet{position:fixed;inset:auto 0 0;width:100%;max-width:480px;max-height:90dvh;margin:0 auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:#151515;color:var(--ink);text-align:left}
+.sheet::backdrop{background:#000a}
+.sheet h2{font:800 21px var(--disp)}
+.sheet ol{margin:16px 0 0 20px;font-size:15px;line-height:1.45}
+.sheet li+li{margin-top:10px}
+.sheet li::marker{font-weight:700;color:#ff903f}
+.sheet .btn{margin-top:22px;width:100%;color:#111}
+.sheet .btn.cancel-install{margin-top:8px;color:var(--ink)}
+.sheet .phone-title{display:flex;align-items:center;gap:12px}
+.phone-title img{width:46px;height:46px;border-radius:11px}
+.phone-title h2{font-size:19px;line-height:1.2}
+.phone-title p,.sheet .phone-note{color:var(--soft);font-size:14px;margin-top:4px}
+.sheet .phone-steps{margin:16px 0 0;list-style:none}
+.phone-steps li{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 0;font-weight:600}
+.phone-steps li+li{margin:0;border-top:1px solid var(--line)}
+.phone-steps svg{flex:none;width:24px;height:24px;margin:0 5px;fill:none;stroke:#ff903f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet .install-video{margin:12px 0}
+.install-video video{display:block;width:100%;max-height:52vh;max-height:52dvh;object-fit:contain;aspect-ratio:9/16;background:#0b0b0c;border-radius:12px;cursor:pointer}
+.install-video summary{cursor:pointer;color:#ff984c;font-weight:600;font-size:14px;padding:12px 0}
+.install-video .phone-steps{margin-top:0}
+.sheet .video-toggle{float:right;min-height:44px;padding:0 4px 0 10px;font-size:14px;font-weight:600;color:#ff984c}
+.sheet .install-video+form .btn{margin-top:0}
 /* рейтинг игроков (DT 07.12: по геймам, где игрок участвовал) */
 .rk-me{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border-radius:10px;background:#efe7d8;color:#111;text-align:left;width:100%}
 .rk-me .pl1{font:900 34px/1 var(--disp);color:var(--red);min-width:44px}
@@ -695,7 +715,6 @@ a{color:inherit}
     <img src="../img/logo-stl.webp" alt="СТЛ" width="240" height="171">
   </header>
   <div id="demo" class="demo" hidden></div>
-  <div id="inst" class="inst" hidden></div>
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Разделы" hidden>
@@ -743,7 +762,8 @@ a{color:inherit}
   /* в режиме примера «сегодня» — середина сезона, счет придуман */
   const nowMsk = () => DEMO && !qs.has('season') ? '2027-03-01T12:00' : new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
 
-  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = 'matches', cur = null;
+  const startTab = 'league';
+  let names = {}, rows = [], players = [], loaded = false, ready = false, tab = startTab, cur = null;
   let rosterPending = false;
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
   const mark = (v, cls = 'mk') => { const z = VUZ[v] || []; return '<span class="' + cls + '">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
@@ -1220,8 +1240,25 @@ a{color:inherit}
      Без кода профили можно смотреть, но «моим» профиль не станет. */
   let API = '', kodErr = '';
   const useKod = () => API && !DEMO;
+  let installPrompt = null;
+  let installed = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function installButton() {
+    return installed ? '' : '<button class="btn install-start" type="button" data-act="home">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Установить приложение</button>';
+  }
+  let hideLeagueInstall = false;
+  try { hideLeagueInstall = localStorage.getItem('stl-inst-off') === '1'; } catch (_) {}
+  function playerInstall(section) {
+    if (installed || !['league', 'me'].includes(section)) return '';
+    if (section === 'league' && hideLeagueInstall) return '';
+    const dismiss = section === 'league'
+      ? '<button type="button" class="x" data-act="hide-install" aria-label="Скрыть установку в разделе «Лига»">×</button>' : '';
+    return '<div class="inst">' + installButton() + dismiss + '</div>';
+  }
   function viewKod() {
-    return '<section class="pick"><h1>Мой<br>профиль</h1><p>Введите личный код игрока. Его выдает ответственный вашего вуза. Вводится один раз, дальше телефон запомнит.</p>' +
+    return '<section class="pick">' + installButton() + '<h1>Мой<br>профиль</h1><p>Введите личный код игрока. Его выдает ответственный вашего вуза. Вводится один раз, дальше телефон запомнит.</p>' +
       '<form class="kod" id="kod"><input name="k" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC-123" aria-label="Личный код"><button class="btn r" type="submit">Войти</button></form>' +
       (kodErr ? '<p class="kod-err">' + esc(kodErr) + '</p>' : '') +
       '<button class="btn" type="button" data-act="browse" style="margin-top:22px">Посмотреть игроков лиги</button>' +
@@ -1331,7 +1368,8 @@ a{color:inherit}
     mb.hidden = label.hidden = false;
     mb.innerHTML = '<span class="av">' + avatar + '</span><span class="bd"><svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>'; mb.toggleAttribute('aria-current', tab === 'me' && own.id === p.id);
     $('#ttl span').textContent = ({ me: own.id === p.id ? 'Профиль' : 'Игрок', matches: 'Матчи', team: 'Игроки', league: 'Лига' })[tab];
-    view.innerHTML = ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
+    const install = (tab === 'league' || own.id === p.id) && (preview || store.get()) ? playerInstall(tab) : '';
+    view.innerHTML = install + ({ me: viewMe, matches: viewMatches, team: viewTeam, league: viewLeague })[tab](p);
     document.title = pName(p).join(' ') + ' — СТЛ';
     const mine = store.get(), other = mine && mine !== p.id && byId(mine);
     const d = $('#demo');
@@ -1342,7 +1380,7 @@ a{color:inherit}
   function go(id, push, destination = 'me') {
     cur = id; tab = destination;
     const u = new URL(location.href);
-    const key = DEMO ? id : (destination === 'matches' ? null : byId(id)?.publicId);
+    const key = DEMO ? id : (destination !== 'me' ? null : byId(id)?.publicId);
     if (DEMO) u.searchParams.set('tab', destination);
     u.searchParams.delete('tgWebAppStartParam');
     if (key && (DEMO || validPublicId(key))) u.searchParams.set('id', key);
@@ -1367,7 +1405,7 @@ a{color:inherit}
         store.set(r.id);
         viewPick.browse = false;
         teamV = findQ = pickVuz = '';
-        go(r.id, false, 'matches');
+        go(r.id, false, startTab);
         return true;
       }
       kodErr = r.error || 'Код не подошел';
@@ -1406,18 +1444,17 @@ a{color:inherit}
     }
     if (t.dataset.tab) { tab = t.dataset.tab; render(); scrollTo(0, 0); }
     else if (t.dataset.id) { go(t.dataset.id, true); }
-    else if (t.dataset.me && preview) { store.set(t.dataset.me); go(t.dataset.me, false, 'matches'); }
+    else if (t.dataset.me && preview) { store.set(t.dataset.me); go(t.dataset.me, false, startTab); }
     else if (t.dataset.vz !== undefined) { pickVuz = t.dataset.vz; render(); scrollTo(0, 0); }
     else if (t.dataset.act === 'mine') { go(store.get(), true); }
     else if (t.dataset.act === 'other') { cur = null; pickVuz = ''; go(null, true); }
     else if (t.dataset.act === 'browse') { viewPick.browse = true; render(); }
     else if (t.dataset.act === 'login') { cur = null; pickVuz = ''; viewPick.browse = false; go(null, true); }
-    else if (t.dataset.act === 'home') {
-      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const s = document.createElement('div'); s.className = 'sheet';
-      s.innerHTML = '<div><h3>Профиль как приложение</h3><ol>' + (ios ? '<li>Откройте эту страницу в Safari</li><li>Нажмите «Поделиться» внизу экрана</li><li>Выберите «На экран «Домой»»</li>' : '<li>Откройте меню браузера (⋮)</li><li>Выберите «Добавить на главный экран» или «Установить приложение»</li>') + '<li>Иконка СТЛ откроет ваш профиль сразу</li></ol><button class="btn r" type="button">Понятно</button></div>';
-      s.addEventListener('click', ev => { if (ev.target === s || ev.target.closest('.btn')) s.remove(); });
-      document.body.appendChild(s);
+    else if (t.dataset.act === 'home') installApp();
+    else if (t.dataset.act === 'hide-install') {
+      hideLeagueInstall = true;
+      try { localStorage.setItem('stl-inst-off', '1'); } catch (_) {}
+      t.closest('.inst')?.remove();
     }
   });
   document.addEventListener('input', e => { if (e.target.id !== 'find') return; findQ = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#find'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (er) {} } });
@@ -1455,10 +1492,10 @@ a{color:inherit}
   function resolveProfile() {
     const params = new URLSearchParams(location.search);
     const key = params.get('id') ?? params.get('tgWebAppStartParam');
-    if (key === null) { cur = store.get(); tab = 'matches'; return; }
+    if (key === null) { cur = store.get(); tab = startTab; return; }
     const matches = players.filter(p => DEMO ? p.id === key : validPublicId(key) && p.publicId === key);
     cur = matches.length === 1 ? matches[0].id : null;
-    if (cur) tab = DEMO && params.get('tab') === 'matches' ? 'matches' : 'me';
+    if (cur) tab = DEMO && ['league', 'matches'].includes(params.get('tab')) ? params.get('tab') : 'me';
   }
   render();
   (async () => {
@@ -1536,21 +1573,109 @@ a{color:inherit}
     window.addEventListener('online',resume);
     refresh(true);
   })();
-  /* DT 09.12: приложение = иконка на экране «Домой». Подсказка показывается сама, пока не установил или не закрыл */
-  (() => {
-    const box = $('#inst'), off = () => { try { return localStorage.getItem('stl-inst-off'); } catch (e) { return 1; } };
-    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
-    let ev = null;
-    const show = html => { if (standalone || off() || !store.get()) return; box.innerHTML = '<img src="icon-192.png" alt="">' + html + '<button type="button" class="x" aria-label="Закрыть">×</button>'; box.hidden = false; };
-    box.addEventListener('click', async e => {
-      if (e.target.closest('.x')) { try { localStorage.setItem('stl-inst-off', '1'); } catch (er) {} box.hidden = true; }
-      else if (e.target.closest('.go') && ev) { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') box.hidden = true; ev = null; }
-    });
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; show('<span><b>Профиль на экран телефона</b>Открывается как приложение</span><button type="button" class="go">Установить</button>'); });
-    addEventListener('appinstalled', () => { box.hidden = true; });
-    if (ios) setTimeout(() => show('<span><b>Профиль на экран телефона</b>Нажмите «Поделиться» ↑ и «На экран Домой»</span>'), 1500);
-  })();
+  // Установка до входа, в лиге и в своём профиле.
+  function finishInstall() {
+    installed = true;
+    installPrompt = null;
+    $('.inst')?.remove();
+    $('.install-start')?.remove();
+    $('.sheet[open]')?.close();
+  }
+  function installHelp() {
+    const android = /Android/i.test(navigator.userAgent);
+    if (!ios && !android) return '<h2 id="install-title">Как установить СТЛ</h2><ol>' +
+      '<li>Откройте страницу в Chrome или Edge.</li>' +
+      '<li>Нажмите значок установки в адресной строке или найдите установку приложения в меню браузера.</li>' +
+      '<li>Если такой команды нет, СТЛ можно пользоваться прямо в браузере.</li></ol>';
+
+    const steps = ios ? [
+      ['M8 9H5v12h14V9h-3M12 14V2m-4 4 4-4 4 4', 'Поделиться'],
+      ['M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 12h10M12 7v10', 'На экран «Домой»'],
+      ['M4 12l5 5L20 6', 'Добавить']
+    ] : [
+      ['M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'Меню Chrome'],
+      ['M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5', 'Добавить на главный экран'],
+      ['M4 12l5 5L20 6', 'Установить']
+    ];
+    const hint = ios ? 'Откройте страницу в Safari' : 'Откройте страницу в Chrome';
+    const note = ios ? 'Если есть пункт «Открыть как веб-приложение», включите его.'
+      : 'В Telegram сначала выберите «Открыть в браузере».';
+    const list = '<ol class="phone-steps" role="list">' + steps.map(([path, label]) =>
+        '<li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>' + label + '</li>'
+      ).join('') + '</ol><p class="phone-note">' + note + '</p>';
+    if (ios) return '<button type="button" class="video-toggle" aria-controls="install-clip">Смотреть</button>' +
+      '<h2 id="install-title">Установка СТЛ</h2><p class="phone-note">Safari · 12 секунд</p>' +
+      '<div class="install-video"><video id="install-clip" aria-label="Как установить СТЛ через Safari" muted playsinline ' +
+      'poster="install-iphone.jpg" src="install-iphone.mp4"></video>' +
+      '<details><summary>Шаги без видео</summary><p class="phone-note">' + hint +
+      '. Если кнопки «Поделиться» нет, откройте меню страницы.</p>' + list + '</details></div>';
+    return '<div class="phone-title"><img src="icon-180.png" alt=""><div>' +
+      '<h2 id="install-title">Установка СТЛ</h2><p>' + hint + '</p></div></div>' + list;
+  }
+  function playInstallClip(dialog) {
+    const clip = $('#install-clip', dialog);
+    if (!clip) return;
+    const button = $('.video-toggle', dialog), details = $('details', dialog);
+    const toggle = () => {
+      if (!clip.paused) return clip.pause();
+      details.open = false;
+      clip.play().catch(() => { if (clip.error) fallback(); });
+    };
+    function fallback() {
+      clip.hidden = button.hidden = true;
+      details.open = true;
+    }
+    clip.onplay = () => { button.textContent = 'Пауза'; };
+    clip.onpause = () => { button.textContent = clip.ended ? 'Повторить' : 'Смотреть'; };
+    clip.onended = () => { button.textContent = 'Повторить'; };
+    clip.onerror = fallback;
+    details.ontoggle = () => { if (details.open) clip.pause(); };
+    button.onclick = clip.onclick = toggle;
+    dialog.addEventListener('close', () => clip.pause(), {once:true});
+    if (clip.error) fallback();
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) toggle();
+  }
+  let prompting = false;
+  async function installApp() {
+    if (installed || prompting) return;
+    if (installPrompt) {
+      const prompt = installPrompt;
+      installPrompt = null;
+      prompting = true;
+      try {
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        if (choice?.outcome === 'accepted') finishInstall();
+        return;
+      } catch (_) { /* Если приглашение устарело, покажем ручные шаги. */ }
+      finally { prompting = false; }
+    }
+    if (installed || $('.sheet[open]')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'sheet';
+    dialog.setAttribute('aria-labelledby', 'install-title');
+    dialog.innerHTML = installHelp() + '<form method="dialog"><button class="btn r">Понятно</button></form>';
+    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    playInstallClip(dialog);
+  }
+  addEventListener('beforeinstallprompt', e => {
+    if (installed) return;
+    e.preventDefault();
+    installPrompt = e;
+    // Chrome может разрешить установку, пока подсказка уже открыта.
+    const dialog = $('.sheet[open]');
+    if (dialog && !dialog.querySelector('.cancel-install')) {
+      dialog.innerHTML = '<h2 id="install-title">Установить СТЛ?</h2>' +
+        '<button type="button" class="btn r">Установить приложение</button>' +
+        '<form method="dialog"><button class="btn cancel-install">Позже</button></form>';
+      const button = dialog.querySelector('button');
+      button.onclick = () => { dialog.close(); installApp(); };
+      button.focus();
+    }
+  });
+  addEventListener('appinstalled', finishInstall);
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 })();
 </script>
