@@ -419,6 +419,15 @@ a{color:inherit}
 .sheet li+li{margin-top:10px}
 .sheet li::marker{font-weight:700;color:#ff903f}
 .sheet .btn{margin-top:22px;width:100%;color:#111}
+.sheet .btn.cancel-install{margin-top:8px;color:var(--ink)}
+.sheet .phone-title{display:flex;align-items:center;gap:12px}
+.phone-title img{width:46px;height:46px;border-radius:11px}
+.phone-title h2{font-size:19px;line-height:1.2}
+.phone-title p,.sheet .phone-note{color:var(--soft);font-size:14px;margin-top:4px}
+.sheet .phone-steps{margin:16px 0 0;list-style:none}
+.phone-steps li{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 0;font-weight:600}
+.phone-steps li+li{margin:0;border-top:1px solid var(--line)}
+.phone-steps svg{flex:none;width:24px;height:24px;margin:0 5px;fill:none;stroke:#ff903f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* рейтинг игроков (DT 07.12: по геймам, где игрок участвовал) */
 .rk-me{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border-radius:10px;background:#efe7d8;color:#111;text-align:left;width:100%}
 .rk-me .pl1{font:900 34px/1 var(--disp);color:var(--red);min-width:44px}
@@ -1566,44 +1575,70 @@ a{color:inherit}
     $('.install-start')?.remove();
     $('.sheet[open]')?.close();
   }
+  function installHelp() {
+    const android = /Android/i.test(navigator.userAgent);
+    if (!ios && !android) return '<h2 id="install-title">Как установить СТЛ</h2><ol>' +
+      '<li>Откройте страницу в Chrome или Edge.</li>' +
+      '<li>Нажмите значок установки в адресной строке или найдите установку приложения в меню браузера.</li>' +
+      '<li>Если такой команды нет, СТЛ можно пользоваться прямо в браузере.</li></ol>';
+
+    const steps = ios ? [
+      ['M8 9H5v12h14V9h-3M12 14V2m-4 4 4-4 4 4', 'Поделиться'],
+      ['M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 12h10M12 7v10', 'На экран «Домой»'],
+      ['M4 12l5 5L20 6', 'Добавить']
+    ] : [
+      ['M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'Меню Chrome'],
+      ['M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5', 'Добавить на главный экран'],
+      ['M4 12l5 5L20 6', 'Установить']
+    ];
+    const inSafari = ios && /Version\/.+Safari\//.test(navigator.userAgent);
+    const hint = ios ? (inSafari ? 'В Safari нажмите по порядку' : 'Откройте страницу в Safari') : 'Откройте страницу в Chrome';
+    const note = ios ? 'Если есть пункт «Открыть как веб-приложение», включите его.'
+      : 'В Telegram сначала выберите «Открыть в браузере».';
+    return '<div class="phone-title"><img src="icon-180.png" alt=""><div>' +
+      '<h2 id="install-title">Установка СТЛ</h2><p>' + hint + '</p></div></div>' +
+      '<ol class="phone-steps" role="list">' + steps.map(([path, label]) =>
+        '<li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>' + label + '</li>'
+      ).join('') + '</ol><p class="phone-note">' + note + '</p>';
+  }
+  let prompting = false;
   async function installApp() {
-    if (installed) return;
+    if (installed || prompting) return;
     if (installPrompt) {
       const prompt = installPrompt;
       installPrompt = null;
+      prompting = true;
       try {
         await prompt.prompt();
         const choice = await prompt.userChoice;
         if (choice?.outcome === 'accepted') finishInstall();
         return;
       } catch (_) { /* Если приглашение устарело, покажем ручные шаги. */ }
+      finally { prompting = false; }
     }
-    const steps = ios ? [
-      'Откройте страницу в Safari и нажмите «Поделиться».',
-      'Выберите «На экран „Домой“». Если есть переключатель «Открыть как веб-приложение», включите его.',
-      'Нажмите «Добавить». Откройте СТЛ с экрана «Домой». Если потребуется, введите личный код.'
-    ] : /Android/i.test(navigator.userAgent) ? [
-      'Откройте страницу в Chrome. Если вы в Telegram, выберите «Открыть в браузере» в меню.',
-      'Нажмите ⋮ и выберите «Добавить на главный экран» или «Установить приложение».',
-      'Подтвердите установку и откройте СТЛ с главного экрана.'
-    ] : [
-      'Откройте страницу в Chrome или Edge.',
-      'Нажмите значок установки в адресной строке или найдите установку приложения в меню браузера.',
-      'Если такой команды нет, СТЛ можно пользоваться прямо в браузере.'
-    ];
+    if (installed || $('.sheet[open]')) return;
     const dialog = document.createElement('dialog');
     dialog.className = 'sheet';
     dialog.setAttribute('aria-labelledby', 'install-title');
-    dialog.innerHTML = '<h2 id="install-title">Как установить СТЛ</h2><ol>' +
-      steps.map(step => '<li>' + step + '</li>').join('') +
-      '</ol><form method="dialog"><button class="btn r">Понятно</button></form>';
+    dialog.innerHTML = installHelp() + '<form method="dialog"><button class="btn r">Понятно</button></form>';
     dialog.addEventListener('close', () => dialog.remove(), {once:true});
     document.body.appendChild(dialog);
     dialog.showModal();
   }
   addEventListener('beforeinstallprompt', e => {
+    if (installed) return;
     e.preventDefault();
     installPrompt = e;
+    // Chrome может разрешить установку, пока подсказка уже открыта.
+    const dialog = $('.sheet[open]');
+    if (dialog && !dialog.querySelector('.cancel-install')) {
+      dialog.innerHTML = '<h2 id="install-title">Установить СТЛ?</h2>' +
+        '<button type="button" class="btn r">Установить приложение</button>' +
+        '<form method="dialog"><button class="btn cancel-install">Позже</button></form>';
+      const button = dialog.querySelector('button');
+      button.onclick = () => { dialog.close(); installApp(); };
+      button.focus();
+    }
   });
   addEventListener('appinstalled', finishInstall);
   try { const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
