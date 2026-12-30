@@ -1,4 +1,4 @@
-/* Расписание в разделе «Матчи». Карточка в профиле оформляется отдельно. */
+/* Общие афиши для расписания и профиля игрока. */
 .empty [data-act="reload"]{color:#ff873e;text-decoration:underline;min-height:44px}
 .schedule-top .brand{display:none}
 .schedule-top .me-btn .av{display:grid;place-items:center;background:#252326;color:white;font:700 20px var(--disp)}
@@ -14,6 +14,9 @@
 .fixtures h1{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:800 6.2cqw/1.1 var(--disp);letter-spacing:-.035em}
 .fixtures h1 small{font:500 max(11px,3.4cqw)/1.1 var(--disp);letter-spacing:0;color:#bbb8b3}
 .sec.fixtures{container-type:inline-size;display:grid;gap:16px;padding:18px 14px 24px}
+.fixtures.upcoming{margin:14px 0;gap:12px;padding-block:14px;background:#19191b}
+.fixture-points{text-align:center;color:var(--soft);font-size:13px}
+.fixture-points b{color:var(--ink)}
 .fixture{
   position:relative;isolation:isolate;overflow:hidden;
   background:#141416;color:#fff;

@@ -670,10 +670,8 @@ a{color:inherit}
 /* DT 17.12: логотип вуза на обложке — без круга, над фамилией */
 .hero.ctr .clx{position:absolute;z-index:4;left:5%;bottom:31%;height:10cqw;width:50cqw;display:flex;align-items:center;pointer-events:none}
 .hero.ctr .clx img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left center}
-/* Силуэты выходят над верхним кантом. Боковые срезы продолжаются до плеч. */
-.sec.duels{container-type:inline-size;padding:4px 12px 20px;margin-top:10px;background:radial-gradient(ellipse at center,#303033,#19191b 85%)}
-.flow .duels.upcoming{margin:16px 0;padding:14px 12px;background:#19191b}
-.upcoming .up-title{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.04em}
+/* Ближайшая встреча в профиле */
+.upcoming .up-title{display:flex;justify-content:space-between;align-items:center;gap:6px;font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.04em}
 .upcoming .up-title span{color:var(--red);font:600 13px var(--disp);text-transform:none;letter-spacing:0}
 .duel{padding-top:5.6cqw}
 .duel .banner{position:relative;isolation:isolate;aspect-ratio:2.83;color:white;filter:drop-shadow(0 1cqw .9cqw #0008)}
@@ -960,14 +958,19 @@ a{color:inherit}
       .map(x => ({ ...x, opp: x.a === p.v ? x.b : x.a, teamOnly: true, has: false }));
     return personal.concat(extra).sort((a,b) => (a.d+a.time+a.start).localeCompare(b.d+b.time+b.start));
   }
-  function nextCard(list) {
+  function nextCard(p, list) {
     const n = list.find(m => !m.past);
     if (!n) return list.length ? '<div class="next"><div class="k">Сезон</div><div class="t">Все матчи сыграны</div><div class="m">Финал — 12 июня 2027</div></div>' : '';
     const days = Math.round((Date.parse(n.d + 'T00:00:00Z') - Date.parse(nowMsk().slice(0, 10) + 'T00:00:00Z')) / 864e5);
     const dl = days > 1 ? days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней') : days === 1 ? 'завтра' : n.live ? 'идёт сейчас' : 'сегодня';
-    const meet = list.filter(m => m.d === n.d && m.time === n.time);
-    return '<div class="sec duels upcoming"><div class="up-title">' + (n.teamOnly ? 'Встреча вуза' : 'Следующий матч') + '<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
-      tickets(meet, list) + '</div>';
+    const key = meetingKey(n);
+    const meeting = teamMeetings(p).find(({match}) => meetingKey(match) === key);
+    if (!meeting) return '';
+    const scored = list.filter(m => m.has && meetingKey(m) === key);
+    const total = scored.reduce((sum, m) => sum + m.my, 0);
+    return '<div class="sec fixtures upcoming"><div class="up-title">' + (n.teamOnly ? 'Встреча вуза' : 'Следующий матч') + '<span>' + (days > 1 ? 'через ' + dl : dl) + '</span></div>' +
+      fixturePoster(meeting.match, meeting.colors, p.v) +
+      (scored.length ? '<div class="fixture-points">Идёт встреча · <b>' + total + ' ' + och(total) + '</b></div>' : '') + '</div>';
   }
   /* DT 08.12: на профиле 3 ближайшие встречи, а не одна — еще 2 строкой под первой */
   function moreMeets(list, n) {
@@ -1016,7 +1019,7 @@ a{color:inherit}
         '<div class="tile"><b>' + s.avg + '</b><small>Очков за матч</small></div>' +
         '<div class="tile"><b>' + share + '%</b><small>Вклад в очки вуза</small></div></div>' +
         rankStrip(p) + '</section>' + chart(list)) +
-      '<section class="sec">' + (nextCard(teamCalendar(p, list)) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
+      '<section class="sec">' + (nextCard(p, teamCalendar(p, list)) || '<div class="empty">' + (p.rk ? 'Расписание появится после жеребьевки' : 'Матчи появятся здесь, когда капитан поставит вас в состав на встречу') + '</div>') + '</section>' +
       aboutBlock(p, rk) + '</div>';
   }
   /* статистика графиками — 3 варианта (DT 07.12 выбирает), ?sv=a|b|c */
@@ -1103,8 +1106,6 @@ a{color:inherit}
       '<div class="ch-l">' + cols.map(c => '<span>' + (/^\d+$/.test(c.m.t) ? 'Т' + c.m.t : '') + '<small>' + esc(SHORT[c.m.opp] || '') + '</small></span>').join('') + '</div>' +
       '<div class="ch-n">Лучший тур — ' + tourL(best.m.t) + ' против ' + esc(SHORT[best.m.opp] || vName(best.m.opp)) + ': ' + best.pts + ' ' + och(best.pts) + '</div></div></section>';
   }
-  // Боковые портреты по ID игрока, прозрачный фон, взгляд вправо.
-  const portraits = {};
   // Пары идут по календарю игрока, независимо от фильтра и результатов.
   const posterColors = [
     ['#efaf78', '#7663cb'], ['#739feb', '#f2bbb3'],
@@ -1114,10 +1115,11 @@ a{color:inherit}
     ['#8294f4', '#f99a82'], ['#a0d8db', '#a27bd6'],
     ['#f2a1be', '#518bc6'], ['#b7d985', '#ed8967']
   ];
-  function school(v, schedule = false) {
+  function school(v) {
     const [name, logo, letter] = VUZ[v] || [];
     const label = (name || vName(v)).replace('Н. Э.', 'Н. Э.').replace('Г. В.', 'Г. В.');
-    const emblem = logo ? '<img src="' + esc(schedule && logo.endsWith('vuz-gubkin.webp') ? logo : dk(logo)) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
+    const src = v === 'Вуз 6' ? '../img/vuz-finu-mark.svg' : v === 'Вуз 3' ? logo : dk(logo);
+    const emblem = src ? '<img src="' + esc(src) + '" alt="">' : '<b>' + esc(letter || '?') + '</b>';
     return '<span class="school">' + emblem + '<span>' + esc(label) + '</span></span>';
   }
   function fixturePoster(m, colors, v) {
@@ -1127,49 +1129,29 @@ a{color:inherit}
       '<header class="fixture-head"><span class="fixture-round">' + tourL(m.t) + '</span>' +
       '<time datetime="' + esc(m.d) + '"><span class="fixture-day">' + dow(m.d) + ',</span> ' + human(m.d) + '</time>' +
       '<span class="fixture-site">' + pin + 'Сокольники</span></header>' +
-      '<div class="fixture-field">' + school(v, true) + '<div class="fixture-center"><small>Старт в</small>' +
+      '<div class="fixture-field">' + school(v) + '<div class="fixture-center"><small>Старт в</small>' +
       '<strong>' + esc(m.time) + '</strong><img src="../img/winline-logo.png" alt="Winline"></div>' +
-      school(m.a === v ? m.b : m.a, true) + '</div></article>';
+      school(m.a === v ? m.b : m.a) + '</div></article>';
   }
-  function tickets(show, season) {
-    const dates = [...new Set(season.map(m => m.d + m.time))].sort();
-    const g = new Map(); show.forEach(m => { const k = m.d + m.time; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
-    const me = byId(cur);
-    return [...g.values()].map(ms => {
-      const m = ms.find(x => x.sl.kind === 'Одиночка') || ms[0];
-      const any = ms.some(x => x.has), done = ms.every(x => x.res), tot = ms.filter(x => x.has).reduce((t, x) => t + x.my, 0);
-      const colors = posterColors[dates.indexOf(m.d + m.time) % posterColors.length];
-      const [a, b] = colors;
-      const L = lineup(m, m.opp), rk = m.sl[me.pol][0];
-      const op = L ? roster(m.opp).find(p => p.nomer === L[me.pol + rk]) : slotOf(m.opp, me.pol, rk);
-      const date = +m.d.slice(8) + ' ' + MON3[+m.d.slice(5, 7) - 1];
-      const photos = !m.teamOnly && op && portraits[me.id] && portraits[op.id];
-      return '<article class="duel" style="--a:' + a + ';--b:' + b + '"><div class="banner">' +
-        (!photos ? '' : '<span class="portraits"><img class="pa" src="' + esc(portraits[me.id]) + '" alt=""><img class="pb" src="' + esc(portraits[op.id]) + '" alt=""></span>') +
-        '<div class="mid"><small>' + tourL(m.t) + ' · ' + dow(m.d) + ', ' + date + '</small><span class="vlg">' + school(me.v) + school(m.opp) + '</span>' +
-        '<img class="sponsor" src="../img/winline-logo.png" alt="Winline"></div></div>' +
-        '<div class="info"><span>' + (m.teamOnly ? 'Встреча вуза' : 'Сокольники') + '</span><span>Старт в <b>' + m.time + '</b></span>' +
-        (any ? '<span>' + (done ? 'Итог' : 'Идёт встреча') + ' <b>' + tot + ' ' + och(tot) + '</b></span>' : '') + '</div></article>';
-    }).join('');
-  }
-  // Одна карточка на встречу всего вуза, даже если ракетки ещё не распределены.
-  // Прошедшие встречи остаются в статистике и не влияют на цвета следующих.
-  function viewMatches(p) {
-    if (!loaded) return rosterPending ? '<div class="empty">Загружаем расписание…</div>'
-      : '<div class="empty">Расписание временно недоступно. <button type="button" data-act="reload">Обновить</button></div>';
+  const meetingKey = m => m.d + m.time + '|' + m.a + '|' + m.b;
+  // Считаем цвет по всему сезону до фильтрации, одинаково в профиле и расписании.
+  function teamMeetings(p) {
     const meetings = new Map();
     for (const m of rows) {
       if (m.a !== p.v && m.b !== p.v) continue;
-      const key = m.d + m.time + '|' + m.a + '|' + m.b;
+      const key = meetingKey(m);
       // Сохраняем встречу, пока не закончился последний блок.
       if (!meetings.has(key) || meetings.get(key).end < m.end) meetings.set(key, m);
     }
-    const cards = [];
-    let i = 0;
-    for (const m of meetings.values()) {
-      const colors = posterColors[i++ % posterColors.length];
-      if (!m.past) cards.push(fixturePoster(m, colors, p.v));
-    }
+    return Array.from(meetings.values(), (match, i) => ({
+      match, colors: posterColors[i % posterColors.length]
+    }));
+  }
+  function viewMatches(p) {
+    if (!loaded) return rosterPending ? '<div class="empty">Загружаем расписание…</div>'
+      : '<div class="empty">Расписание временно недоступно. <button type="button" data-act="reload">Обновить</button></div>';
+    const cards = teamMeetings(p).filter(({match}) => !match.past)
+      .map(({match, colors}) => fixturePoster(match, colors, p.v));
     return '<section class="sec fixtures"><h1>Матчи вуза <small>Сезон 2027</small></h1>' +
       (cards.join('') || '<div class="empty">Предстоящих встреч пока нет</div>') + '</section>';
   }
