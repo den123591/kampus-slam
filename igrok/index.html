@@ -698,7 +698,10 @@ a{color:inherit}
 .duel .school{width:20cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;text-align:center}
 .duel .school span{font:400 max(8px,2.14cqw)/1.1 var(--disp);color:#ddd;letter-spacing:-.01em;text-shadow:0 1px 3px #000;white-space:normal;text-wrap:balance;width:100%;min-height:2.2em;display:grid;align-content:center}
 .duel .vlg img{width:15cqw;height:15cqw;object-fit:contain;filter:brightness(1.14) drop-shadow(0 0 .9cqw #ffffff26)}
-.duel .vlg img[src$="vuz-finu-bw.svg"]{object-fit:contain;filter:none}
+.duel .vlg img[src$="vuz-finu-mark.svg"]{filter:none}
+/* Триколор Финуниверситета без круглой подложки в списках и профиле. */
+.app .mk.finu,.hero .wm.finu{background:transparent;border:0;border-radius:0;box-shadow:none}
+.mk.finu img{width:100%;height:100%}
 .duel .sponsor{width:15.3cqw;height:auto}
 .duel .info{display:flex;justify-content:center;align-items:center;gap:2cqw;position:relative;padding-top:1.6cqw;font:400 max(10px,2.72cqw) var(--disp);color:#d8d8da}
 .duel .info span+span::before{content:"·";color:var(--red);margin-right:2cqw}
@@ -739,8 +742,8 @@ a{color:inherit}
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  /* как на сайте и в таблице встреч (DT 05.12) */
-  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], 'Вуз 6': ['Финансовый университет', '../img/vuz-finu-bw.svg', 'Ф'] };
+  const FINU = 'Вуз 6';
+  const VUZ = { 'Вуз 1': ['МГТУ им. Н. Э. Баумана', '../img/vuz-bauman.svg', 'Б'], 'Вуз 2': ['МГИМО', '../img/vuz-mgimo.svg', 'М'], 'Вуз 3': ['Губкинский университет', '../img/vuz-gubkin.webp', 'Г'], 'Вуз 4': ['РЭУ им. Г. В. Плеханова', '../img/vuz-reu.webp', 'П'], 'Вуз 5': ['Высшая школа экономики', '../img/vuz-hse.svg', 'В'], [FINU]: ['Финансовый университет', '../img/vuz-finu-mark.svg', 'Ф'] };
   const VUZY = Object.keys(VUZ);
   /* DT 17.12: на тёмном фоне — версия логотипа для тёмного фона, где она есть */
   const dk = f => /mgimo\.svg$|gubkin\.webp$/.test(f) ? f.replace(/(\.svg|\.webp)$/, '-na-temnom$1') : f;
@@ -776,7 +779,7 @@ a{color:inherit}
   let names = {}, rows = [], players = [], loaded = false, ready = false, tab = startTab, cur = null;
   let rosterPending = false;
   const vName = v => { const own = names[v] && !/^вуз\s*\d/i.test(names[v]) ? names[v] : ''; return own || (VUZ[v] || [v || '—'])[0]; };
-  const mark = (v, cls = 'mk') => { const z = VUZ[v] || []; return '<span class="' + cls + '">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
+  const mark = (v, cls = 'mk') => { const z = VUZ[v] || []; return '<span class="' + cls + (v === FINU ? ' finu' : '') + '">' + (z[1] ? '<img src="' + z[1] + '" alt="">' : esc(z[2] || '?')) + '</span>'; };
 
   /* какие ракетки играют матч: «Одиночка, парни, 3-я ракетка», «Мужская пара 1 (парни 1 и 2)», «Микст 1 (парень 2 и девушка 2)» */
   function slots(name) {
@@ -1007,7 +1010,7 @@ a{color:inherit}
     const team = rows.filter(x => x.has && x.past && (x.a === p.v || x.b === p.v)).reduce((t, x) => t + (x.a === p.v ? x.ga : x.gb), 0), share = team ? Math.round(s.part / team * 100) : 0;
     const foto = p.foto || PHOTO[p.pol];
     const fact = (a, b) => '<div><small>' + a + '</small><b>' + (b ? esc(b) : '—') + '</b></div>';
-    const lg = '<span class="wm" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
+    const lg = '<span class="wm' + (p.v === FINU ? ' finu' : '') + '" aria-hidden="true">' + (VUZ[p.v] && VUZ[p.v][1] ? '<img src="' + VUZ[p.v][1] + '" alt="">' : '<b>' + esc((VUZ[p.v] || [])[2] || '?') + '</b>') + (SL === '3' ? '<i>СТЛ</i>' : '') + '</span>';
     const wm = HV === 'c' ? lg + (SL === '1' ? '<img class="stl1" src="../img/logo-stl-red.webp" alt="">' : SL === '2' ? '<span class="stl2" aria-hidden="true">СТЛ</span>' : '') : HV === 'e' ? '<span class="stl3" aria-hidden="true">СТЛ</span>' : HV === 'd' ? '<span class="wt" aria-hidden="true">СТЛ</span>' : '<span class="big" aria-hidden="true">' + esc(p.nomer) + '</span>';
     const z = VUZ[p.v] || [], rme = LAY === 'c' ? rating().find(r => r.c.id === p.id) : null; /* DT 15.12: вместо ракетки — место в общем рейтинге */
     const cover = TH === '2' && OV === '15';
