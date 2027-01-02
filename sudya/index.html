@@ -140,6 +140,47 @@ body>*{max-width:560px;margin-inline:auto}
 #review p{white-space:pre-line;line-height:1.55}
 #review-score{display:block;color:var(--red);font-size:48px;text-align:center;margin:10px 0}
 #review .fixlink{width:100%;padding:12px}
+/* Выбор встречи */
+#meet,.fixture{display:flex;align-items:center;text-align:left;width:100%;gap:16px;border-radius:10px;padding:14px;background:var(--card);border:1px solid #414141}
+#meet{margin-top:18px}
+#meet strong{display:block;font:700 20px/1.3 var(--disp);margin-top:4px}
+#meet time,.fixture time{color:var(--red);font:700 24px var(--disp);font-variant-numeric:tabular-nums}
+#meet span:first-child{flex:1}
+#meet small{color:#ddd8d1;font-size:15px}
+#meet .change{font-weight:600;color:var(--red);white-space:nowrap}
+#schedule{background:#101010;color:var(--ink);width:min(560px,96vw);max-width:96vw;margin:auto;border:1px solid #444;border-radius:16px;max-height:94dvh;padding:0}
+#schedule[open]{display:flex;flex-direction:column}
+#schedule::backdrop{background:#000b}
+body:has(#schedule[open]){overflow:hidden}
+.schedule-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px 20px}
+.schedule-head h2{font:700 24px var(--disp)}
+#dismiss{font-size:30px;width:44px;height:44px;border-radius:50%;background:#252525}
+#club{margin:0 18px 12px;width:calc(100% - 36px);height:46px;flex:none;font-size:17px}
+#fixtures{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;border-top:1px solid #333}
+#fixtures h3{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#101010;padding:16px 2px 10px;font:600 18px var(--disp);flex-wrap:wrap}
+#fixtures h3 small{font:500 16px var(--disp);color:var(--soft)}
+.fixture{padding:12px 14px;background:#1b1b1b;border-color:#303030}
+.fixture+.fixture{margin-top:8px}
+.fixture[aria-current=true]{border-color:var(--red);background:#2b1c12}
+.fixture .when{display:grid;gap:4px;text-align:center;flex:none}
+.fixture small{color:#d2ccc5;font-size:14px}
+.fixture .teams{border-left:1px solid #505050;padding-left:16px;display:grid;gap:8px;flex:1;min-width:0}
+.teams b{display:flex;gap:10px;align-items:center;font:600 18px/1.2 var(--disp);overflow-wrap:anywhere}
+.teams img{width:30px;height:30px;object-fit:contain;background:white;border-radius:50%;padding:2px;flex:none}
+.checked{background:var(--red);color:black;border-radius:50%;font:bold 18px/26px Arial;text-align:center;width:26px;flex:none}
+#meet:hover,.fixture:hover{border-color:var(--red)}
+#schedule button:focus-visible,#meet:focus-visible{outline:3px solid white;outline-offset:1px}
+@media(max-width:470px){
+  #fixtures{padding:0 8px 12px}
+  .fixture,#meet{gap:9px;padding:12px 8px}
+  .fixture .teams{padding-left:9px}
+  .teams b{font-size:16px;gap:6px}
+  .teams img{width:24px;height:24px}
+  .fixture time,#meet time{font-size:20px}
+  .fixture small{font-size:12px}
+  #meet strong{font-size:18px}
+  #meet .change{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -158,8 +199,14 @@ body>*{max-width:560px;margin-inline:auto}
 </section>
 
 <section id="v-list" hidden>
-  <label for="meet">Встреча</label>
-  <select id="meet"></select>
+  <button id="meet" type="button" aria-haspopup="dialog" aria-controls="schedule"></button>
+  <dialog id="schedule" aria-labelledby="schedule-title">
+    <div class="schedule-head"><h2 id="schedule-title">Выбор встречи</h2>
+      <button id="dismiss" type="button" aria-label="Закрыть" autofocus>×</button>
+    </div>
+    <select id="club" aria-label="Фильтр по вузу"><option value="">Все вузы</option></select>
+    <div id="fixtures"></div>
+  </dialog>
   <div class="meet-total" id="total"></div>
   <div class="sost" id="sost"></div>
   <div class="tabs" id="tabs" role="group" aria-label="Блок"></div>
@@ -238,7 +285,7 @@ body>*{max-width:560px;margin-inline:auto}
     if (res.relogin) { tok = ''; store.set('liga-tok', null); $('#who').hidden = true; $('#login-err').textContent = res.error || 'Войдите заново'; show('login'); }
     return res;
   }
-  function show(v) { ['login', 'list', 'score', 'sostav'].forEach(x => $('#v-' + x).hidden = x !== v); }
+  function show(v) { if (v !== 'list' && schedule.open) schedule.close(); ['login', 'list', 'score', 'sostav'].forEach(x => $('#v-' + x).hidden = x !== v); }
 
   async function login() {
     $('#login-err').textContent = '';
@@ -257,15 +304,71 @@ body>*{max-width:560px;margin-inline:auto}
   }
 
   const meetOf = r => r.data + ' ' + r.vremya;
+  let meets = [];
+  const schedule = $('#schedule'), fixtures = $('#fixtures'), club = $('#club');
+  const crests = ['bauman.svg','mgimo.svg','gubkin.webp','reu.svg','hse.svg','finu-bw.svg'];
+  const dateFormat = new Intl.DateTimeFormat('ru-RU', { day:'numeric', month:'long', timeZone:'UTC' });
+  const dayTitle = m => (m.d === today ? 'Сегодня · ' : '') + (isNaN(Date.parse(m.d)) ? m.data : dateFormat.format(new Date(m.d)));
+  const roundTitle = m => /^\d+$/.test(m.tur) ? 'Тур ' + m.tur : m.tur;
+  const meetingNo = m => meets.filter(x => x.d === m.d).indexOf(m) + 1;
+  Object.entries(VUZ_SHORT).forEach(([id,name]) => club.add(new Option(name,id)));
+  function drawMeet() {
+    const m = meets.find(x => meetOf(x) === meetKey);
+    $('#meet').disabled = !m;
+    $('#meet').innerHTML = m ? '<span><small>' + roundTitle(m) + ' · Встреча ' + meetingNo(m) +
+      '</small><strong>' + dayTitle(m) + ' · <time>' + m.vremya + '</time></strong></span>' +
+      '<span class="change">Сменить ▾</span>' : 'Нет встреч';
+  }
+  function drawSchedule() {
+    const team = v => {
+      const logo = crests[vnum(v)-1];
+      return '<b>' + (logo ? '<img alt="" src="../img/vuz-' + logo + '">' : '') + vuz(v) + '</b>';
+    };
+    let group = '';
+    fixtures.innerHTML = meets.map((m,i) => {
+      if (club.value && ![m.a,m.b].some(v => vuzN(v) === club.value)) return '';
+      const key = m.d + '|' + m.tur, current = meetOf(m) === meetKey;
+      const title = group === key ? '' : '<h3>' + dayTitle(m) + '<small>' + roundTitle(m) + '</small></h3>';
+      group = key;
+      return title + '<button type="button" class="fixture" data-index="' + i + '" aria-label="' +
+        [roundTitle(m), dayTitle(m), 'Встреча ' + meetingNo(m), m.vremya, vuz(m.a), vuz(m.b)].join(', ') + '" aria-current="' + current +
+        '"><span class="when"><time>' + m.vremya + '</time><small>Встреча ' + meetingNo(m) +
+        '</small></span><span class="teams">' + team(m.a) + team(m.b) + '</span>' +
+        (current ? '<span class="checked" aria-hidden="true">✓</span>' : '') + '</button>';
+    }).join('') || '<p class="hint">У этого вуза нет встреч в расписании.</p>';
+    fixtures.scrollTop = 0;
+  }
+  $('#meet').addEventListener('click', () => {
+    club.value = '';
+    drawSchedule();
+    schedule.showModal();
+    const active = fixtures.querySelector('[aria-current=true]');
+    if (active) fixtures.scrollTop = Math.max(0, active.offsetTop - fixtures.offsetTop - 62);
+  });
+  $('#dismiss').onclick = () => schedule.close();
+  club.onchange = drawSchedule;
+  fixtures.onclick = e => {
+    const button = e.target.closest('.fixture');
+    if (!button) return;
+    const next = meetOf(meets[button.dataset.index]);
+    schedule.close();
+    if (next === meetKey) return;
+    meetKey = next;
+    store.set('liga-meet', meetKey);
+    drawMeet();
+    renderList();
+  };
+  const signature = () => JSON.stringify(meets.map(m => [meetOf(m),m.tur,m.a,m.b]));
   function setRows(list) {
+    const before = signature();
     rows = list.map(r => Object.assign(r, { d: iso(r.data) }));
-    const meets = [...new Map(rows.map(r => [meetOf(r), r])).values()].sort((p, q) => (p.d + p.vremya).localeCompare(q.d + q.vremya));
+    meets = [...new Map(rows.map(r => [meetOf(r), r])).values()].sort((p, q) => (p.d + p.vremya).localeCompare(q.d + q.vremya));
     if (!meets.find(m => meetOf(m) === meetKey)) {
       const next = meets.find(m => m.d >= today) || meets[meets.length - 1];
       meetKey = next ? meetOf(next) : '';
     }
-    $('#meet').innerHTML = meets.map((m, i) => '<option value="' + meetOf(m) + '"' + (meetOf(m) === meetKey ? ' selected' : '') + '>' +
-      (m.d === today ? 'Сегодня · ' : '') + (/^\d+$/.test(m.tur) ? 'Тур ' + m.tur : m.tur) + ' · Встреча ' + (m.vremya < '17:00' ? 1 : 2) + ' · ' + +m.d.slice(8) + ' ' + MON[+m.d.slice(5, 7) - 1] + ' · ' + m.vremya + ' · ' + vuz(m.a) + ' — ' + vuz(m.b) + '</option>').join('');
+    drawMeet();
+    if (schedule.open && before !== signature()) drawSchedule();
     renderList();
   }
   function renderList() {
@@ -511,7 +614,7 @@ body>*{max-width:560px;margin-inline:auto}
   $('#reset-pts').addEventListener('click', () => { if (!st.pa && !st.pb) return; push(); st.pa = st.pb = 0; draw(); });
   $('#clear').addEventListener('click', () => { push(); st = { ga: 0, gb: 0, pa: 0, pb: 0 }; draw(); queueSave(true); });
   $('#back').addEventListener('click', () => { gameMsg = ''; show('list'); renderList(); refresh(); });
-  $('#meet').addEventListener('change', e => { meetKey = e.target.value; store.set('liga-meet', meetKey); renderList(); });
+
   $('#ss-back').addEventListener('click', () => { show('list'); renderList(); });
   $('#ss-save').addEventListener('click', saveSostav);
   document.addEventListener('change', e => { if (e.target.matches('#ss-body select')) e.target.classList.toggle('no', e.target.value === 'x'); });
